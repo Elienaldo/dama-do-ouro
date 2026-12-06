@@ -138,7 +138,7 @@ O app já instalado continua abrindo quando o prazo do link de uma versão antig
 Comportamento, para a Lorena reconhecer a feira. O desenho (posição fina, cor final, ordem visual) não foi decidido na entrevista. Os cenários usam o logo oficial e números de exemplo.
 
 1. Venda nova, com a conta de 100, 10% e 5%.
-2. Resumo da quinzena, com compra separada e os três percentuais em zero quando não há lucro, e um exemplo com lucro.
+2. Resumo da quinzena, com a compra separada das despesas, percentuais de exemplo e a regra de zerar quando não há lucro.
 3. Saída por categoria, com os três números e a marca de que não é estoque.
 4. Compra do lote.
 5. Custo do dia.
