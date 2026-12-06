@@ -97,7 +97,7 @@
       color: var(--muted);
       font-size: 12px;
     }
-    .value input[type="number"], .value input[type="date"] {
+    .value input[type="text"], .value input[type="number"], .value input[type="date"] {
       width: 100%;
       border: 0;
       background: transparent;
@@ -108,6 +108,9 @@
       padding: 0;
     }
     .value input[type="date"] { font-size: 22px; }
+    input[type="number"] { appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { appearance: none; margin: 0; }
     .card { padding: 10px 12px; }
     .card-top, .math div, .lines div {
       display: flex;
@@ -311,11 +314,10 @@
     const linha = (d, p) => ({ d, p });
 
     const state = {
-      tela: "entrar",
-      passo: "email",
-      email: "",
+      tela: "venda",
       aviso: true,
       avisoNota: false,
+      avisoEstoque: "",
       de: "2026-12-01",
       ate: "2026-12-15",
       compra: {
@@ -336,11 +338,25 @@
         { data: "2026-12-06", tipo: "Taxa de feira", valor: 180 }
       ],
       custo: { data: "2026-12-06", tipo: "Taxa de feira", valor: 180 },
-      draft: { bruto: "", desc: 10, pag: "c2", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } }
+      draft: { bruto: "", desc: "0", pag: "c2", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } }
     };
 
     const app = document.getElementById("app");
     const brl = (n) => Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function parseReais(s) {
+      if (s == null) return 0;
+      let t = String(s).trim().replace(/\s/g, "").replace(/^R\$/, "");
+      if (!t) return 0;
+      if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+      const n = Number(t);
+      return Number.isFinite(n) ? n : 0;
+    }
+    const ITEM = {
+      brincos: ["Brincos dourados", "Brincos prateados"],
+      braceletes: ["Braceletes dourados", "Braceletes prateados"],
+      correntes: ["Correntes douradas", "Correntes prateadas"],
+      aneis: ["Anéis dourados", "Anéis prateados"]
+    };
     const mil = (n) => Number(n || 0).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
     const inRange = (data, de, ate) => data >= de && data <= ate;
 
@@ -378,7 +394,6 @@
 
     function nav(atual) {
       const itens = [
-        ["entrar", "Entrar"],
         ["venda", "Venda"],
         ["periodo", "Período"],
         ["saida", "Saída"],
@@ -405,22 +420,9 @@
       </span></span>`;
     }
 
-    function telaEntrar() {
-      const corpo = state.passo === "email"
-        ? `<p>Cada celular entra uma vez, com internet. O link chega no e-mail e abre neste aparelho. Não há senha.</p>
-           <input id="email" type="email" placeholder="e-mail" value="${state.email}">
-           <button class="save" type="button" data-go="enviar">Enviar link</button>`
-        : `<p>O link foi para <b>${state.email || "o e-mail"}</b>. Abra esse e-mail neste celular.</p>
-           <button class="save" type="button" data-go="abrir-link">Abrir o link do e-mail</button>
-           <button class="linkish" type="button" data-go="entrar">Usar outro e-mail</button>`;
-      return `<div class="status"><span>${HOJE.slice(8)} dez</span><span>wifi</span></div>
-        <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
-        <div class="login"><h2>Entrar</h2>${corpo}</div>${nav("entrar")}`;
-    }
-
     function telaVenda() {
-      const bruto = Number(state.draft.bruto) || 0;
-      const descPct = Number(state.draft.desc) || 0;
+      const bruto = parseReais(state.draft.bruto);
+      const descPct = parseReais(state.draft.desc);
       const taxaPct = PAGAMENTOS.find((p) => p[0] === state.draft.pag)[2];
       const desc = bruto * descPct / 100;
       const taxa = bruto * taxaPct / 100;
@@ -445,15 +447,16 @@
             <button type="button" data-go="ver-aviso">Ver</button>
             <button type="button" data-go="dispensar">Agora não</button></span></div>`
         : "";
-      const nota = state.avisoNota ? `<p class="hint">O toque abriria o link para instalar. A venda não para.</p>` : "";
+      const nota = state.avisoNota ? `<p class="hint">O toque abriria o caminho para instalar. A venda não para.</p>` : "";
+      const estoque = state.avisoEstoque ? `<div class="warn">${state.avisoEstoque}</div>` : "";
       return moldura("Venda", `<button class="ghost" type="button" data-go="periodo">Resumo do dia</button>`,
-        `${aviso}${nota}
+        `${aviso}${nota}${estoque}
         <label class="value"><span class="k">Valor desta cliente</span>
-          <input id="bruto" type="number" min="0" step="0.01" inputmode="decimal" value="${state.draft.bruto}"></label>
+          <input id="bruto" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00" value="${state.draft.bruto}"></label>
         ${cards}
         <div><span class="label">Pagamento</span><div class="chips">${chips}</div></div>
         <label class="card card-top"><b>Desconto do dia</b>
-          <input id="desc" type="number" min="0" step="1" value="${state.draft.desc}" style="width:64px;border:0;font-weight:750;text-align:right;background:transparent;color:inherit"> <b>%</b></label>
+          <input id="desc" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${state.draft.desc}" style="width:64px;border:0;font-weight:750;text-align:right;background:transparent;color:inherit"> <b>%</b></label>
         <div class="math">
           <div><span>Bruto</span><span>${brl(bruto)}</span></div>
           <div><span>Desconto ${descPct}%</span><span>− ${brl(desc)}</span></div>
@@ -560,41 +563,25 @@
     }
 
     function render() {
-      const telas = { entrar: telaEntrar, venda: telaVenda, periodo: telaPeriodo, saida: telaSaida, compra: telaCompra, custo: telaCusto };
+      const telas = { venda: telaVenda, periodo: telaPeriodo, saida: telaSaida, compra: telaCompra, custo: telaCusto };
       app.innerHTML = telas[state.tela]();
     }
 
     app.addEventListener("click", (ev) => {
       const b = ev.target.closest("button");
       if (!b) return;
-      if (b.dataset.go === "enviar") {
-        state.email = (document.getElementById("email").value || "").trim();
-        state.passo = "link";
-        render();
-        return;
-      }
-      if (b.dataset.go === "abrir-link") {
-        state.tela = "venda";
-        render();
-        return;
-      }
-      if (b.dataset.go === "entrar") {
-        state.tela = "entrar";
-        state.passo = "email";
-        render();
-        return;
-      }
       if (b.dataset.go === "dispensar") { state.aviso = false; state.avisoNota = false; render(); return; }
       if (b.dataset.go === "ver-aviso") { state.avisoNota = true; render(); return; }
       if (b.dataset.go === "salvar-venda") {
         state.vendas.push({
           data: HOJE,
           itens: JSON.parse(JSON.stringify(state.draft.itens)),
-          bruto: Number(state.draft.bruto) || 0,
-          desc: Number(state.draft.desc) || 0,
+          bruto: parseReais(state.draft.bruto),
+          desc: parseReais(state.draft.desc),
           taxa: PAGAMENTOS.find((p) => p[0] === state.draft.pag)[2]
         });
-        state.draft = { bruto: "", desc: 10, pag: "c2", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } };
+        state.draft = { bruto: "", desc: "0", pag: "c2", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } };
+        state.avisoEstoque = "";
         render();
         return;
       }
@@ -611,7 +598,17 @@
         const metal = b.dataset.metal;
         if (b.dataset.step === "venda") {
           const atual = state.draft.itens[cat][metal];
-          state.draft.itens[cat][metal] = Math.max(0, atual + delta);
+          const teto = stock(cat, metal, HOJE) + atual;
+          const nome = ITEM[cat][metal === "d" ? 0 : 1];
+          if (delta > 0 && atual + delta > teto) {
+            state.draft.itens[cat][metal] = Math.max(0, teto);
+            state.avisoEstoque = teto <= 0
+              ? `${nome}: Estoque zerado`
+              : `${nome}: Só tem ${teto} em estoque. Dá para vender até ${teto}.`;
+          } else {
+            state.draft.itens[cat][metal] = Math.max(0, atual + delta);
+            state.avisoEstoque = "";
+          }
         } else {
           state.compra[cat][metal] = Math.max(0, state.compra[cat][metal] + delta);
         }

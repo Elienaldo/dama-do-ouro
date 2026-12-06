@@ -16,6 +16,10 @@ Decisões da Lorena, via Elienaldo, depois dos cenários e antes da validação.
 - Cada categoria tem versão dourada e prateada: brinco dourado, brinco prateado, e o mesmo para braceletes, correntes e anéis. Vale na venda, na compra do lote e no saldo.
 - A organização é a dos quatro tipos. Na venda, cada linha tem dois contadores lado a lado, D e P, sem abas. Na saída e no saldo, aparece o total do tipo e, logo abaixo, a quebra dourado/prateado.
 - Na lista inicial de custos entram Transporte e Alimentação. Transporte é o Uber ou 99 do dia, para levar a mercadoria à feira e voltar: só o tipo, sem integração com esses aplicativos. A ordem do lançamento passa a ser tipo, depois a data, e o valor por último.
+- O link de e-mail sai. O app é instalado no celular, com ícone na tela inicial, e abre direto na venda nova. Login fica de fora por enquanto. Se um dia voltar, é no máximo um login único na primeira vez, sem link no e-mail.
+- O valor da venda é digitado livre, em reais, no teclado numérico, sem setas de mais e menos. Ela escreve 90,00 e segue.
+- O desconto do dia abre sempre em zero em cada venda nova. Não herda o desconto da venda anterior. Ela só preenche quando quiser dar desconto.
+- A quantidade de cada item, no tipo e em D ou P, não passa do estoque disponível. Se ela pede 2 e só tem 1, o contador para no 1 e avisa: "Só tem 1 em estoque. Dá para vender até 1." Com estoque zero, o aviso é "Estoque zerado" e o item fica em 0. Os outros itens da mesma venda seguem. Não se vende acima do estoque, e a venda inteira não trava.
 
 O que isso substitui: a saída deixa de ser só “quantidade do período, sem saldo”. Corrigir ou apagar uma quantidade refaz o saldo, porque o saldo é essa conta.
 
@@ -35,8 +39,8 @@ Quem usa, nesta versão: Lorena e Elienaldo. Os dois lançam, corrigem e apagam.
 ## Esta versão
 
 - Android, instalado por APK. O código é Flutter e fica pronto para iOS, sem conta Apple e sem iPhone nesta entrega.
-- Firebase: login, banco Firestore e App Distribution no mesmo projeto.
-- Funciona sem internet depois do primeiro acesso. O celular guarda e envia quando o sinal volta. Nas feiras o sinal costuma ser bom.
+- Firebase para o banco Firestore e para o App Distribution. Login fica de fora por enquanto.
+- Funciona sem internet. O celular guarda e envia quando o sinal volta. Nas feiras o sinal costuma ser bom.
 - Começa do zero no dia em que ela passar a usar. Sem caderno e sem planilha antiga.
 
 ## Fica de fora
@@ -44,21 +48,19 @@ Quem usa, nesta versão: Lorena e Elienaldo. Os dois lançam, corrigem e apagam.
 - Modelo específico. Dourado e prateado não substituem o modelo. Ela segue avaliando modelo do jeito de hoje, fora do app.
 - Peças que já estavam na mala antes do app. O saldo começa do zero.
 - iPhone, conta Apple e loja paga.
-- PIN, senha e novo login no meio da feira.
+- Login por link de e-mail, senha e PIN. O app abre na venda.
 - Histórico de quem alterou ou apagou.
 - Importação de dados antigos.
 - Usuários que só consultam.
 - Aviso de versão que trava o app, e conta Google para esse aviso.
 
-## Login e os dois celulares
+## Abertura e os dois celulares
 
-O app fica instalado no celular. Cada aparelho entra uma vez, em casa, com internet: um link chega no e-mail e é aberto nesse mesmo celular. Não há senha.
+O app fica instalado no celular, com ícone na tela inicial. Abre direto numa venda nova, com ou sem sinal. Não pede link de e-mail, senha nem PIN.
 
-Na feira o app abre direto numa venda nova, com ou sem sinal, sem pedir o link e sem PIN. Uma hora sem sinal não desloga. Sair da conta, desinstalar ou apagar os dados do app exige internet para entrar de novo. A Q2 da rodada 4 fica resolvida assim.
+Login fica de fora por enquanto. Se voltar, é no máximo um login único na primeira vez, sem depender de link no e-mail.
 
 Os dois lançam, cada um no seu celular. Cada atendimento é lançado num celular só. Se os dois mudarem o mesmo registro sem internet, fica o último que sincronizar. Não há aviso para escolher a versão.
-
-Só o e-mail da Lorena e o do Elienaldo entram.
 
 ## Venda
 
@@ -77,7 +79,11 @@ Ao lado de cada categoria, a venda mostra o saldo atual. São quatro linhas, sem
 
 Ao abrir o app, os dois caem numa venda nova. O resumo do dia fica a um toque. Depois de salvar, o app abre outra venda em branco.
 
-No dia de feira, um desconto padrão já vem preenchido. Dá para mudar o desconto só naquela venda.
+O valor é um campo de texto em reais. Ela digita 90,00 no teclado numérico e avança. Não há setas de mais e menos nesse campo.
+
+O desconto do dia abre em zero em toda venda nova. Não copia o desconto da venda anterior. Ela preenche só quando quiser dar desconto.
+
+Cada contador D ou P para no estoque daquele item. O aviso diz até quanto dá para vender, ou "Estoque zerado". O restante da venda continua.
 
 A venda à vista ou em 2x ou 3x entra inteira no dia, já líquida. A maquininha adianta o valor todo. Não se lança parcela por mês.
 
@@ -175,4 +181,4 @@ Estão na [matriz de objeções](matriz-de-objecoes.md). Os que mais mudam a lei
 - compra grande zera "quanto tirar" naquela quinzena
 - a taxa do app pode não bater com o extrato da maquininha
 - editar o mesmo registro nos dois celulares, sem sinal, perde uma versão em silêncio
-- sair da conta na feira, sem sinal, impede entrar de novo
+- sem login, quem está com o celular vê o movimento e lança venda

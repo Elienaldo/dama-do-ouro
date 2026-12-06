@@ -148,7 +148,11 @@
       font-size: 12px;
     }
 
-    .value strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+    .value strong, .typed {
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
 
     .card { padding: 10px 12px; }
 
@@ -303,7 +307,7 @@
           <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
           <div class="top"><h2>Venda</h2><span class="ghost">Resumo do dia</span></div>
           <div class="body">
-            <div class="value"><span>Valor desta cliente</span><strong>R$ 100,00</strong></div>
+            <div class="value"><span>Valor desta cliente</span><div class="typed">100,00</div></div>
 
             <div class="card">
               <div class="card-top"><b>Brincos</b><span class="bal">saldo 5<small>D 2 · P 3</small></span></div>
@@ -345,12 +349,13 @@
                 <span class="chip">Crédito 3x</span>
               </div>
             </div>
-            <div class="card"><div class="card-top"><b>Desconto do dia</b><b>10%</b></div></div>
+            <div class="card"><div class="card-top"><b>Desconto do dia</b><b>0</b></div></div>
+            <div class="warn">Se o + passar do saldo, o contador para naquele item. Com 1 no estoque: “Só tem 1 em estoque. Dá para vender até 1.” Com zero: “Estoque zerado”. Os outros itens seguem.</div>
             <div class="math">
               <div><span>Bruto</span><span>100,00</span></div>
-              <div><span>Desconto 10%</span><span>− 10,00</span></div>
+              <div><span>Desconto</span><span>− 0,00</span></div>
               <div><span>Taxa 5% do valor cheio</span><span>− 5,00</span></div>
-              <div class="net"><span>Ela recebe</span><span>85,00</span></div>
+              <div class="net"><span>Ela recebe</span><span>95,00</span></div>
             </div>
             <div class="save">Salvar e abrir a próxima</div>
           </div>
@@ -358,7 +363,7 @@
       </div>
       <figcaption>
         <strong>1. Venda, na hora</strong>
-        Quatro linhas, sem abas. Em cada uma, D e P lado a lado. O saldo já caiu com as peças digitadas: brincos estavam 8 e ficaram 5. O valor da cliente continua um só.
+        O app abre aqui, sem login. O valor é digitado direto, sem setas. O desconto abre em 0. Quatro linhas, D e P lado a lado. O saldo já caiu com as peças digitadas: brincos estavam 8 e ficaram 5. O + não deixa o item passar do estoque.
       </figcaption>
     </figure>
 

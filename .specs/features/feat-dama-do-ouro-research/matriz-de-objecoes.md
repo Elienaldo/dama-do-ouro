@@ -25,7 +25,7 @@ A entrevista das cinco rodadas está encerrada. Em 2026-12-06 a Lorena mudou o e
 
 **Efeito.** Ela olha “saldo 0” num brinco que está na mesa. Ou os dois aparelhos mostram saldos diferentes no meio da feira.
 
-**Fica assim.** O saldo é o do app, desde o dia em que ela começar. Não há carga da mala antiga. Os dois saldos da saída, o da data final e o de hoje, sofrem o mesmo atraso quando os celulares estão sem internet.
+**Fica assim.** O saldo é o do app, desde o dia em que ela começar. Não há carga da mala antiga. Os dois saldos da saída, o da data final e o de hoje, sofrem o mesmo atraso quando os celulares estão sem internet. O contador da venda não deixa o número ficar negativo: para no estoque e avisa, como na objeção 11.
 
 ## 3. A compra grande zera o que ela pode tirar
 
@@ -67,15 +67,15 @@ A entrevista das cinco rodadas está encerrada. Em 2026-12-06 a Lorena mudou o e
 
 **Fica assim.** A proteção é o combinado. O app não detecta duplicata.
 
-## 7. Sem sinal, sair da conta trava a feira
+## 7. Sem login no caminho da venda
 
-**Decisão.** O app fica instalado e abre sem internet. Cada celular entra uma vez, com internet e o link. Na feira abre direto na venda, sem link e sem PIN. A Q2 da rodada 4 fica resolvida por essa leitura.
+**Decisão, ajuste do protótipo.** O link de e-mail sai. O app é instalado com ícone na tela inicial e abre direto na venda nova. Login fica de fora por enquanto. Se voltar, é no máximo um login único na primeira vez, sem link no e-mail.
 
-**Objeção.** "Abrir o app" e "entrar de novo" foram tratados como a mesma coisa na resposta literal. Se alguém sair da conta, desinstalar ou limpar os dados no meio da feira, o link exige internet. Aí ela não entra.
+**Objeção.** Quem estiver com o celular vê os números e lança venda. Não há uma porta na entrada.
 
-**Efeito.** Um toque em "sair" no dia de feira, sem sinal, impede novos lançamentos até a internet voltar.
+**Efeito.** Um aparelho emprestado abre o movimento da feira.
 
-**Fica assim.** Não há botão de sair no caminho da venda. O primeiro acesso é em casa, com sinal. O risco resta só se os dados do app forem apagados.
+**Fica assim.** Decisão desta fase. O risco antigo, de o link travar a feira sem internet, deixa de existir.
 
 ## 8. Apagar não tem volta
 
@@ -106,3 +106,13 @@ A entrevista das cinco rodadas está encerrada. Em 2026-12-06 a Lorena mudou o e
 **Efeito.** A versão sai e a pessoa que lança na feira não instala.
 
 **Fica assim.** Decisão de custo, já tomada. Vale confirmar, na validação dos cenários, que o aparelho da feira é Android. Isso não reabre a pesquisa; só evita construir para o aparelho errado.
+
+## 11. O contador para no estoque
+
+**Decisão, ajuste do protótipo.** Isto substitui o ponto aberto do estoque negativo. Cada item, no tipo e em D ou P, só vai até o estoque disponível. Se ela pede 2 brincos dourados e só tem 1, o contador para no 1 e avisa: "Só tem 1 em estoque. Dá para vender até 1." Com estoque zero, o aviso é "Estoque zerado" e o item fica em 0. Os outros itens da mesma venda seguem. A venda inteira não trava. Vender acima do estoque não é alternativa.
+
+**Objeção.** Na feira o saldo do celular pode estar atrás: a outra pessoa vendeu no outro aparelho e o sinal ainda não voltou, ou a peça já estava na mala antes do app. O + para num número que não é o da mesa.
+
+**Efeito.** Ela não lança aquele item na hora. O resto da venda entra.
+
+**Fica assim.** O padrão é avisar e limitar o item. Não se confirma "vender mesmo assim". Não se bloqueia a venda inteira.
