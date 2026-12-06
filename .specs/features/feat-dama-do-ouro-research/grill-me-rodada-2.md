@@ -2,7 +2,7 @@
 
 - **Feature:** `feat-dama-do-ouro-research`
 - **Fase:** RESEARCH
-- **Status:** aguardando respostas do humano (Elienaldo), via Arquiteto
+- **Status:** respondida por Elienaldo, via Arquiteto, em 2026-12-06. A Q2 e a Q7 não aceitaram a sugestão. O uso dos dois celulares sem internet segue para a rodada 3.
 - **Data:** 2026-12-06
 - **Método:** skill `grill-me` (que chama a skill `grilling`), adaptada para resposta assíncrona
 
@@ -11,7 +11,7 @@
 Responda pelo número. Exemplo: "Q1 sim; Q2 a segunda opção; Q3 não sei".
 
 - **"Sim" aceita a sugestão.**
-- A sugestão (➡️) é só uma **recomendação**. Não é decisão.
+- A sugestão (➡️) é só uma **recomendação**. Vale o texto da resposta, não a sugestão inteira.
 - "Não sei" é resposta válida.
 
 ## O que a rodada 1 já respondeu
@@ -49,6 +49,8 @@ Opções:
 
 ➡️ Sugestão: sim, sem modelo nesta versão. Nome de modelo e quantidade ficam para uma decisão própria, depois desta.
 
+✅ **Resposta (Elienaldo):** "sim, sem modelo nesta versão."
+
 ---
 
 ❓ **Q2** - **Taxa depois do desconto**: A taxa da maquininha incide sobre o valor que a cliente paga, já com o desconto?
@@ -65,6 +67,10 @@ Opções:
 
 ➡️ Sugestão: sim, a taxa incide sobre o valor já com desconto, que é o valor passado na maquininha.
 
+✅ **Resposta (Elienaldo):** "não, a taxa é sobre o valor cheio."
+
+Nota: a sugestão não foi aceita.
+
 ---
 
 ❓ **Q3** - **Percentuais e prejuízo**: Os três percentuais (investir, reservar, tirar) precisam somar 100%, e ficam todos em zero quando o lucro do período é zero ou negativo, com um aviso?
@@ -78,6 +84,8 @@ Opções:
 - Não precisam somar 100%
 
 ➡️ Sugestão: sim, somam 100% e zeram quando não há lucro, com um aviso.
+
+✅ **Resposta (Elienaldo):** "sim, somam 100% e zeram sem lucro."
 
 ---
 
@@ -93,6 +101,8 @@ Opções:
 
 ➡️ Sugestão: sim, inteiro no dia do lançamento. Ela já disse que lança esses custos todo mês.
 
+✅ **Resposta (Elienaldo):** "sim, inteiro no dia do lançamento."
+
 ---
 
 ❓ **Q5** - **Corrigir e apagar**: Os dois podem corrigir e apagar qualquer lançamento, e esta versão não guarda histórico de quem alterou?
@@ -106,6 +116,8 @@ Opções:
 - Quero histórico de quem alterou
 
 ➡️ Sugestão: sim, os dois podem corrigir e apagar, sem histórico nesta versão.
+
+✅ **Resposta (Elienaldo):** "sim, corrigir e apagar, sem histórico."
 
 ---
 
@@ -121,6 +133,8 @@ Opções:
 
 ➡️ Sugestão: sim, o desconto do dia já vem preenchido, e cada venda pode ter outro.
 
+✅ **Resposta (Elienaldo):** "sim, o desconto do dia já vem preenchido."
+
 ---
 
 ❓ **Q7** - **Um celular só**: Nesta versão, só o celular da Lorena lança vendas, compras e custos, e o Elienaldo olha e corrige quando quiser?
@@ -135,6 +149,10 @@ Opções:
 
 ➡️ Sugestão: sim, só o celular dela lança. Assim não há dois lançamentos ao mesmo tempo sem internet.
 
+✅ **Resposta (Elienaldo):** "os dois lançam, cada um no seu celular."
+
+Nota: a sugestão não foi aceita. O que isso abre sem internet segue para a rodada 3, sem decisão.
+
 ---
 
 ❓ **Q8** - **Começar do zero**: A primeira versão começa no dia em que ela passar a usar o app, sem trazer caderno nem planilha antiga?
@@ -148,6 +166,8 @@ Opções:
 - Trazer um histórico maior
 
 ➡️ Sugestão: sim, começa do zero.
+
+✅ **Resposta (Elienaldo):** "sim, começa do zero."
 
 ---
 
@@ -168,3 +188,5 @@ Não dá para perguntar agora, porque a resposta sobre modelo muda a pergunta:
 - se a compra continua dividida só por categoria;
 - quais campos têm a venda e a compra;
 - o passo a passo das telas.
+
+As quatro perguntas guardadas, o que a Q1 destravou e o uso dos dois celulares sem internet seguem na rodada 3.
