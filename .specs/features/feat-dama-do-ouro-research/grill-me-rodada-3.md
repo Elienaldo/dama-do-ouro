@@ -2,7 +2,7 @@
 
 - **Feature:** `feat-dama-do-ouro-research`
 - **Fase:** RESEARCH
-- **Status:** aguardando respostas do humano (Elienaldo), via Arquiteto
+- **Status:** respondida por Elienaldo, via Arquiteto, em 2026-12-06. A Q4 junta valor e quantidade. A Q7 e a Q8 não aceitaram a sugestão. O que elas abrem, e a abertura do app na feira, seguem para a rodada 4.
 - **Data:** 2026-12-06
 - **Método:** skill `grill-me` (que chama a skill `grilling`), adaptada para resposta assíncrona
 
@@ -11,7 +11,7 @@
 Responda pelo número. Exemplo: "Q1 sim; Q2 a segunda opção; Q3 não sei".
 
 - **"Sim" aceita a sugestão.**
-- A sugestão (➡️) é só uma **recomendação**. Não é decisão.
+- A sugestão (➡️) é só uma **recomendação**. Vale o texto da resposta, não a sugestão inteira.
 - "Não sei" é resposta válida.
 
 ## O que a rodada 2 já respondeu
@@ -27,7 +27,7 @@ Texto literal de Elienaldo, sem completar com a sugestão:
 - Q7: "os dois lançam, cada um no seu celular." A sugestão (só o celular dela) não foi aceita.
 - Q8: "sim, começa do zero."
 
-Leitura da Q2, para não ficar conta escondida: a taxa usa o valor antes do desconto. No exemplo da pergunta (100 reais, desconto de 10%, taxa de 5%), a taxa é 5 reais e o líquido é 85. Se essa leitura estiver errada, diga na resposta. Não é uma pergunta nova.
+Leitura da Q2, para não ficar conta escondida: a taxa usa o valor antes do desconto. No exemplo da pergunta (100 reais, desconto de 10%, taxa de 5%), a taxa é 5 reais e o líquido é 85. Esta leitura não foi contestada.
 
 Fato usado na Q1 desta rodada: no Firestore, duas alterações do mesmo registro sem internet se resolvem pela última que chega ao servidor. Vendas diferentes, cada uma criada num celular, não se atropelam.
 
@@ -49,6 +49,8 @@ Opções:
 
 ➡️ Sugestão: sim, cada atendimento em um celular; no mesmo registro, fica o último que sincronizar.
 
+✅ **Resposta (Elienaldo):** "sim, cada atendimento em um celular; no mesmo registro, fica o último"
+
 ---
 
 ❓ **Q2** - **Campos da venda**: A venda guarda só o valor, as quantidades por categoria, a forma de pagamento e o desconto. Sem nome de cliente e sem observação. Pode ser assim?
@@ -62,6 +64,8 @@ Opções:
 - Quero o nome da cliente
 
 ➡️ Sugestão: sim, só esses campos.
+
+✅ **Resposta (Elienaldo):** "sim, só esses campos"
 
 ---
 
@@ -77,6 +81,8 @@ Opções:
 
 ➡️ Sugestão: sim, os dois lado a lado.
 
+✅ **Resposta (Elienaldo):** "sim, quantidade vendida e valor investido lado a lado"
+
 ---
 
 ❓ **Q4** - **Campos da compra**: A compra guarda a data e o valor investido em cada categoria, sem quantidade e sem modelo. Pode ser assim?
@@ -90,6 +96,10 @@ Opções:
 - Quero quantidade por categoria
 
 ➡️ Sugestão: sim, data e valor por categoria.
+
+✅ **Resposta (Elienaldo):** "A + C"
+
+Leitura do Arquiteto, confirmada ao humano: a compra guarda a data e, por categoria, o valor investido e a quantidade; sem modelo. A sugestão (sem quantidade) não foi aceita sozinha.
 
 ---
 
@@ -105,6 +115,8 @@ Opções:
 
 ➡️ Sugestão: sim, já abre a próxima.
 
+✅ **Resposta (Elienaldo):** "sim, já abre a próxima"
+
 ---
 
 ❓ **Q6** - **Listas iniciais**: As listas iniciais servem, e ela pode editar depois? Categorias: brincos, braceletes, correntes e anéis. Pagamentos: dinheiro, Pix, débito, crédito à vista, crédito 2x e crédito 3x.
@@ -118,6 +130,8 @@ Opções:
 - Quero mudar as duas
 
 ➡️ Sugestão: sim, as duas listas servem, e ela pode editar.
+
+✅ **Resposta (Elienaldo):** "sim, as duas listas servem, e ela pode editar"
 
 ---
 
@@ -133,6 +147,10 @@ Opções:
 
 ➡️ Sugestão: sim, e-mail e senha para os dois.
 
+✅ **Resposta (Elienaldo):** "link por e-mail, sem senha"
+
+Nota: a sugestão não foi aceita. O que esse acesso abre segue para a rodada 4, sem decisão.
+
 ---
 
 ❓ **Q8** - **Aviso de versão nova**: O e-mail do Firebase App Distribution basta para saber que existe versão nova, sem aviso dentro do app?
@@ -147,12 +165,16 @@ Opções:
 
 ➡️ Sugestão: sim, o e-mail basta.
 
+✅ **Resposta (Elienaldo):** "quero também um aviso dentro do app"
+
+Nota: a sugestão não foi aceita. O comportamento do aviso segue para a rodada 4, sem decisão.
+
 ---
 
 ## Não coube nesta rodada
 
 Não está decidido:
 
-- Ao abrir o app no meio da feira, ela cai direto numa venda nova?
+- Ao abrir o app no meio da feira, ela cai direto numa venda nova? Segue na rodada 4.
 
 O desenho das telas (posição, cor, ordem visual) não é pergunta desta fase.
