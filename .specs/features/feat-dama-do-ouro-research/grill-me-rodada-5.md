@@ -2,7 +2,7 @@
 
 - **Feature:** `feat-dama-do-ouro-research`
 - **Fase:** RESEARCH
-- **Status:** aguardando resposta do humano (Elienaldo), via Arquiteto
+- **Status:** entrevista encerrada em 2026-12-06. A leitura do Arquiteto, informada ao humano, fecha a Q1 desta rodada na opção 1 e resolve a Q2 da rodada 4.
 - **Data:** 2026-12-06
 - **Método:** skill `grill-me` (que chama a skill `grilling`), adaptada para resposta assíncrona
 
@@ -39,3 +39,7 @@ Opções:
 - Não: quero o PIN deste celular, mesmo com o passo a mais
 
 ➡️ Sugestão: sim, entra uma vez e na feira não pede de novo. Assim o app abre direto na venda, como já foi respondido, e ninguém depende de e-mail no meio da feira. Na feira, não se sai da conta.
+
+✅ **Resposta (Elienaldo):** "Se é app mobile, não vai estar instalado no celular, mesmo sem internet ela tem que conseguir abrir o app"
+
+Leitura do Arquiteto, informada ao humano: o app fica instalado e abre sem internet; cada celular entra uma vez com internet e o link; na feira abre direto na venda, sem link nem PIN (opção 1). A Q2 da rodada 4 fica resolvida por essa leitura.
