@@ -39,13 +39,13 @@ A entrevista das cinco rodadas está encerrada. Em 2026-12-06 a Lorena mudou o e
 
 ## 4. A taxa não é a taxa que a maquininha cobra
 
-**Decisão.** A taxa incide sobre o valor cheio, antes do desconto. Em 100 reais, com 10% de desconto e taxa de 5%, a taxa é 5 e o líquido é 85. Essa leitura não foi contestada.
+**Decisão.** A taxa incide sobre o valor cheio, antes do desconto. Desde o ajuste do protótipo, os percentuais são os da Mastercard com recebimento no mesmo dia: dinheiro 0%, Pix da maquininha 0,49%, débito 1,43%, crédito à vista 3,36%, 2x 7,38%, 3x 8,97% e 4x 9,63%. Em 100 reais sem desconto, no crédito à vista, a taxa é 3,36 e ela recebe 96,64.
 
-**Objeção.** Se a cliente paga 90 na maquininha, a taxa real incide sobre 90. O app guarda 5, e a maquininha cobra algo perto de 4,50. Os dois líquidos não batem.
+**Objeção.** Se a cliente paga 90 na maquininha, a operadora cobra o percentual sobre 90. O app cobra sobre 100. Os dois líquidos não batem.
 
 **Efeito.** No fim do dia o app e o extrato da maquininha divergem. A divergência pequena, repetida, vira desconfiança.
 
-**Fica assim.** A conta do app é a que foi respondida: taxa sobre o valor cheio. O cenário da venda mostra essa conta por extenso, para a Lorena ver o número antes de aceitar.
+**Fica assim.** A conta do app continua sobre o valor cheio. A tela mostra a taxa em reais e o valor que ela recebe.
 
 ## 5. Dois celulares sem internet podem se atropelar
 
@@ -116,3 +116,13 @@ A entrevista das cinco rodadas está encerrada. Em 2026-12-06 a Lorena mudou o e
 **Efeito.** Ela não lança aquele item na hora. O resto da venda entra.
 
 **Fica assim.** O padrão é avisar e limitar o item. Não se confirma "vender mesmo assim". Não se bloqueia a venda inteira.
+
+## 12. Taxas acima de 4x, bandeira e tempo
+
+**Ponto aberto.** Parcelas acima de 4x não estão na fonte e ficam de fora. As taxas usadas são de uma bandeira, Mastercard, com recebimento no mesmo dia. Elas mudam por bandeira e com o tempo.
+
+**Objeção.** Um crédito Visa, ou a mesma Mastercard no mês que vem, não cobra 3,36% à vista. O líquido do app deixa de ser o da maquininha.
+
+**Efeito.** Ela confere o extrato e o número não fecha, mesmo com a venda lançada certo.
+
+**Fica assim.** Aberto. A tabela atual entra na venda. Trocar a tabela, ou incluir 5x em diante, espera outra decisão.

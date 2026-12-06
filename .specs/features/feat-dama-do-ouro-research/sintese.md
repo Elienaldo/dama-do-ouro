@@ -5,7 +5,7 @@
 - **Data:** 2026-12-06
 - **Estado:** entrevista encerrada. Este texto junta as respostas literais das cinco rodadas e a leitura do Arquiteto na rodada 5.
 
-Onde uma sugestão ia além da frase respondida, vale a frase e o que as rodadas seguintes confirmaram. Os números de taxa da maquininha e os três percentuais não foram informados: ela os cadastra no app.
+Onde uma sugestão ia além da frase respondida, vale a frase e o que as rodadas seguintes confirmaram. Os três percentuais ela cadastra no app. As taxas da maquininha estão na tabela de 2026-12-06.
 
 ## Ajustes de 2026-12-06
 
@@ -20,6 +20,11 @@ Decisões da Lorena, via Elienaldo, depois dos cenários e antes da validação.
 - O valor da venda é digitado livre, em reais, no teclado numérico, sem setas de mais e menos. Ela escreve 90,00 e segue.
 - O desconto do dia abre sempre em zero em cada venda nova. Não herda o desconto da venda anterior. Ela só preenche quando quiser dar desconto.
 - A quantidade de cada item, no tipo e em D ou P, não passa do estoque disponível. Se ela pede 2 e só tem 1, o contador para no 1 e avisa: "Só tem 1 em estoque. Dá para vender até 1." Com estoque zero, o aviso é "Estoque zerado" e o item fica em 0. Os outros itens da mesma venda seguem. Não se vende acima do estoque, e a venda inteira não trava.
+
+Ajustes seguintes, no mesmo dia, na tela de venda:
+
+- Toda venda nova abre com Crédito à vista já selecionado.
+- Cada forma aplica sozinha a taxa da maquininha, bandeira Mastercard, recebimento no mesmo dia, sobre o valor cheio. O app mostra a taxa em reais e o valor que ela recebe. Dinheiro 0%. Pix 0,49% (Pix na maquininha). Débito 1,43%. Crédito à vista 3,36%. Crédito 2x 7,38%. Crédito 3x 8,97%. Crédito 4x 9,63%. Parcelas acima de 4x ficam de fora.
 
 O que isso substitui: a saída deixa de ser só “quantidade do período, sem saldo”. Corrigir ou apagar uma quantidade refaz o saldo, porque o saldo é essa conta.
 
@@ -105,16 +110,19 @@ A lista inicial, editável, é: frete, material, taxa de feira, embalagem, trans
 
 O desconto pode ser percentual ou valor fixo. O app converte um no outro. Guarda o bruto, o desconto e o líquido.
 
-A taxa da forma de pagamento incide sobre o valor cheio, antes do desconto.
+A taxa da forma de pagamento incide sobre o valor cheio, antes do desconto. A venda nova abre em Crédito à vista.
 
-Exemplo fechado, não contestado: venda de 100 reais, desconto de 10% e taxa de 5%.
+Taxas da Mastercard com recebimento no mesmo dia:
 
-- bruto: 100
-- desconto: 10
-- taxa: 5, porque 5% de 100
-- líquido: 85
+- Dinheiro 0%
+- Pix 0,49% (Pix na maquininha)
+- Débito 1,43%
+- Crédito à vista 3,36%
+- Crédito 2x 7,38%
+- Crédito 3x 8,97%
+- Crédito 4x 9,63%
 
-Dinheiro e Pix começam com taxa zero. As outras formas usam a taxa que ela cadastrar. Os números da maquininha ainda não foram informados.
+Exemplo: venda de 100 reais, sem desconto, crédito à vista. A taxa é 3,36 e ela recebe 96,64. Se houver desconto de 10 reais, a taxa continua 3,36, porque incide sobre os 100.
 
 O lucro do período é a soma dos líquidos, menos os custos lançados no período, menos as compras pagas no período.
 
@@ -148,7 +156,7 @@ Não mostra quanto dinheiro aquela categoria rendeu. Não há preço por peça.
 
 Categorias iniciais, editáveis: brincos, braceletes, correntes e anéis.
 
-Formas de pagamento iniciais, editáveis: dinheiro, Pix, débito, crédito à vista, crédito 2x e crédito 3x.
+Formas de pagamento: dinheiro, Pix, débito, crédito à vista, crédito 2x, crédito 3x e crédito 4x. Acima de 4x fica de fora.
 
 ## Correção
 

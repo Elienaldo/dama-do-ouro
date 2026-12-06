@@ -302,11 +302,12 @@
     const TIPOS = ["Frete", "Material", "Taxa de feira", "Embalagem", "Transporte", "Alimentação"];
     const PAGAMENTOS = [
       ["dinheiro", "Dinheiro", 0],
-      ["pix", "Pix", 0],
-      ["debito", "Débito", 0],
-      ["credito", "Crédito à vista", 0],
-      ["c2", "Crédito 2x", 5],
-      ["c3", "Crédito 3x", 0]
+      ["pix", "Pix", 0.49],
+      ["debito", "Débito", 1.43],
+      ["credito", "Crédito à vista", 3.36],
+      ["c2", "Crédito 2x", 7.38],
+      ["c3", "Crédito 3x", 8.97],
+      ["c4", "Crédito 4x", 9.63]
     ];
     const PCT = { investir: 50, reservar: 30, tirar: 20 };
 
@@ -338,11 +339,12 @@
         { data: "2026-12-06", tipo: "Taxa de feira", valor: 180 }
       ],
       custo: { data: "2026-12-06", tipo: "Taxa de feira", valor: 180 },
-      draft: { bruto: "", desc: "0", pag: "c2", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } }
+      draft: { bruto: "", desc: "0", pag: "credito", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } }
     };
 
     const app = document.getElementById("app");
     const brl = (n) => Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const pctTxt = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
     function parseReais(s) {
       if (s == null) return 0;
       let t = String(s).trim().replace(/\s/g, "").replace(/^R\$/, "");
@@ -457,10 +459,11 @@
         <div><span class="label">Pagamento</span><div class="chips">${chips}</div></div>
         <label class="card card-top"><b>Desconto do dia</b>
           <input id="desc" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${state.draft.desc}" style="width:64px;border:0;font-weight:750;text-align:right;background:transparent;color:inherit"> <b>%</b></label>
+        <p class="foot">Mastercard, recebimento no mesmo dia. Pix é o Pix da maquininha.</p>
         <div class="math">
           <div><span>Bruto</span><span>${brl(bruto)}</span></div>
           <div><span>Desconto ${descPct}%</span><span>− ${brl(desc)}</span></div>
-          <div><span>Taxa ${taxaPct}% do valor cheio</span><span>− ${brl(taxa)}</span></div>
+          <div><span>Taxa ${pctTxt(taxaPct)}% do valor cheio</span><span>− ${brl(taxa)}</span></div>
           <div class="net"><span>Ela recebe</span><span>${brl(liq)}</span></div>
         </div>
         <button class="save" type="button" data-go="salvar-venda">Salvar e abrir a próxima</button>`,
@@ -580,7 +583,7 @@
           desc: parseReais(state.draft.desc),
           taxa: PAGAMENTOS.find((p) => p[0] === state.draft.pag)[2]
         });
-        state.draft = { bruto: "", desc: "0", pag: "c2", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } };
+        state.draft = { bruto: "", desc: "0", pag: "credito", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } };
         state.avisoEstoque = "";
         render();
         return;
