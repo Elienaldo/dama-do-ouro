@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dama do Ouro — protótipo</title>
+  <style>
+    :root {
+      --black: #0e0d0b;
+      --ink: #1c160f;
+      --muted: #6e6254;
+      --ivory: #f6f1e7;
+      --line: #e2d5c0;
+      --gold-deep: #8a6424;
+      --gold-soft: #f3e6c8;
+      --silver: #e4e7ec;
+      --silver-ink: #3c414a;
+      --warn: #8a3e32;
+      --warn-bg: #f8ebe6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--black);
+      color: #f3eadc;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+    header.page { max-width: 420px; margin: 0 auto; padding: 28px 20px 8px; }
+    header.page img { width: 180px; height: auto; display: block; }
+    header.page h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      font-size: 28px;
+      margin: 14px 0 8px;
+    }
+    header.page p { color: #d9cbb6; font-size: 15px; margin: 0 0 16px; }
+    .stage { display: flex; justify-content: center; padding: 0 16px 48px; }
+    .phone {
+      width: 340px;
+      background: #1a1814;
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .screen {
+      background: var(--ivory);
+      color: var(--ink);
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 640px;
+      display: flex;
+      flex-direction: column;
+    }
+    .status {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 16px 0;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--black);
+      color: #f6f1e7;
+    }
+    .brand { background: var(--black); text-align: center; padding: 0 12px 8px; }
+    .brand img { width: 100%; height: 112px; object-fit: cover; object-position: center 46%; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 14px 16px 8px;
+    }
+    .top h2 { margin: 0; font-size: 20px; font-weight: 650; }
+    button.ghost, button.linkish {
+      border: 0;
+      background: transparent;
+      color: var(--gold-deep);
+      font-size: 13px;
+      font-weight: 650;
+      padding: 0;
+      cursor: pointer;
+    }
+    .body {
+      padding: 0 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .value, .card, .math, .lines, .kind {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .value, .card, .math, .lines { padding: 12px 14px; }
+    .label, .bal small, .range span, .value span.k {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .value input[type="number"], .value input[type="date"] {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      padding: 0;
+    }
+    .value input[type="date"] { font-size: 22px; }
+    .card { padding: 10px 12px; }
+    .card-top, .math div, .lines div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .bal { text-align: right; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .bal small { font-weight: 650; margin-top: 2px; }
+    .twins { display: flex; gap: 8px; margin-top: 8px; }
+    .twin {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 999px;
+      padding: 6px 8px 6px 12px;
+      font-weight: 750;
+    }
+    .twin button {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      color: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .twin b { min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+    .twin span.pad { display: flex; gap: 4px; }
+    .gold { background: var(--gold-soft); color: #6a4a16; }
+    .silver { background: var(--silver); color: var(--silver-ink); }
+    .chips, .picks { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip, .pick {
+      padding: 7px 10px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .chip.on, .pick.on { background: var(--ink); color: #f6f1e7; border-color: var(--ink); }
+    .math div, .lines div { padding: 3px 0; font-variant-numeric: tabular-nums; }
+    .math .net, .lines .profit {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 18px;
+      font-weight: 750;
+    }
+    button.save {
+      margin-top: auto;
+      background: var(--gold-deep);
+      color: #fffaf2;
+      text-align: center;
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: 0;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .split { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .split div {
+      background: white;
+      border-radius: 14px;
+      padding: 10px 8px;
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+    .split strong { display: block; margin-top: 4px; font-size: 16px; }
+    .warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .foot { color: var(--muted); font-size: 12px; margin: 0; }
+    .range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .range label {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: block;
+    }
+    .range input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .kind { padding: 10px 12px; }
+    .kind h3 { margin: 0 0 4px; font-size: 16px; }
+    .kind.weak { background: #fff8f5; border-color: #e7c3b8; }
+    .nums {
+      display: grid;
+      grid-template-columns: 44px repeat(5, minmax(0, 1fr));
+      column-gap: 4px;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      padding: 2px 0;
+    }
+    .nums span { text-align: right; }
+    .nums.head { color: var(--muted); font-size: 11px; }
+    .nums.sub { color: #4e463c; }
+    .tag { margin-left: 6px; font-size: 11px; color: var(--warn); font-weight: 700; }
+    .aviso {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 0 16px;
+      background: var(--ink);
+      color: #f6f1e7;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .aviso button {
+      border: 0;
+      background: transparent;
+      color: var(--gold-soft);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      padding: 8px 12px 14px;
+      background: var(--ivory);
+    }
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: var(--gold-deep);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav button.on { color: var(--ink); }
+    .login {
+      padding: 28px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .login p { margin: 0; color: var(--muted); font-size: 14px; }
+    .login input[type="email"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      background: white;
+      color: var(--ink);
+    }
+    .hint { font-size: 13px; color: var(--gold-deep); margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="page">
+    <img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt="Dama do Ouro">
+    <h1>Protótipo para clicar</h1>
+    <p>As telas seguem os cenários aprovados. Os números moram só nesta página. Nada é enviado para fora.</p>
+  </header>
+  <div class="stage">
+    <div class="phone">
+      <div class="screen" id="app"></div>
+    </div>
+  </div>
+  <script>
+    const HOJE = "2026-12-20";
+    const CATS = [
+      ["brincos", "Brincos"],
+      ["braceletes", "Braceletes"],
+      ["correntes", "Correntes"],
+      ["aneis", "Anéis"]
+    ];
+    const TIPOS = ["Frete", "Material", "Taxa de feira", "Embalagem", "Transporte", "Alimentação"];
+    const PAGAMENTOS = [
+      ["dinheiro", "Dinheiro", 0],
+      ["pix", "Pix", 0],
+      ["debito", "Débito", 0],
+      ["credito", "Crédito à vista", 0],
+      ["c2", "Crédito 2x", 5],
+      ["c3", "Crédito 3x", 0]
+    ];
+    const PCT = { investir: 50, reservar: 30, tirar: 20 };
+
+    const z = () => ({ d: 0, p: 0 });
+    const linha = (d, p) => ({ d, p });
+
+    const state = {
+      tela: "entrar",
+      passo: "email",
+      email: "",
+      aviso: true,
+      avisoNota: false,
+      de: "2026-12-01",
+      ate: "2026-12-15",
+      compra: {
+        data: "2026-12-04",
+        brincos: { d: 12, p: 8, valor: 400 },
+        braceletes: { d: 10, p: 5, valor: 350 },
+        correntes: { d: 15, p: 10, valor: 650 },
+        aneis: { d: 5, p: 3, valor: 200 }
+      },
+      vendas: [
+        { data: "2026-12-03", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() }, bruto: 3915, desc: 0, taxa: 0 },
+        { data: "2026-12-05", itens: { brincos: linha(8, 4), braceletes: linha(6, 2), correntes: linha(2, 1), aneis: linha(3, 1) }, bruto: 0, desc: 0, taxa: 0 },
+        { data: "2026-12-06", itens: { brincos: linha(2, 1), braceletes: linha(1, 1), correntes: linha(1, 0), aneis: z() }, bruto: 100, desc: 10, taxa: 5 },
+        { data: "2026-12-18", itens: { brincos: linha(1, 0), braceletes: linha(0, 1), correntes: linha(2, 0), aneis: z() }, bruto: 0, desc: 0, taxa: 0 }
+      ],
+      custos: [
+        { data: "2026-12-03", tipo: "Material", valor: 220 },
+        { data: "2026-12-06", tipo: "Taxa de feira", valor: 180 }
+      ],
+      custo: { data: "2026-12-06", tipo: "Taxa de feira", valor: 180 },
+      draft: { bruto: "", desc: 10, pag: "c2", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } }
+    };
+
+    const app = document.getElementById("app");
+    const brl = (n) => Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const mil = (n) => Number(n || 0).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+    const inRange = (data, de, ate) => data >= de && data <= ate;
+
+    function stock(cat, metal, until) {
+      let n = state.compra.data <= until ? state.compra[cat][metal] : 0;
+      state.vendas.forEach((v) => {
+        if (v.data <= until) n -= v.itens[cat][metal];
+      });
+      if (until >= HOJE) n -= state.draft.itens[cat][metal];
+      return n;
+    }
+
+    function periodQty(cat, metal, de, ate, campo) {
+      if (campo === "comprou") {
+        return inRange(state.compra.data, de, ate) ? state.compra[cat][metal] : 0;
+      }
+      return state.vendas.reduce((s, v) => s + (inRange(v.data, de, ate) ? v.itens[cat][metal] : 0), 0);
+    }
+
+    function liquido(v) {
+      const bruto = Number(v.bruto) || 0;
+      const desc = bruto * (Number(v.desc) || 0) / 100;
+      const taxa = bruto * (Number(v.taxa) || 0) / 100;
+      return bruto - desc - taxa;
+    }
+
+    function resumo(de, ate) {
+      const vendido = state.vendas.filter((v) => inRange(v.data, de, ate)).reduce((s, v) => s + liquido(v), 0);
+      const despesas = state.custos.filter((c) => inRange(c.data, de, ate)).reduce((s, c) => s + Number(c.valor || 0), 0);
+      const compras = inRange(state.compra.data, de, ate)
+        ? CATS.reduce((s, [id]) => s + Number(state.compra[id].valor || 0), 0)
+        : 0;
+      return { vendido, despesas, compras, lucro: vendido - despesas - compras };
+    }
+
+    function nav(atual) {
+      const itens = [
+        ["entrar", "Entrar"],
+        ["venda", "Venda"],
+        ["periodo", "Período"],
+        ["saida", "Saída"],
+        ["compra", "Compra"],
+        ["custo", "Custo"]
+      ];
+      return `<nav class="nav">${itens.map(([id, nome]) =>
+        `<button type="button" data-go="${id}" class="${id === atual ? "on" : ""}">${nome}</button>`).join("")}</nav>`;
+    }
+
+    function moldura(titulo, extra, miolo, tela) {
+      return `<div class="status"><span>${HOJE.slice(8)} dez</span><span>wifi</span></div>
+        <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
+        <div class="top"><h2>${titulo}</h2>${extra || ""}</div>
+        <div class="body">${miolo}</div>
+        ${nav(tela)}`;
+    }
+
+    function stepper(grupo, cat, metal, valor, klass, letra) {
+      return `<span class="twin ${klass}">${letra}<span class="pad">
+        <button type="button" data-step="${grupo}" data-cat="${cat}" data-metal="${metal}" data-delta="-1">−</button>
+        <b>${valor}</b>
+        <button type="button" data-step="${grupo}" data-cat="${cat}" data-metal="${metal}" data-delta="1">+</button>
+      </span></span>`;
+    }
+
+    function telaEntrar() {
+      const corpo = state.passo === "email"
+        ? `<p>Cada celular entra uma vez, com internet. O link chega no e-mail e abre neste aparelho. Não há senha.</p>
+           <input id="email" type="email" placeholder="e-mail" value="${state.email}">
+           <button class="save" type="button" data-go="enviar">Enviar link</button>`
+        : `<p>O link foi para <b>${state.email || "o e-mail"}</b>. Abra esse e-mail neste celular.</p>
+           <button class="save" type="button" data-go="abrir-link">Abrir o link do e-mail</button>
+           <button class="linkish" type="button" data-go="entrar">Usar outro e-mail</button>`;
+      return `<div class="status"><span>${HOJE.slice(8)} dez</span><span>wifi</span></div>
+        <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
+        <div class="login"><h2>Entrar</h2>${corpo}</div>${nav("entrar")}`;
+    }
+
+    function telaVenda() {
+      const bruto = Number(state.draft.bruto) || 0;
+      const descPct = Number(state.draft.desc) || 0;
+      const taxaPct = PAGAMENTOS.find((p) => p[0] === state.draft.pag)[2];
+      const desc = bruto * descPct / 100;
+      const taxa = bruto * taxaPct / 100;
+      const liq = bruto - desc - taxa;
+      const cards = CATS.map(([id, nome]) => {
+        const d = state.draft.itens[id].d;
+        const p = state.draft.itens[id].p;
+        const sd = stock(id, "d", HOJE);
+        const sp = stock(id, "p", HOJE);
+        return `<div class="card">
+          <div class="card-top"><b>${nome}</b><span class="bal">saldo ${sd + sp}<small>D ${sd} · P ${sp}</small></span></div>
+          <div class="twins">
+            ${stepper("venda", id, "d", d, "gold", "D")}
+            ${stepper("venda", id, "p", p, "silver", "P")}
+          </div>
+        </div>`;
+      }).join("");
+      const chips = PAGAMENTOS.map(([id, nome]) =>
+        `<button type="button" class="chip ${state.draft.pag === id ? "on" : ""}" data-pag="${id}">${nome}</button>`).join("");
+      const aviso = state.aviso
+        ? `<div class="aviso"><span>Versão nova para instalar</span><span>
+            <button type="button" data-go="ver-aviso">Ver</button>
+            <button type="button" data-go="dispensar">Agora não</button></span></div>`
+        : "";
+      const nota = state.avisoNota ? `<p class="hint">O toque abriria o link para instalar. A venda não para.</p>` : "";
+      return moldura("Venda", `<button class="ghost" type="button" data-go="periodo">Resumo do dia</button>`,
+        `${aviso}${nota}
+        <label class="value"><span class="k">Valor desta cliente</span>
+          <input id="bruto" type="number" min="0" step="0.01" inputmode="decimal" value="${state.draft.bruto}"></label>
+        ${cards}
+        <div><span class="label">Pagamento</span><div class="chips">${chips}</div></div>
+        <label class="card card-top"><b>Desconto do dia</b>
+          <input id="desc" type="number" min="0" step="1" value="${state.draft.desc}" style="width:64px;border:0;font-weight:750;text-align:right;background:transparent;color:inherit"> <b>%</b></label>
+        <div class="math">
+          <div><span>Bruto</span><span>${brl(bruto)}</span></div>
+          <div><span>Desconto ${descPct}%</span><span>− ${brl(desc)}</span></div>
+          <div><span>Taxa ${taxaPct}% do valor cheio</span><span>− ${brl(taxa)}</span></div>
+          <div class="net"><span>Ela recebe</span><span>${brl(liq)}</span></div>
+        </div>
+        <button class="save" type="button" data-go="salvar-venda">Salvar e abrir a próxima</button>`,
+        "venda");
+    }
+
+    function telaPeriodo() {
+      const r = resumo(state.de, state.ate);
+      const zero = r.lucro <= 0;
+      const partes = zero
+        ? [["Investir", 0], ["Reservar", 0], ["Tirar", 0]]
+        : [["Investir", r.lucro * PCT.investir / 100], ["Reservar", r.lucro * PCT.reservar / 100], ["Tirar", r.lucro * PCT.tirar / 100]];
+      return moldura("Período", `<button class="ghost" type="button" data-go="venda">Venda</button>`,
+        `${datas()}
+        <p class="foot">Dá para trocar as datas. Também existem a quinzena 1–15, a quinzena 16–fim e o mês.</p>
+        <div class="lines">
+          <div><span>Vendido, já líquido</span><b>${mil(r.vendido)}</b></div>
+          <div><span>Despesas</span><b>${mil(r.despesas)}</b></div>
+          <div><span>Compras do período</span><b>${mil(r.compras)}</b></div>
+          <div class="profit"><span>Lucro</span><span>${mil(r.lucro)}</span></div>
+        </div>
+        <p class="foot">Percentuais de exemplo, ainda não escolhidos: 50% investir, 30% reservar, 20% tirar.</p>
+        <div class="split">${partes.map(([n, v]) => `<div><span class="label">${n}</span><strong>${mil(v)}</strong></div>`).join("")}</div>
+        ${zero ? `<div class="warn">Sem lucro neste período. Investir, reservar e tirar ficam em zero. A compra entra separada das despesas.</div>`
+          : `<div class="warn">Se o lucro fosse zero ou negativo, os três apareceriam 0, com este aviso. A compra entra separada das despesas.</div>`}`,
+        "periodo");
+    }
+
+    function datas() {
+      return `<div class="range">
+        <label><span>De</span><input id="de" type="date" value="${state.de}"></label>
+        <label><span>Até</span><input id="ate" type="date" value="${state.ate}"></label>
+      </div>`;
+    }
+
+    function telaSaida() {
+      const blocos = CATS.map(([id, nome]) => {
+        const vd = periodQty(id, "d", state.de, state.ate, "vendeu");
+        const vp = periodQty(id, "p", state.de, state.ate, "vendeu");
+        const cd = periodQty(id, "d", state.de, state.ate, "comprou");
+        const cp = periodQty(id, "p", state.de, state.ate, "comprou");
+        const valor = inRange(state.compra.data, state.de, state.ate) ? state.compra[id].valor : 0;
+        const fd = stock(id, "d", state.ate);
+        const fp = stock(id, "p", state.ate);
+        const hd = stock(id, "d", HOJE);
+        const hp = stock(id, "p", HOJE);
+        const fraco = (vd + vp) * 4 < (cd + cp);
+        return `<div class="kind ${fraco ? "weak" : ""}">
+          <h3>${nome}${fraco ? `<span class="tag">vendeu pouco</span>` : ""}</h3>
+          <div class="nums head"><span></span><span>Vendeu</span><span>Comprou</span><span>Valor</span><span>Fim</span><span>Hoje</span></div>
+          <div class="nums"><b>Total</b><span>${vd + vp}</span><span>${cd + cp}</span><span>${valor}</span><span>${fd + fp}</span><span>${hd + hp}</span></div>
+          <div class="nums sub"><b>D</b><span>${vd}</span><span>${cd}</span><span></span><span>${fd}</span><span>${hd}</span></div>
+          <div class="nums sub"><b>P</b><span>${vp}</span><span>${cp}</span><span></span><span>${fp}</span><span>${hp}</span></div>
+        </div>`;
+      }).join("");
+      return moldura("Saída por categoria", "",
+        `${datas()}
+        <p class="foot">Vendeu, comprou e o valor são deste intervalo, um valor só por tipo. Fim é o saldo na data final. Hoje é o saldo de ${HOJE.split("-").reverse().join("/")}.</p>
+        ${blocos}`,
+        "saida");
+    }
+
+    function telaCompra() {
+      const cards = CATS.map(([id, nome]) => {
+        const item = state.compra[id];
+        return `<div class="card">
+          <div class="card-top"><b>${nome}</b>
+            <label>valor <input data-valor="${id}" type="number" min="0" step="1" value="${item.valor}" style="width:72px;border:0;font-weight:750;text-align:right;background:transparent"></label>
+          </div>
+          <div class="twins">
+            ${stepper("compra", id, "d", item.d, "gold", "D")}
+            ${stepper("compra", id, "p", item.p, "silver", "P")}
+          </div>
+        </div>`;
+      }).join("");
+      const total = CATS.reduce((s, [id]) => s + Number(state.compra[id].valor || 0), 0);
+      return moldura("Compra do lote", "",
+        `<label class="value"><span class="k">Data do pagamento</span>
+          <input id="data-compra" type="date" value="${state.compra.data}"></label>
+        ${cards}
+        <div class="math"><div class="net"><span>Total investido</span><span>${mil(total)}</span></div></div>
+        <p class="foot">Sem modelo. Um valor só por tipo. D e P levam só a quantidade. Entra inteira no período da data do pagamento.</p>
+        <button class="save" type="button" data-go="salvar-compra">Salvar compra</button>`,
+        "compra");
+    }
+
+    function telaCusto() {
+      const picks = TIPOS.map((t) =>
+        `<button type="button" class="pick ${state.custo.tipo === t ? "on" : ""}" data-tipo="${t}">${t}</button>`).join("");
+      return moldura("Custo", "",
+        `<div><span class="label">Tipo</span><div class="picks">${picks}</div></div>
+        <p class="foot">Transporte é o Uber ou 99 do dia, ida e volta da feira. Só o tipo: o app não abre esses aplicativos.</p>
+        <label class="value"><span class="k">Data</span>
+          <input id="data-custo" type="date" value="${state.custo.data}"></label>
+        <label class="value"><span class="k">Valor</span>
+          <input id="valor-custo" type="number" min="0" step="0.01" value="${state.custo.valor}"></label>
+        <div class="warn">Entra inteiro na quinzena deste dia. O app não divide o custo fixo no meio do mês. Ela lança de novo no mês que vem.</div>
+        <button class="save" type="button" data-go="salvar-custo">Salvar custo</button>`,
+        "custo");
+    }
+
+    function render() {
+      const telas = { entrar: telaEntrar, venda: telaVenda, periodo: telaPeriodo, saida: telaSaida, compra: telaCompra, custo: telaCusto };
+      app.innerHTML = telas[state.tela]();
+    }
+
+    app.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      if (b.dataset.go === "enviar") {
+        state.email = (document.getElementById("email").value || "").trim();
+        state.passo = "link";
+        render();
+        return;
+      }
+      if (b.dataset.go === "abrir-link") {
+        state.tela = "venda";
+        render();
+        return;
+      }
+      if (b.dataset.go === "entrar") {
+        state.tela = "entrar";
+        state.passo = "email";
+        render();
+        return;
+      }
+      if (b.dataset.go === "dispensar") { state.aviso = false; state.avisoNota = false; render(); return; }
+      if (b.dataset.go === "ver-aviso") { state.avisoNota = true; render(); return; }
+      if (b.dataset.go === "salvar-venda") {
+        state.vendas.push({
+          data: HOJE,
+          itens: JSON.parse(JSON.stringify(state.draft.itens)),
+          bruto: Number(state.draft.bruto) || 0,
+          desc: Number(state.draft.desc) || 0,
+          taxa: PAGAMENTOS.find((p) => p[0] === state.draft.pag)[2]
+        });
+        state.draft = { bruto: "", desc: 10, pag: "c2", itens: { brincos: z(), braceletes: z(), correntes: z(), aneis: z() } };
+        render();
+        return;
+      }
+      if (b.dataset.go === "salvar-compra" || b.dataset.go === "salvar-custo") {
+        render();
+        return;
+      }
+      if (b.dataset.go) { state.tela = b.dataset.go; render(); return; }
+      if (b.dataset.pag) { state.draft.pag = b.dataset.pag; render(); return; }
+      if (b.dataset.tipo) { state.custo.tipo = b.dataset.tipo; syncCusto(); render(); return; }
+      if (b.dataset.step) {
+        const delta = Number(b.dataset.delta);
+        const cat = b.dataset.cat;
+        const metal = b.dataset.metal;
+        if (b.dataset.step === "venda") {
+          const atual = state.draft.itens[cat][metal];
+          state.draft.itens[cat][metal] = Math.max(0, atual + delta);
+        } else {
+          state.compra[cat][metal] = Math.max(0, state.compra[cat][metal] + delta);
+        }
+        render();
+      }
+    });
+
+    app.addEventListener("input", (ev) => {
+      const t = ev.target;
+      if (t.id === "bruto") state.draft.bruto = t.value;
+      if (t.id === "desc") state.draft.desc = t.value;
+      if (t.id === "de") state.de = t.value;
+      if (t.id === "ate") state.ate = t.value;
+      if (t.id === "data-compra") state.compra.data = t.value;
+      if (t.dataset.valor) state.compra[t.dataset.valor].valor = Number(t.value) || 0;
+      if (t.id === "data-custo") { state.custo.data = t.value; syncCusto(); }
+      if (t.id === "valor-custo") { state.custo.valor = Number(t.value) || 0; syncCusto(); }
+      if (t.id === "bruto" || t.id === "desc" || t.id === "de" || t.id === "ate" || t.dataset.valor || t.id === "valor-custo") {
+        const pos = t.selectionStart;
+        const id = t.id;
+        const valorAttr = t.dataset.valor;
+        render();
+        const novo = id ? document.getElementById(id) : app.querySelector(`[data-valor="${valorAttr}"]`);
+        if (novo) { novo.focus(); if (pos != null && novo.setSelectionRange) novo.setSelectionRange(pos, pos); }
+      }
+    });
+
+    function syncCusto() {
+      const alvo = state.custos[1];
+      alvo.tipo = state.custo.tipo;
+      alvo.data = state.custo.data;
+      alvo.valor = Number(state.custo.valor) || 0;
+    }
+
+    render();
+  </script>
+</body>
+</html>
