@@ -4,6 +4,7 @@
 - **Fase:** RESEARCH
 - **Data:** 2026-12-06
 - **Estado:** entrevista encerrada. Este texto junta as respostas literais das cinco rodadas e a leitura do Arquiteto na rodada 5.
+- **Protótipo aprovado em 06/12/2026** = `prototipo/index.html`, seguir fielmente o design system de `prototipo/design-system.md`; fundo creme #F6F1E7 preservado.
 
 Onde uma sugestão ia além da frase respondida, vale a frase e o que as rodadas seguintes confirmaram. Os três percentuais ela cadastra no app. As taxas da maquininha estão na tabela de 2026-12-06.
 
