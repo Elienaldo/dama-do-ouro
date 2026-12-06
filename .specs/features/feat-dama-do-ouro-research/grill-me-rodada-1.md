@@ -2,7 +2,8 @@
 
 - **Feature:** `feat-dama-do-ouro-research`
 - **Fase:** RESEARCH
-- **Status:** aguardando respostas do humano (Elienaldo) e da dona do produto (Lorena), via Arquiteto
+- **Status:** respondida por Elienaldo, via Arquiteto, em 2026-12-06. A
+  Q11 abriu uma tensão que segue para a rodada 2.
 - **Data:** 2026-12-06
 - **Método:** skill `grill-me` (que chama a skill `grilling`), adaptada para resposta assíncrona
 
@@ -11,7 +12,7 @@
 Responda pelo número da pergunta. Exemplo: "Q1 sim; Q2 não, porque...; Q3 a opção B".
 
 - Cada pergunta foi escrita de modo que **"sim" aceita a sugestão**.
-- A sugestão (➡️) é só uma **recomendação**. Nada aqui está decidido.
+- A sugestão (➡️) é só uma **recomendação**. Vale o texto da resposta, não a sugestão inteira.
 - "Não sei" é uma resposta válida. A pergunta volta na próxima rodada com
   mais contexto.
 - A linha **Quem responde** indica quem conhece melhor o assunto.
@@ -58,6 +59,8 @@ Quem responde: Lorena.
 categoria (toques), forma de pagamento e desconto opcional. O app soma tudo
 no dia, na quinzena e no mês.
 
+✅ **Resposta (Elienaldo):** "sim, um lançamento por atendimento."
+
 ---
 
 ❓ **Q2** - **Feira sem internet**: O app deve funcionar sem internet na
@@ -70,6 +73,9 @@ Quem responde: Lorena.
 
 ➡️ Sugestão: sim. O app funciona sem internet, guarda tudo no celular e
 sincroniza depois, sem a usuária precisar fazer nada.
+
+✅ **Resposta (Elienaldo):** "sim, funciona sem internet; o sinal nas feiras
+costuma ser bom."
 
 ---
 
@@ -87,6 +93,9 @@ Quem responde: Lorena e Elienaldo.
 ➡️ Sugestão: sim, esses dois papéis. Os usuários de consulta veem os
 relatórios, mas **não** veem a linha "quanto pode tirar", que é informação
 pessoal da dona.
+
+✅ **Resposta (Elienaldo):** "por enquanto só nós dois (Lorena e
+Elienaldo), sem usuários de consulta."
 
 ---
 
@@ -112,6 +121,10 @@ Quem responde: Elienaldo.
 ➡️ Sugestão: sim, Firebase. Login com e-mail e senha, e o papel de cada
 pessoa guardado no banco.
 
+✅ **Resposta (Elienaldo):** "Firebase (decidido após explicação das
+vantagens: offline nativo, mesmo projeto do App Distribution, sem pausa do
+plano grátis)."
+
 ---
 
 ❓ **Q5** - **Só Android no começo**: A primeira versão pode ser só para
@@ -128,6 +141,11 @@ Quem responde: Elienaldo e Lorena.
 ➡️ Sugestão: sim. O código Flutter continua pronto para iOS, mas a primeira
 entrega é só Android, por APK assinado e distribuído pelo Firebase App
 Distribution.
+
+✅ **Resposta (Elienaldo):** na primeira resposta disse "precisa de iPhone
+desde a primeira versão"; informado do custo da conta paga Apple, decidiu:
+"sem conta da Apple, iPhone fica para depois. Primeira versão só Android;
+código Flutter segue pronto para iOS."
 
 ---
 
@@ -147,6 +165,8 @@ Quem responde: Lorena.
 ➡️ Sugestão: sim, entra no período em que foi paga (visão de caixa). É a
 conta mais simples e honesta sem cadastro de peças. O relatório mostra a
 compra separada das despesas, para ficar claro por que o resultado caiu.
+
+✅ **Resposta (Elienaldo):** "sim, compra de lote conta no período em que foi paga."
 
 ---
 
@@ -169,6 +189,8 @@ Quem responde: Lorena.
 período for zero ou negativo, os três valores aparecem como zero, com um
 aviso.
 
+✅ **Resposta (Elienaldo):** "sim, três percentuais editáveis."
+
 ---
 
 ❓ **Q8** - **Taxa por forma de pagamento**: Cada forma de pagamento pode ter
@@ -187,6 +209,8 @@ Quem responde: Lorena.
 maquininha dela. Na venda, ela toca na forma de pagamento e o app mostra o
 valor líquido na hora.
 
+✅ **Resposta (Elienaldo):** "sim, cada forma de pagamento com sua taxa."
+
 ---
 
 ❓ **Q9** - **Custos fixos lançados sozinhos**: Os custos fixos (os que se
@@ -200,6 +224,8 @@ Quem responde: Lorena.
 
 ➡️ Sugestão: sim. O custo fixo é cadastrado uma vez, com valor mensal. Na
 visão de 15 dias, metade do valor aparece em cada quinzena.
+
+✅ **Resposta (Elienaldo):** "não; ela lança os custos fixos todo mês."
 
 ---
 
@@ -215,6 +241,8 @@ ou paga parcela a parcela?
 Quem responde: Lorena.
 
 ➡️ Sugestão: sim, entra inteira no dia da venda, já com a taxa descontada.
+
+✅ **Resposta (Elienaldo):** "sim; a maquininha adianta o valor todo."
 
 ---
 
@@ -232,6 +260,10 @@ Quem responde: Lorena.
 valor investido em cada categoria ao lado. A categoria que recebeu muito
 investimento e vendeu poucas peças fica destacada.
 
+✅ **Resposta (Elienaldo):** "Normalmente ela avalia por modelo específico que não teve boa saída, nunca por categoria."
+
+Nota: esta resposta não fecha a pergunta. Ela tensiona com "sem cadastro peça a peça". Segue para a rodada 2, sem decisão.
+
 ---
 
 ❓ **Q12** - **Quinzena pelo calendário**: A visão de 15 dias pode seguir o
@@ -243,6 +275,8 @@ Quem responde: Lorena.
 
 ➡️ Sugestão: sim, 1 a 15 e 16 ao fim do mês. Assim as duas quinzenas somam
 exatamente o mês.
+
+✅ **Resposta (Elienaldo):** "sim, 1 a 15 e 16 ao fim do mês."
 
 ---
 
@@ -257,3 +291,6 @@ Estes temas dependem das respostas acima e não foram perguntados agora:
 - desconto padrão por feira, como atalho para não digitar em cada venda;
 - importação de dados antigos (caderno ou planilha);
 - cadastro de testadores e atualização do APK.
+
+A rodada 2 pergunta a tensão da Q11 e o que já dá para responder sem
+depender dela. O que depende dessa resposta continua em aberto.
