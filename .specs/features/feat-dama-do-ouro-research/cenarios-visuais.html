@@ -259,16 +259,20 @@
 
     .kind { padding: 10px 12px; }
 
+    .kind h3 { margin: 0 0 4px; font-size: 16px; }
+
     .kind.weak { background: #fff8f5; border-color: #e7c3b8; }
 
     .nums {
       display: grid;
-      grid-template-columns: 52px 1fr 1fr 1fr 1fr;
-      column-gap: 6px;
+      grid-template-columns: 48px repeat(4, minmax(0, 1fr));
+      column-gap: 8px;
       font-variant-numeric: tabular-nums;
       font-size: 13px;
       padding: 2px 0;
     }
+
+    .nums span { text-align: right; }
 
     .nums.head { color: var(--muted); font-size: 11px; }
 
@@ -405,24 +409,27 @@
             </div>
             <p class="foot">Vendeu, comprou e investiu são deste intervalo. Saldo é o de hoje, desde o começo.</p>
             <div class="kind">
+              <h3>Brincos</h3>
               <div class="nums head"><span></span><span>Vendeu</span><span>Comprou</span><span>Investiu</span><span>Saldo</span></div>
-              <div class="nums"><b>Brincos</b><span>15</span><span>20</span><span>400</span><span>5</span></div>
+              <div class="nums"><b>Total</b><span>15</span><span>20</span><span>400</span><span>5</span></div>
               <div class="nums sub"><b>D</b><span>10</span><span>12</span><span>—</span><span>2</span></div>
               <div class="nums sub"><b>P</b><span>5</span><span>8</span><span>—</span><span>3</span></div>
             </div>
             <div class="kind">
-              <div class="nums"><b>Braceletes</b><span>10</span><span>15</span><span>350</span><span>5</span></div>
+              <h3>Braceletes</h3>
+              <div class="nums"><b>Total</b><span>10</span><span>15</span><span>350</span><span>5</span></div>
               <div class="nums sub"><b>D</b><span>7</span><span>10</span><span>—</span><span>3</span></div>
               <div class="nums sub"><b>P</b><span>3</span><span>5</span><span>—</span><span>2</span></div>
             </div>
             <div class="kind weak">
-              <div class="nums"><b>Correntes</b><span>4</span><span>25</span><span>650</span><span>21</span></div>
+              <h3>Correntes <span class="tag">vendeu pouco</span></h3>
+              <div class="nums"><b>Total</b><span>4</span><span>25</span><span>650</span><span>21</span></div>
               <div class="nums sub"><b>D</b><span>3</span><span>15</span><span>—</span><span>12</span></div>
               <div class="nums sub"><b>P</b><span>1</span><span>10</span><span>—</span><span>9</span></div>
-              <span class="tag">vendeu pouco</span>
             </div>
             <div class="kind">
-              <div class="nums"><b>Anéis</b><span>4</span><span>8</span><span>200</span><span>4</span></div>
+              <h3>Anéis</h3>
+              <div class="nums"><b>Total</b><span>4</span><span>8</span><span>200</span><span>4</span></div>
               <div class="nums sub"><b>D</b><span>3</span><span>5</span><span>—</span><span>2</span></div>
               <div class="nums sub"><b>P</b><span>1</span><span>3</span><span>—</span><span>2</span></div>
             </div>
@@ -497,10 +504,13 @@
                 <span class="pick">Material</span>
                 <span class="pick on">Taxa de feira</span>
                 <span class="pick">Embalagem</span>
+                <span class="pick">Transporte</span>
+                <span class="pick">Alimentação</span>
               </div>
             </div>
-            <div class="value"><span>Valor</span><strong>R$ 180,00</strong></div>
+            <p class="foot">Transporte é o Uber ou 99 do dia, ida e volta da feira. Só o tipo: o app não abre esses aplicativos.</p>
             <div class="value"><span>Data</span><strong>6 dez 2026</strong></div>
+            <div class="value"><span>Valor</span><strong>R$ 180,00</strong></div>
             <div class="warn">Entra inteiro na quinzena deste dia. O app não divide o custo fixo no meio do mês. Ela lança de novo no mês que vem.</div>
             <div class="save">Salvar custo</div>
           </div>
@@ -508,7 +518,7 @@
       </div>
       <figcaption>
         <strong>5. Custo</strong>
-        Tipo, valor e data. A lista começa com frete, material, taxa de feira e embalagem. Sem dourado, prateado ou saldo: custo não é peça.
+        A ordem é tipo, data e valor. A lista agora inclui transporte e alimentação. Transporte não se integra a Uber nem 99.
       </figcaption>
     </figure>
   </main>

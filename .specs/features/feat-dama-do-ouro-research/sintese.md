@@ -15,6 +15,7 @@ Decisões da Lorena, via Elienaldo, depois dos cenários e antes da validação.
 - A saída por categoria ganha uma coluna de saldo atual. Na quinzena e na saída, dá para consultar qualquer intervalo, com data inicial e final, além das quinzenas do calendário.
 - Cada categoria tem versão dourada e prateada: brinco dourado, brinco prateado, e o mesmo para braceletes, correntes e anéis. Vale na venda, na compra do lote e no saldo.
 - A organização é a dos quatro tipos. Na venda, cada linha tem dois contadores lado a lado, D e P, sem abas. Na saída e no saldo, aparece o total do tipo e, logo abaixo, a quebra dourado/prateado.
+- Na lista inicial de custos entram Transporte e Alimentação. Transporte é o Uber ou 99 do dia, para levar a mercadoria à feira e voltar: só o tipo, sem integração com esses aplicativos. A ordem do lançamento passa a ser tipo, depois a data, e o valor por último.
 
 O que isso substitui: a saída deixa de ser só “quantidade do período, sem saldo”. Corrigir ou apagar uma quantidade refaz o saldo, porque o saldo é essa conta.
 
@@ -88,11 +89,11 @@ Ela entra inteira no período em que foi paga. Aparece separada das despesas, pa
 
 ## Custo
 
-O custo guarda o tipo, o valor e a data. Sem observação.
+O custo guarda o tipo, a data e o valor, nessa ordem. Sem observação.
 
-Os custos fixos ela lança à mão, todo mês. O valor cai inteiro no dia do lançamento, sem dividir metade em cada quinzena. Frete, material, taxa de feira e embalagem continuam lançados na hora, com valor.
+Os custos fixos ela lança à mão, todo mês. O valor cai inteiro no dia do lançamento, sem dividir metade em cada quinzena. Os demais tipos também são lançados na hora, com valor.
 
-A lista inicial de tipos, editável, é: frete, material, taxa de feira e embalagem.
+A lista inicial, editável, é: frete, material, taxa de feira, embalagem, transporte e alimentação. Transporte é o Uber ou 99 do dia, ida e volta da feira. O app só oferece o tipo; não se liga a esses aplicativos.
 
 ## A conta
 
