@@ -7,6 +7,22 @@
 
 Onde uma sugestão ia além da frase respondida, vale a frase e o que as rodadas seguintes confirmaram. Os números de taxa da maquininha e os três percentuais não foram informados: ela os cadastra no app.
 
+## Ajustes de 2026-12-06
+
+Decisões da Lorena, via Elienaldo, depois dos cenários e antes da validação. O que mudou em relação às cinco rodadas:
+
+- Passa a haver saldo de estoque por categoria. A conta é comprado menos vendido, acumulada, e começa do zero, como na rodada 2 Q8. Na venda, o saldo fica ao lado da categoria e diminui conforme a quantidade vendida é digitada.
+- A saída por categoria ganha uma coluna de saldo atual. Na quinzena e na saída, dá para consultar qualquer intervalo, com data inicial e final, além das quinzenas do calendário.
+- Cada categoria tem versão dourada e prateada: brinco dourado, brinco prateado, e o mesmo para braceletes, correntes e anéis. Vale na venda, na compra do lote e no saldo.
+- A organização é a dos quatro tipos. Na venda, cada linha tem dois contadores lado a lado, D e P, sem abas. Na saída e no saldo, aparece o total do tipo e, logo abaixo, a quebra dourado/prateado.
+
+O que isso substitui: a saída deixa de ser só “quantidade do período, sem saldo”. Corrigir ou apagar uma quantidade refaz o saldo, porque o saldo é essa conta.
+
+Não foi dito, e por isso não está decidido:
+
+- se o valor investido na compra também se separa em dourado e prateado, ou se continua um valor só por tipo. Os cenários mostram o valor no tipo e um traço em D e P.
+- se, ao consultar um período antigo, a coluna de saldo continua sendo a de hoje ou passa a ser o saldo até a data final. Os cenários mostram o saldo de hoje.
+
 ## O que é
 
 App de celular para a Lorena lançar, na hora da feira, o valor da venda e as peças por categoria. O app soma o período, tira a taxa e o desconto, e mostra quanto investir, quanto reservar e quanto tirar.
@@ -24,8 +40,8 @@ Quem usa, nesta versão: Lorena e Elienaldo. Os dois lançam, corrigem e apagam.
 
 ## Fica de fora
 
-- Modelo e cadastro peça a peça. Ela segue avaliando modelo do jeito de hoje, fora do app.
-- Estoque. Quantidade comprada e vendida é do período, não é saldo.
+- Modelo específico. Dourado e prateado não substituem o modelo. Ela segue avaliando modelo do jeito de hoje, fora do app.
+- Peças que já estavam na mala antes do app. O saldo começa do zero.
 - iPhone, conta Apple e loja paga.
 - PIN, senha e novo login no meio da feira.
 - Histórico de quem alterou ou apagou.
@@ -50,11 +66,13 @@ Um lançamento é um atendimento. O total do dia é a soma desses lançamentos.
 A venda guarda:
 
 - o valor
-- a quantidade em cada categoria, por toques
+- a quantidade em cada categoria, separada em dourado e prateado, por toques
 - a forma de pagamento
 - o desconto
 
 Não guarda nome de cliente nem observação.
+
+Ao lado de cada categoria, a venda mostra o saldo atual. São quatro linhas, sem abas: em cada uma, o contador D e o contador P lado a lado. O saldo do tipo diminui na hora, e logo abaixo dele aparecem o saldo dourado e o prateado.
 
 Ao abrir o app, os dois caem numa venda nova. O resumo do dia fica a um toque. Depois de salvar, o app abre outra venda em branco.
 
@@ -64,7 +82,7 @@ A venda à vista ou em 2x ou 3x entra inteira no dia, já líquida. A maquininha
 
 ## Compra
 
-A compra guarda a data e, por categoria, o valor investido e a quantidade. Sem modelo e sem observação.
+A compra guarda a data e, por categoria, o valor investido e a quantidade, esta separada em dourado e prateado. Sem modelo e sem observação. O valor por metal não está decidido.
 
 Ela entra inteira no período em que foi paga. Aparece separada das despesas, para explicar quando o resultado cai.
 
@@ -97,7 +115,7 @@ Os três percentuais (investir, reservar, tirar) são editáveis, somam 100% e a
 
 ## Períodos
 
-A quinzena é o calendário: do dia 1 ao 15, e do dia 16 ao fim do mês. As duas somam o mês.
+A quinzena é o calendário: do dia 1 ao 15, e do dia 16 ao fim do mês. As duas somam o mês. Na quinzena e na saída, ela também consulta um período livre, com data inicial e final.
 
 Em cada quinzena e no mês, o app mostra:
 
@@ -109,11 +127,14 @@ Em cada quinzena e no mês, o app mostra:
 
 ## Saída por categoria
 
-No período, cada categoria mostra três números lado a lado:
+No período escolhido, cada categoria mostra:
 
 - quantidade vendida
 - quantidade comprada
 - valor investido
+- saldo atual em estoque
+
+O saldo atual é o acumulado desde o começo, não a conta só daquele intervalo. Em cada tipo, o total vem primeiro e a quebra dourado/prateado vem logo abaixo.
 
 Não mostra quanto dinheiro aquela categoria rendeu. Não há preço por peça.
 
@@ -139,7 +160,7 @@ Comportamento, para a Lorena reconhecer a feira. O desenho (posição fina, cor 
 
 1. Venda nova, com a conta de 100, 10% e 5%.
 2. Resumo da quinzena, com a compra separada das despesas, percentuais de exemplo e a regra de zerar quando não há lucro.
-3. Saída por categoria, com os três números e a marca de que não é estoque.
+3. Saída por categoria, com vendido, comprado, investido e saldo atual, e a quebra dourado/prateado.
 4. Compra do lote.
 5. Custo do dia.
 
@@ -147,8 +168,8 @@ Comportamento, para a Lorena reconhecer a feira. O desenho (posição fina, cor 
 
 Estão na [matriz de objeções](matriz-de-objecoes.md). Os que mais mudam a leitura dela:
 
-- a saída por categoria não aponta o modelo que encalhou
-- quantidade do período não é saldo
+- a saída por categoria não aponta o modelo que encalhou; dourado e prateado não resolvem isso
+- o saldo começa em zero e ignora as peças que já estavam na mala
 - compra grande zera "quanto tirar" naquela quinzena
 - a taxa do app pode não bater com o extrato da maquininha
 - editar o mesmo registro nos dois celulares, sem sinal, perde uma versão em silêncio

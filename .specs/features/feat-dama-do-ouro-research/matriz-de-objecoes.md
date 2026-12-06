@@ -3,29 +3,29 @@
 - **Feature:** `feat-dama-do-ouro-research`
 - **Fase:** RESEARCH
 - **Data:** 2026-12-06
-- **Papel deste texto:** advogado do diabo. As decisões das cinco rodadas ficam de pé. Cada objeção diz onde a decisão pode falhar na feira.
+- **Papel deste texto:** advogado do diabo. As decisões das cinco rodadas ficam de pé, com os ajustes da Lorena nesta data. Cada objeção diz onde a decisão pode falhar na feira.
 
-A entrevista está encerrada. Esta matriz não abre pergunta nova.
+A entrevista das cinco rodadas está encerrada. Em 2026-12-06 a Lorena mudou o estoque, o período de consulta e o par dourado/prateado. Esta matriz acompanha essa mudança. Não abre pergunta nova.
 
 ## 1. Ela avalia modelo, e o app mostra categoria
 
-**Decisão.** Nesta versão não há modelo. A saída mostra, por categoria, quantidade vendida, quantidade comprada e valor investido.
+**Decisão.** Não há modelo específico. Desde 2026-12-06, cada categoria tem versão dourada e prateada. A saída mostra, por tipo, quantidade vendida, quantidade comprada, valor investido e saldo atual, com a quebra dourado/prateado logo abaixo do total.
 
-**Objeção.** A frase dela foi que avalia o modelo que não saiu, nunca a categoria. Brincos podem vender bem enquanto um modelo de brinco encalha. A tela responde uma pergunta que ela disse que não faz.
+**Objeção.** A frase dela foi que avalia o modelo que não saiu, nunca a categoria. Brinco dourado ainda junta muitos modelos. Um modelo pode encalhar com o saldo do dourado alto.
 
-**Efeito.** Ela pode achar o app inútil justo na leitura "o que não vende bem", que era um dos motivos do app.
+**Efeito.** Ela pode achar o app incompleto justo na leitura "o que não vende bem".
 
-**Fica assim.** Risco aceito para a primeira versão. Modelo fica para uma decisão futura, fora desta pesquisa.
+**Fica assim.** Risco aceito. Dourado e prateado não são modelo. Modelo segue fora do app.
 
-## 2. Quantidade por categoria parece estoque e não é
+## 2. O saldo existe, e começa vazio
 
-**Decisão.** A compra guarda quantidade por categoria. A venda guarda quantidade por categoria. A tela põe as duas lado a lado, no período.
+**Decisão, em 2026-12-06.** Há saldo de estoque por categoria, dourado e prateado. A conta é comprado menos vendido, acumulada. Começa do zero, como na rodada 2 Q8. Na venda, o saldo aparece ao lado da categoria e cai conforme a quantidade é digitada. A objeção antiga, “quantidade do período não é estoque”, deixa de valer.
 
-**Objeção.** Vender 40 brincos e comprar 10 no mesmo período não significa que faltam 30, nem o contrário. As peças vendidas podem ter sido compradas no mês anterior. A tela não guarda saldo.
+**Objeção.** As peças que já estavam na mala não entram. No primeiro dia o saldo mente para baixo: ela vende o que o app ainda não comprou. Com os dois celulares sem internet, cada um só desconta as próprias vendas até o sinal voltar.
 
-**Efeito.** Uma leitura apressada vira "encalhou" ou "acabou" sem ser verdade.
+**Efeito.** Ela olha “saldo 0” num brinco que está na mesa. Ou os dois aparelhos mostram saldos diferentes no meio da feira.
 
-**Fica assim.** A tela é do período, não é estoque. O cenário visual precisa deixar isso legível. Não há saldo de peças.
+**Fica assim.** O saldo é o do app, desde o dia em que ela começar. Não há carga da mala antiga. O desenho marca o saldo como acumulado, separado dos números do período.
 
 ## 3. A compra grande zera o que ela pode tirar
 
@@ -55,7 +55,7 @@ A entrevista está encerrada. Esta matriz não abre pergunta nova.
 
 **Efeito.** Um desconto de feira ligado num celular pode ser apagado pelo outro. Uma correção some.
 
-**Fica assim.** Risco aceito. Vendas novas, cada uma no seu celular, não se atropelam. O perigo é editar o mesmo registro nos dois ao mesmo tempo, offline.
+**Fica assim.** Risco aceito. Vendas novas, cada uma no seu celular, não se atropelam. O perigo é editar o mesmo registro nos dois ao mesmo tempo, offline. O saldo, enquanto isso, fica atrasado em um dos celulares, como na objeção 2.
 
 ## 6. A mesma cliente pode entrar duas vezes
 
