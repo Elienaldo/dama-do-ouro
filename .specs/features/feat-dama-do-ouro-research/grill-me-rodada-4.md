@@ -2,7 +2,7 @@
 
 - **Feature:** `feat-dama-do-ouro-research`
 - **Fase:** RESEARCH
-- **Status:** aguardando respostas do humano (Elienaldo), via Arquiteto
+- **Status:** respondida por Elienaldo, via Arquiteto, em 2026-12-06. A Q2 não aceitou a sugestão e conflita com o link por e-mail. O conflito segue para a rodada 5, sem decisão.
 - **Data:** 2026-12-06
 - **Método:** skill `grill-me` (que chama a skill `grilling`), adaptada para resposta assíncrona
 
@@ -11,7 +11,7 @@
 Responda pelo número. Exemplo: "Q1 sim; Q2 a segunda opção; Q3 não sei".
 
 - **"Sim" aceita a sugestão.**
-- A sugestão (➡️) é só uma **recomendação**. Não é decisão.
+- A sugestão (➡️) é só uma **recomendação**. Vale o texto da resposta, não a sugestão inteira.
 - "Não sei" é resposta válida.
 
 ## O que a rodada 3 já respondeu
@@ -49,6 +49,8 @@ Opções:
 
 ➡️ Sugestão: sim, abre direto numa venda nova.
 
+✅ **Resposta (Elienaldo):** "sim, abre direto numa venda nova"
+
 ---
 
 ❓ **Q2** - **Continuar sem internet**: Quem já entrou no celular continua no app mesmo sem internet. Quem saiu, ou ainda não entrou, só entra de novo com sinal e com o link do e-mail. Pode ser assim?
@@ -62,6 +64,10 @@ Opções:
 - Não sei
 
 ➡️ Sugestão: sim, sem sinal só continua quem já entrou.
+
+✅ **Resposta (Elienaldo):** "precisa entrar de novo mesmo sem internet"
+
+Nota: a sugestão não foi aceita. Esta resposta conflita com o link por e-mail da rodada 3, porque o link exige internet. Segue para a rodada 5, sem decisão.
 
 ---
 
@@ -77,6 +83,8 @@ Opções:
 
 ➡️ Sugestão: sim, os dois abrem o e-mail nesse celular.
 
+✅ **Resposta (Elienaldo):** "sim, os dois abrem o e-mail nesse celular"
+
 ---
 
 ❓ **Q4** - **Aviso que não trava a venda**: O aviso de versão nova é pequeno, dá para dispensar, e não trava a venda. O toque abre o caminho para instalar a versão. Sem internet, o aviso não aparece. Pode ser assim?
@@ -90,6 +98,8 @@ Opções:
 - Não sei
 
 ➡️ Sugestão: sim, aviso pequeno que dá para dispensar. Não pede conta Google.
+
+✅ **Resposta (Elienaldo):** "sim, aviso pequeno que dá para dispensar"
 
 ---
 
@@ -105,6 +115,8 @@ Opções:
 
 ➡️ Sugestão: sim, mostra também a quantidade comprada.
 
+✅ **Resposta (Elienaldo):** "sim, mostra também a quantidade comprada"
+
 ---
 
 ❓ **Q6** - **Campos do custo**: O custo guarda o tipo, o valor e a data do lançamento. Sem observação. Pode ser assim?
@@ -119,8 +131,10 @@ Opções:
 
 ➡️ Sugestão: sim, tipo, valor e data.
 
+✅ **Resposta (Elienaldo):** "sim, tipo, valor e data"
+
 ---
 
 ## Não é pergunta desta fase
 
-O desenho das telas (posição, cor, ordem visual) continua fora. Não há outra decisão de comportamento esperando resposta além das seis acima.
+O desenho das telas (posição, cor, ordem visual) continua fora. A Q2 ficou em aberto e segue na rodada 5.
