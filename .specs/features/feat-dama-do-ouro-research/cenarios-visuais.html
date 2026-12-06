@@ -265,10 +265,10 @@
 
     .nums {
       display: grid;
-      grid-template-columns: 48px repeat(4, minmax(0, 1fr));
-      column-gap: 8px;
+      grid-template-columns: 44px repeat(5, minmax(0, 1fr));
+      column-gap: 4px;
       font-variant-numeric: tabular-nums;
-      font-size: 13px;
+      font-size: 12px;
       padding: 2px 0;
     }
 
@@ -293,7 +293,7 @@
     <h1>Cenários para a Lorena validar</h1>
     <p>Desenhos parados das telas principais, no celular Android. Não é o app e nada aqui se aperta. Os números são um exemplo só, de 1 a 15 de dezembro de 2026, com o saldo já descontado das peças desta venda. O logo é o oficial.</p>
   </header>
-  <p class="note">D é dourado e P é prateado. O saldo é comprado menos vendido, acumulado, e neste exemplo começou do zero. O traço no valor de D e P não é zero: não foi dito se o dinheiro da compra separa os dois.</p>
+    <p class="note">D é dourado e P é prateado. O saldo é comprado menos vendido, acumulado, e neste exemplo começou do zero. O valor da compra é um só por tipo. A saída está sendo vista em 20 de dezembro, para o saldo do dia 15 e o saldo de hoje não serem o mesmo número.</p>
 
   <main class="grid">
     <figure>
@@ -399,7 +399,7 @@
     <figure>
       <div class="phone" aria-hidden="true">
         <div class="screen">
-          <div class="status"><span>21:12</span><span>wifi</span></div>
+          <div class="status"><span>20 dez</span><span>wifi</span></div>
           <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
           <div class="top"><h2>Saída por categoria</h2></div>
           <div class="body">
@@ -407,38 +407,38 @@
               <div><span>De</span><b>1 dez 2026</b></div>
               <div><span>Até</span><b>15 dez 2026</b></div>
             </div>
-            <p class="foot">Vendeu, comprou e investiu são deste intervalo. Saldo é o de hoje, desde o começo.</p>
+            <p class="foot">Vendeu, comprou e o valor são deste intervalo, um valor só por tipo. Saldo fim é o de 15 de dezembro. Saldo hoje é o de 20 de dezembro.</p>
             <div class="kind">
               <h3>Brincos</h3>
-              <div class="nums head"><span></span><span>Vendeu</span><span>Comprou</span><span>Investiu</span><span>Saldo</span></div>
-              <div class="nums"><b>Total</b><span>15</span><span>20</span><span>400</span><span>5</span></div>
-              <div class="nums sub"><b>D</b><span>10</span><span>12</span><span>—</span><span>2</span></div>
-              <div class="nums sub"><b>P</b><span>5</span><span>8</span><span>—</span><span>3</span></div>
+              <div class="nums head"><span></span><span>Vendeu</span><span>Comprou</span><span>Valor</span><span>Fim</span><span>Hoje</span></div>
+              <div class="nums"><b>Total</b><span>15</span><span>20</span><span>400</span><span>5</span><span>4</span></div>
+              <div class="nums sub"><b>D</b><span>10</span><span>12</span><span></span><span>2</span><span>1</span></div>
+              <div class="nums sub"><b>P</b><span>5</span><span>8</span><span></span><span>3</span><span>3</span></div>
             </div>
             <div class="kind">
               <h3>Braceletes</h3>
-              <div class="nums"><b>Total</b><span>10</span><span>15</span><span>350</span><span>5</span></div>
-              <div class="nums sub"><b>D</b><span>7</span><span>10</span><span>—</span><span>3</span></div>
-              <div class="nums sub"><b>P</b><span>3</span><span>5</span><span>—</span><span>2</span></div>
+              <div class="nums"><b>Total</b><span>10</span><span>15</span><span>350</span><span>5</span><span>4</span></div>
+              <div class="nums sub"><b>D</b><span>7</span><span>10</span><span></span><span>3</span><span>3</span></div>
+              <div class="nums sub"><b>P</b><span>3</span><span>5</span><span></span><span>2</span><span>1</span></div>
             </div>
             <div class="kind weak">
               <h3>Correntes <span class="tag">vendeu pouco</span></h3>
-              <div class="nums"><b>Total</b><span>4</span><span>25</span><span>650</span><span>21</span></div>
-              <div class="nums sub"><b>D</b><span>3</span><span>15</span><span>—</span><span>12</span></div>
-              <div class="nums sub"><b>P</b><span>1</span><span>10</span><span>—</span><span>9</span></div>
+              <div class="nums"><b>Total</b><span>4</span><span>25</span><span>650</span><span>21</span><span>19</span></div>
+              <div class="nums sub"><b>D</b><span>3</span><span>15</span><span></span><span>12</span><span>10</span></div>
+              <div class="nums sub"><b>P</b><span>1</span><span>10</span><span></span><span>9</span><span>9</span></div>
             </div>
             <div class="kind">
               <h3>Anéis</h3>
-              <div class="nums"><b>Total</b><span>4</span><span>8</span><span>200</span><span>4</span></div>
-              <div class="nums sub"><b>D</b><span>3</span><span>5</span><span>—</span><span>2</span></div>
-              <div class="nums sub"><b>P</b><span>1</span><span>3</span><span>—</span><span>2</span></div>
+              <div class="nums"><b>Total</b><span>4</span><span>8</span><span>200</span><span>4</span><span>4</span></div>
+              <div class="nums sub"><b>D</b><span>3</span><span>5</span><span></span><span>2</span><span>2</span></div>
+              <div class="nums sub"><b>P</b><span>1</span><span>3</span><span></span><span>2</span><span>2</span></div>
             </div>
           </div>
         </div>
       </div>
       <figcaption>
-        <strong>3. O que saiu, e o saldo de hoje</strong>
-        O total do tipo vem primeiro; D e P vêm logo abaixo. Correntes receberam mais dinheiro e venderam pouco. O traço no investido de D e P é a dúvida do valor, não um zero.
+        <strong>3. O que saiu, com dois saldos</strong>
+        O total do tipo vem primeiro; D e P vêm logo abaixo, só com quantidade e saldo. O valor fica no total. Entre 16 e 20 de dezembro saíram mais peças, por isso o saldo de hoje é menor que o do dia 15. Anéis não mudaram.
       </figcaption>
     </figure>
 
@@ -479,7 +479,7 @@
               </div>
             </div>
             <div class="math"><div class="net"><span>Total investido</span><span>1.600</span></div></div>
-            <p class="foot">Sem modelo. Entra inteira na quinzena do dia 4. O valor está no tipo; D e P levam a quantidade.</p>
+            <p class="foot">Sem modelo. Entra inteira na quinzena do dia 4. Um valor só por tipo. D e P levam só a quantidade.</p>
             <div class="save">Salvar compra</div>
           </div>
         </div>

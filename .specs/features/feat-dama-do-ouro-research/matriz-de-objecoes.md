@@ -9,7 +9,7 @@ A entrevista das cinco rodadas está encerrada. Em 2026-12-06 a Lorena mudou o e
 
 ## 1. Ela avalia modelo, e o app mostra categoria
 
-**Decisão.** Não há modelo específico. Desde 2026-12-06, cada categoria tem versão dourada e prateada. A saída mostra, por tipo, quantidade vendida, quantidade comprada, valor investido e saldo atual, com a quebra dourado/prateado logo abaixo do total.
+**Decisão.** Não há modelo específico. Desde 2026-12-06, cada categoria tem versão dourada e prateada. A saída mostra, por tipo, quantidade vendida, quantidade comprada e um valor só do tipo, mais o saldo na data final e o saldo de hoje, com a quebra dourado/prateado logo abaixo do total. D e P não têm valor.
 
 **Objeção.** A frase dela foi que avalia o modelo que não saiu, nunca a categoria. Brinco dourado ainda junta muitos modelos. Um modelo pode encalhar com o saldo do dourado alto.
 
@@ -19,13 +19,13 @@ A entrevista das cinco rodadas está encerrada. Em 2026-12-06 a Lorena mudou o e
 
 ## 2. O saldo existe, e começa vazio
 
-**Decisão, em 2026-12-06.** Há saldo de estoque por categoria, dourado e prateado. A conta é comprado menos vendido, acumulada. Começa do zero, como na rodada 2 Q8. Na venda, o saldo aparece ao lado da categoria e cai conforme a quantidade é digitada. A objeção antiga, “quantidade do período não é estoque”, deixa de valer.
+**Decisão, em 2026-12-06.** Há saldo de estoque por categoria, dourado e prateado. A conta é comprado menos vendido, acumulada. Começa do zero, como na rodada 2 Q8. Na venda, o saldo aparece ao lado da categoria e cai conforme a quantidade é digitada. Na saída, Elienaldo fechou: "Ela precisa do saldo do dia final e o saldo atual". A objeção antiga, “quantidade do período não é estoque”, deixa de valer.
 
 **Objeção.** As peças que já estavam na mala não entram. No primeiro dia o saldo mente para baixo: ela vende o que o app ainda não comprou. Com os dois celulares sem internet, cada um só desconta as próprias vendas até o sinal voltar.
 
 **Efeito.** Ela olha “saldo 0” num brinco que está na mesa. Ou os dois aparelhos mostram saldos diferentes no meio da feira.
 
-**Fica assim.** O saldo é o do app, desde o dia em que ela começar. Não há carga da mala antiga. O desenho marca o saldo como acumulado, separado dos números do período.
+**Fica assim.** O saldo é o do app, desde o dia em que ela começar. Não há carga da mala antiga. Os dois saldos da saída, o da data final e o de hoje, sofrem o mesmo atraso quando os celulares estão sem internet.
 
 ## 3. A compra grande zera o que ela pode tirar
 

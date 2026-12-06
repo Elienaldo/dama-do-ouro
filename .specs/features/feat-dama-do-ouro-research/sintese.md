@@ -12,17 +12,17 @@ Onde uma sugestão ia além da frase respondida, vale a frase e o que as rodadas
 Decisões da Lorena, via Elienaldo, depois dos cenários e antes da validação. O que mudou em relação às cinco rodadas:
 
 - Passa a haver saldo de estoque por categoria. A conta é comprado menos vendido, acumulada, e começa do zero, como na rodada 2 Q8. Na venda, o saldo fica ao lado da categoria e diminui conforme a quantidade vendida é digitada.
-- A saída por categoria ganha uma coluna de saldo atual. Na quinzena e na saída, dá para consultar qualquer intervalo, com data inicial e final, além das quinzenas do calendário.
+- Na quinzena e na saída, dá para consultar qualquer intervalo, com data inicial e final, além das quinzenas do calendário.
 - Cada categoria tem versão dourada e prateada: brinco dourado, brinco prateado, e o mesmo para braceletes, correntes e anéis. Vale na venda, na compra do lote e no saldo.
 - A organização é a dos quatro tipos. Na venda, cada linha tem dois contadores lado a lado, D e P, sem abas. Na saída e no saldo, aparece o total do tipo e, logo abaixo, a quebra dourado/prateado.
 - Na lista inicial de custos entram Transporte e Alimentação. Transporte é o Uber ou 99 do dia, para levar a mercadoria à feira e voltar: só o tipo, sem integração com esses aplicativos. A ordem do lançamento passa a ser tipo, depois a data, e o valor por último.
 
 O que isso substitui: a saída deixa de ser só “quantidade do período, sem saldo”. Corrigir ou apagar uma quantidade refaz o saldo, porque o saldo é essa conta.
 
-Não foi dito, e por isso não está decidido:
+Respostas de Elienaldo, no mesmo dia, às duas dúvidas que tinham ficado abertas:
 
-- se o valor investido na compra também se separa em dourado e prateado, ou se continua um valor só por tipo. Os cenários mostram o valor no tipo e um traço em D e P.
-- se, ao consultar um período antigo, a coluna de saldo continua sendo a de hoje ou passa a ser o saldo até a data final. Os cenários mostram o saldo de hoje.
+- Valor da compra: "Um valor só por tipo". Dourado e prateado levam só a quantidade. Não há valor por material.
+- Saldo em período antigo: "Ela precisa do saldo do dia final e o saldo atual". Na saída, duas colunas: o saldo na data final do período e o saldo de hoje. As duas têm o total do tipo e a quebra dourado/prateado.
 
 ## O que é
 
@@ -83,7 +83,7 @@ A venda à vista ou em 2x ou 3x entra inteira no dia, já líquida. A maquininha
 
 ## Compra
 
-A compra guarda a data e, por categoria, o valor investido e a quantidade, esta separada em dourado e prateado. Sem modelo e sem observação. O valor por metal não está decidido.
+A compra guarda a data e, por categoria, um valor só do tipo e a quantidade separada em dourado e prateado. Sem modelo e sem observação. D e P não têm valor próprio.
 
 Ela entra inteira no período em que foi paga. Aparece separada das despesas, para explicar quando o resultado cai.
 
@@ -132,10 +132,11 @@ No período escolhido, cada categoria mostra:
 
 - quantidade vendida
 - quantidade comprada
-- valor investido
-- saldo atual em estoque
+- valor investido, um só por tipo
+- saldo na data final do período
+- saldo de hoje
 
-O saldo atual é o acumulado desde o começo, não a conta só daquele intervalo. Em cada tipo, o total vem primeiro e a quebra dourado/prateado vem logo abaixo.
+Os dois saldos são o acumulado comprado menos vendido: um até o fim do intervalo, o outro até hoje. Em cada tipo, o total vem primeiro e a quebra dourado/prateado vem logo abaixo. D e P não repetem o valor investido.
 
 Não mostra quanto dinheiro aquela categoria rendeu. Não há preço por peça.
 
@@ -161,7 +162,7 @@ Comportamento, para a Lorena reconhecer a feira. O desenho (posição fina, cor 
 
 1. Venda nova, com a conta de 100, 10% e 5%.
 2. Resumo da quinzena, com a compra separada das despesas, percentuais de exemplo e a regra de zerar quando não há lucro.
-3. Saída por categoria, com vendido, comprado, investido e saldo atual, e a quebra dourado/prateado.
+3. Saída por categoria, com vendido, comprado, valor do tipo, saldo na data final e saldo de hoje, e a quebra dourado/prateado.
 4. Compra do lote.
 5. Custo do dia.
 
