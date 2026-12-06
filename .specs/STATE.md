@@ -1,0 +1,20 @@
+# Project state
+
+## Decisions
+
+| ID | Decision | Rationale | Status | Date |
+| --- | --- | --- | --- | --- |
+| AD-001 | O fundo das telas é o creme #F6F1E7 | O pedido desta fase: "o fundo das telas mantém o creme #F6F1E7 dos cenários visuais." O protótipo já pinta o body com --paper #F6F1E7. Cartão branco e cabeçalho #30212e não são o fundo da tela. | active | 2026-12-06 |
+| AD-002 | O protótipo de implementação é prototipo/index.html com design-system.md e style.css. cenarios-visuais.html não é o protótipo. | O pedido desta fase: "o protótipo aprovado pela Lorena em 06/12/2026 é prototipo/index.html" e "cenários visuais não são o protótipo." | active | 2026-12-06 |
+| AD-003 | Esta entrega é um app Flutter, Android primeiro, Firestore com persistência offline. A abertura não pede login, link, senha nem PIN. | Pedido desta fase: "app Flutter, Android primeiro, Firebase/Firestore offline." Ajustes 01: "abre direto na venda nova. Login fica de fora por enquanto." | active | 2026-12-06 |
+| AD-004 | Cada venda nova abre com desconto 0. Não herda o desconto da venda anterior. | Ajustes 01: "Cada venda nova abre com desconto 0. Não herda o desconto da venda anterior." O app.js do protótipo guarda a variável discount entre um salvar e o outro. | active | 2026-12-06 |
+| AD-005 | Cada venda nova abre com Crédito à vista e a taxa 3,36%. | Ajustes 02: "Toda venda nova abre com Crédito à vista já selecionado." O app.js não volta a forma ao salvar. | active | 2026-12-06 |
+| AD-006 | Ao escolher a forma, a taxa aplicada passa a ser a da Mastercard com recebimento no mesmo dia. O campo continua editável naquela venda. | Ajustes 02 lista dinheiro 0%, Pix 0,49%, débito 1,43%, crédito à vista 3,36%, 2x 7,38%, 3x 8,97%, 4x 9,63%. O setPayment do protótipo só grava 3,36 ou 0. O campo Taxa aplicada (%) permanece, como o protótipo desenha. | active | 2026-12-06 |
+| AD-007 | Cada acabamento para no estoque e avisa com a frase do ajuste. O resto da venda segue. | Ajustes 01: "Se ela pede 2 e só tem 1, o contador fica no 1 e avisa: Só tem 1 em estoque. Dá para vender até 1. Com zero, o aviso é Estoque zerado." O protótipo só desliga o +. | active | 2026-12-06 |
+| AD-008 | O valor da venda é um campo livre em reais, no formato 90,00, sem setas de mais e menos. | Ajustes 01: "Ela digita 90,00 direto, no teclado numérico, e avança." O protótipo usa input number. | active | 2026-12-06 |
+| AD-009 | O saldo começa em zero no dia em que ela passa a usar. A conta é comprado menos vendido, acumulada, por categoria e acabamento. Não há carga da mala. | Síntese: "Começa do zero no dia em que ela passar a usar." e "A conta é comprado menos vendido, acumulada, e começa do zero." O protótipo semeia estoque de demonstração. | active | 2026-12-06 |
+| AD-010 | Dinheiro persiste em centavos inteiros. A taxa da venda persiste em pontos-base (3,36% = 336). O arredondamento do centavo é half up. | Porta do plano. O protótipo usa número JS. 0,49% de R$ 10,00 é 0,049 e precisa cair no mesmo centavo nos dois celulares. | active | 2026-12-06 |
+| AD-011 | A data de negócio é o dia civil do aparelho, YYYY-MM-DD, não um instante UTC. | Porta do plano. 23:30 em Brasília não pode cair na quinzena do dia seguinte por causa do UTC. | active | 2026-12-06 |
+| AD-012 | O cache local do Firestore não descarta documento antigo. | Porta do plano. A documentação de 2026-12-03 diz que, passado o teto, o SDK limpa documentos antigos. O saldo é a soma do livro. | active | 2026-12-06 |
+| AD-013 | Cada lançamento é um documento com um id por atendimento. O salvar substitui o documento inteiro, não espera o Task do servidor e não usa transação. A cópia local permanece se o listener deixar de mostrar o documento. | Porta do plano. A documentação diz que transação falha offline, que o listener local vê a escrita no cache, e que várias mudanças no mesmo documento ficam com a última escrita. | active | 2026-12-06 |
+| AD-014 | O APK de atualização usa a mesma chave de assinatura e o mesmo applicationId. | Porta do plano. Uma chave nova não instala por cima do app que já está na tela inicial. | active | 2026-12-06 |

@@ -13,6 +13,14 @@
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
+    },
+    "tlc-spec-lean": {
+      "commit": "dfcc75e2e0da06c9696be0a515ebb143c78db598",
+      "computedHash": "f98a88ad9714d8c9d799d2c6d72eaf44f49a0aaab83a8b611f200705c213a5f7",
+      "installMode": "copy",
+      "skillPath": "packages/skills-catalog/skills/(development)/tlc-spec-lean/SKILL.md",
+      "source": "tech-leads-club/agent-skills",
+      "sourceType": "github"
     }
   },
   "version": 2
