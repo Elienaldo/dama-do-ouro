@@ -27,7 +27,7 @@ Ela não tem loja. Participa de feiras de exposição e vende de forma
 avulsa.
 
 As peças giram muito rápido. Ela compra, às vezes, quinhentas peças de
-uma vez. O valor de compra varia de 2 a 300. Ela não tem tempo nem
+uma vez. O valor de compra varia de 200 a 5000. Ela não tem tempo nem
 necessidade de cadastrar item por item. O que importa é o valor total.
 
 Ela compra quando aparece uma boa oportunidade de fornecedor. Não há
@@ -56,8 +56,8 @@ um no outro e guarda o bruto, o desconto e o líquido.
 
 ### Compras por lote
 
-O registro de compra guarda o valor total investido em novas peças,
-sem quantidade detalhada.
+O registro de compra guarda o valor total investido em novas peças, 
+dividido por categoria, sem quantidade detalhada.
 
 ### Custos
 
