@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isContaUnica() {
       return request.auth != null
-        && request.auth.uid == "";
+        && request.auth.uid == "6N6fPnXU7mM4GXup4FMUzceDExD3";
     }
 
     match /{document=**} {
