@@ -4,7 +4,8 @@ import 'auth_session.dart';
 import 'conta_unica.dart';
 
 class FirebaseAcesso extends MemoriaAuth {
-  FirebaseAcesso(this._auth) : super(sessao: _auth.currentUser != null, rede: true);
+  FirebaseAcesso(this._auth)
+    : super(sessao: _auth.currentUser != null, rede: true);
 
   final FirebaseAuth _auth;
 
@@ -24,7 +25,10 @@ class FirebaseAcesso extends MemoriaAuth {
           erro.code == 'user-not-found' ||
           erro.code == 'invalid-login-credentials' ||
           erro.code == 'wrong-password') {
-        await _auth.createUserWithEmailAndPassword(email: limpo, password: senha);
+        await _auth.createUserWithEmailAndPassword(
+          email: limpo,
+          password: senha,
+        );
       } else if (erro.code == 'network-request-failed') {
         rede = false;
         throw const FalhaRede();
@@ -33,7 +37,7 @@ class FirebaseAcesso extends MemoriaAuth {
       }
     }
     final uid = _auth.currentUser?.uid ?? '';
-    if (uidDaContaUnica.isNotEmpty && uid != uidDaContaUnica) {
+    if (uidsLiberados.isNotEmpty && !uidsLiberados.contains(uid)) {
       await _auth.signOut();
       throw const FalhaAcesso();
     }

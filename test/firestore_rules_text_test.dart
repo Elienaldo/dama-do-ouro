@@ -3,15 +3,29 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('critério 56 e 60: a regra só libera o uid da conta única', () {
+  test('critério 56 e 60: a regra só libera os uids das contas do Dart', () {
     final rules = File('firestore.rules').readAsStringSync();
     final conta = File('lib/auth/conta_unica.dart').readAsStringSync();
-    final uid = RegExp(r"const String uidDaContaUnica = '(.*)';").firstMatch(conta)!.group(1)!;
+    final uids = RegExp(r"'([^']+)'")
+        .allMatches(conta)
+        .map((match) => match.group(1)!)
+        .toList();
+    expect(uids, [
+      '6N6fPnXU7mM4GXup4FMUzceDExD3',
+      '7I2oD5FPkQVgAcVmbLydAF3sC5O2',
+    ]);
     expect(rules.contains('if true'), isFalse);
     expect(rules.contains('request.time < timestamp.date'), isFalse);
     expect(rules.contains('request.auth != null'), isTrue);
-    expect(rules.contains('request.auth.uid == "$uid"'), isTrue);
-    final allows = RegExp(r'allow\s+[^;]+;').allMatches(rules).map((match) => match.group(0)!).toList();
+    final uidsNasRegras = RegExp(r'request\.auth\.uid == "([^"]+)"')
+        .allMatches(rules)
+        .map((match) => match.group(1)!)
+        .toList();
+    expect(uidsNasRegras, uids);
+    final allows = RegExp(r'allow\s+[^;]+;')
+        .allMatches(rules)
+        .map((match) => match.group(0)!)
+        .toList();
     expect(allows, ['allow read, write: if isContaUnica();']);
   });
 
