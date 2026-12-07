@@ -1,8 +1,8 @@
 # Checks
 
-tlc-spec-lean 3.3.0 não gera este arquivo: `lean_config.py` diz que não há `checks.md` desde a 3.0.0. O pedido desta fase pede os checks. Cada linha é o critério do `plan.md`. A prova é o comando que o build vai criar. Nada disto rodou. Não há `verification.md`.
+tlc-spec-lean 3.3.0 não gera este arquivo: `lean_config.py` diz que não há `checks.md` desde a 3.0.0. O pedido da fase de plan pede os checks. Cada linha é um critério do `plan.md` aprovado em 2026-12-06. A prova é o comando que a fase de implement vai criar. Nada disto rodou. Não há `verification.md`.
 
-O Context7 estourou a cota nesta sessão. O comando `flutter test` não foi reconsultado lá. É o comando que o build desta app Flutter vai usar, e a fase de build confirma o binário.
+O Context7 estourou a cota na sessão do plano. O comando `flutter test` não foi reconsultado lá. É o comando que o build desta app Flutter vai usar.
 
 | Criterion | Claim | Proof to write |
 | --- | --- | --- |
@@ -62,3 +62,13 @@ O Context7 estourou a cota nesta sessão. O comando `flutter test` não foi reco
 | 54 | WHEN a repartição ainda não foi gravada neste celular THEN the system SHALL mostrar Defina investir, reservar e tirar. e SHALL NOT derrubar a tela Período. A tela lê o valor local e SHALL NOT fazer get de um documento... | `flutter test test/period_test.dart` |
 | 55 | WHEN ela corrige a data de uma venda de 2026-12-16 para 2026-12-15 THEN the system SHALL contar essa venda na 1ª quinzena de dezembro de 2026 e SHALL NOT contá-la na 2ª. | `flutter test test/correction_and_notice_test.dart` |
 | 56 | The system SHALL NOT ship a file `firestore.rules` whose text contains `if true` or `request.time < timestamp.date`. | `flutter test test/firestore_rules_text_test.dart` |
+| 57 | WHEN o celular não tem sessão e não tem rede THEN the system SHALL mostrar Precisa de internet nesta primeira vez. e SHALL NOT abrir Nova venda. | `flutter test test/access_test.dart` |
+| 58 | WHEN o celular tem rede e não tem sessão THEN the system SHALL mostrar um e-mail e uma senha, sem link no e-mail. WHEN o acesso dá certo THEN the system SHALL abrir Nova venda. | `flutter test test/access_test.dart` |
+| 59 | WHEN a sessão já existe THEN the system SHALL abrir Nova venda, com ou sem rede, e SHALL NOT pedir o acesso de novo. | `flutter test test/access_test.dart` |
+| 60 | The system SHALL allow a client read or write only when `request.auth.uid` equals the single account uid. | `flutter test test/firestore_rules_text_test.dart` |
+| 61 | WHEN a gravação local falha THEN the system SHALL manter o formulário e mostrar Não foi possível salvar neste celular. | `flutter test test/correction_and_notice_test.dart` |
+| 62 | WHEN ela abre Editar lista na Saída THEN the system SHALL deixar renomear e acrescentar categoria. WHEN ela abre Editar lista no Custo THEN the system SHALL deixar renomear e acrescentar tipo. IF a categoria ou o tipo... | `flutter test test/movement_test.dart` |
+| 63 | WHEN ela abre Resumo do dia ou Período THEN the system SHALL listar os lançamentos daquele dia ou daquele intervalo, e cada um oferece Corrigir e Apagar. | `flutter test test/correction_and_notice_test.dart` |
+| 64 | WHEN a repartição nunca foi gravada THEN the system SHALL mostrar três campos vazios, Investir, Reservar e Retirar, e SHALL NOT mostrar 50, 30 nem 20. | `flutter test test/period_test.dart` |
+| 65 | WHEN o bruto é R$ 100,00 e ela informa 10% THEN the system SHALL mostrar o desconto como R$ 10,00. WHEN ela informa R$ 10,00 nesse bruto THEN the system SHALL mostrar o desconto como 10%. Os dois modos ficam visíveis ... | `flutter test test/ledger_rules_test.dart` |
+| 66 | The system SHALL NOT include the prototype seed of December 2026: bruto 80, as quantidades iniciais do app.js, nem lançamentos em 2026-12-04 ou 2026-12-06. | `flutter test test/no_seed_test.dart` |

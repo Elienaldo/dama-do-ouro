@@ -1,6 +1,6 @@
 # Dama do Ouro
 
-**Approved**:
+**Approved**: 2026-12-06 19:59 (America/Bahia) - user: "Após a finalização da fase de plan, pode mandar para a fase de implement"
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -12,7 +12,7 @@ Hoje a conta da feira não fecha no celular na hora do atendimento. A Lorena ven
 
 A síntese de 2026-12-06 é a evidência: a venda guarda valor, quantidades em dourado e prateado, forma e desconto; o lucro do período tira taxa, desconto, custos e compras; o saldo é comprado menos vendido e começa em zero.
 
-Quando isto chega na mão dela, os dois celulares abrem direto numa venda nova, com ou sem internet, e a quinzena mostra o líquido, a compra separada da despesa, e quanto investir, reservar e tirar.
+Quando isto chega na mão dela, a primeira vez com internet pede um acesso único. Depois disso, os dois celulares abrem direto numa venda nova, com ou sem internet, e a quinzena mostra o líquido, a compra separada da despesa, e quanto investir, reservar e tirar.
 
 ## Must never
 
@@ -26,7 +26,7 @@ Quando isto chega na mão dela, os dois celulares abrem direto numa venda nova, 
 | Os dois celulares calcularem centavos diferentes para a mesma conta | centavos inteiros e half up (AD-010) | 16 |
 | Repartir investir, reservar ou tirar quando o lucro é zero ou negativo | `LedgerRules` devolve os três em zero e a tela mostra o aviso | 29 |
 | Perder a venda se o app morre antes do sinal voltar, ou se o servidor recusa a escrita depois do aviso | a cópia fica no celular até a usuária ver o aviso de recusa; a próxima venda abre com o snapshot local, sem esperar o Task do servidor (AD-012, AD-013) | 52, 53 |
-| Publicar a regra aberta de 30 dias ou `allow read, write: if true` | o arquivo `firestore.rules` do repositório não contém esses dois textos; a regra que vale espera o Q7 | 56 |
+| Publicar a regra aberta de 30 dias ou `allow read, write: if true` | `firestore.rules` só libera leitura e escrita quando `request.auth.uid` é o da conta única (AD-020), e o arquivo não contém esses dois textos | 56, 60 |
 | Chamar de Estoque zerado um celular que ainda não baixou o livro | essa frase só sai depois de um snapshot do servidor; antes, a tela diz que ainda não houve descarga | 51 |
 | Fundir duas edições offline do mesmo lançamento num terceiro valor | `set` do documento inteiro; a última escrita do documento prevalece; não há tela para escolher versão | 41 |
 | Apagar ou corrigir e deixar o saldo antigo | o saldo é a soma do livro, não um contador guardado | 42 |
@@ -46,32 +46,37 @@ Quando isto chega na mão dela, os dois celulares abrem direto numa venda nova, 
 | O App Distribution manda e-mail ao convidar a testadora e avisa quando sobe uma build nova. A distribuição em si não exige SDK no app. | doc | https://firebase.google.com/docs/app-distribution atualizada em 2026-12-03. "Testers will receive an email" e "no SDK to install". O SDK de alerta dentro do app não foi lido: a URL tentada devolveu 404. |
 | O modelo `firestore.rules` do firebase-tools libera leitura e escrita a quem tem a referência do banco por 30 dias e, depois dessa data, nega todo pedido do cliente. | doc | https://raw.githubusercontent.com/firebase/firebase-tools/master/templates/init/firestore/firestore.rules lido em 2026-12-06. O comentário do arquivo diz que a regra expira em 30 dias e que, aí, todo pedido do cliente é negado. |
 | O listener local recebe a escrita enquanto o aparelho está offline. | doc | A página de offline, atualizada em 2026-12-03: "your listeners will receive listen events when the locally cached data changes." |
-| Uma escrita que o servidor recusa é desfeita no cache e o listener emite o documento revertido. | assumed | blocks Q7. A rodada de quebra apontou o comentário de mikelehen em firebase-js-sdk#1418 e `rejectFailedWrite` no `remote_syncer.ts`. Esta sessão não abriu esses arquivos. |
-| Dois celulares gravam no mesmo Firestore sem tela de login e sem conta Play, sem a regra de 30 dias e sem `if true`. | assumed | blocks Q7. Não há sandbox. A página de segurança condena `if true`. A página de Play Integrity exige Play Console, e esta versão recusou conta paga da Play. Com a regra aberta, a url do aviso de versão também fica gravável por qualquer pessoa que tenha a referência dentro do APK. |
+| O acesso único é e-mail e senha, sem link no e-mail. Na abertura seguinte, getCurrentUser devolve esse usuário. Se a conta foi apagada em outro lugar, getCurrentUser pode vir preenchido e a chamada seguinte ao banco falha. | doc | https://firebase.google.com/docs/auth/android/start mostra createUserWithEmailAndPassword e signInWithEmailAndPassword. https://firebase.google.com/docs/auth/android/manage-users atualizada em 2026-12-03: getCurrentUser devolve null quando ninguém entrou, e o token local pode ficar inválido se o usuário for apagado. |
+| A regra do Firestore é avaliada no servidor em todo pedido do cliente. O exemplo com usuário exige request.auth != null. Sem isso, o pedido falha. | doc | https://firebase.google.com/docs/firestore/security/get-started atualizada em 2026-12-03, exemplo "Auth required". O plano restringe ao uid da conta única (AD-020). |
 
 ## Shape
 
 O app reusa o protótipo `prototipo/index.html` como desenho das cinco telas, em vez de inventar outra hierarquia. A conta que muda o que a usuária vê, estoque, taxa, desconto, líquido, quinzena e repartição, roda em `LedgerRules`, biblioteca Dart pura que `flutter test` alcança sem Firebase. O comando `flutter test` não foi reconsultado no Context7: a cota estourou.
 
-1. abre sem rede -> `SaleScreen` (new) - pinta a venda em branco a partir de `LedgerStore` (door 1), sem esperar o servidor
-2. salvar a compra -> `LedgerRules` (new) - um valor por categoria e quantidade por acabamento, grava o documento em `LedgerStore` (door 1)
-3. salvar a venda -> `LedgerRules` (new) - limita cada acabamento ao saldo e calcula a taxa sobre o bruto
-4. out: a próxima venda em branco, e `PeriodScreen` (new) lê `LedgerStore` (door 1) no intervalo
+1. primeira vez com internet, sem sessão -> `AccessScreen` (new) - um e-mail e uma senha, sessão em `AuthSession` (door 7), e só então abre `SaleScreen` (new)
+2. abre sem rede, já com sessão -> `SaleScreen` (new) - pinta a venda em branco a partir de `LedgerStore` (door 1), sem esperar o servidor
+3. salvar a compra -> `LedgerRules` (new) - um valor por categoria e quantidade por acabamento, grava o documento em `LedgerStore` (door 1)
+4. salvar a venda -> `LedgerRules` (new) - limita cada acabamento ao saldo e calcula a taxa sobre o bruto
+5. out: a próxima venda em branco, e `PeriodScreen` (new) lê `LedgerStore` (door 1) no intervalo
 
 ```mermaid
 sequenceDiagram
+    participant AccessScreen
+    participant AuthSession
     participant SaleScreen
     participant LedgerRules
     participant LedgerStore
     participant PeriodScreen
-    SaleScreen->>LedgerStore: 1. abre sem rede
-    LedgerStore-->>SaleScreen: 1. livro local, vazio na primeira vez
-    SaleScreen->>LedgerRules: 2. salvar compra
-    LedgerRules->>LedgerStore: 2. documento da compra
-    SaleScreen->>LedgerRules: 3. salvar venda
-    LedgerRules->>LedgerStore: 3. documento da venda
-    SaleScreen-->>SaleScreen: 4. próxima venda em branco
-    PeriodScreen->>LedgerStore: 4. lê o intervalo
+    AccessScreen->>AuthSession: 1. e-mail e senha, uma vez
+    AuthSession-->>SaleScreen: 1. sessão pronta
+    SaleScreen->>LedgerStore: 2. abre sem rede
+    LedgerStore-->>SaleScreen: 2. livro local
+    SaleScreen->>LedgerRules: 3. salvar compra
+    LedgerRules->>LedgerStore: 3. documento da compra
+    SaleScreen->>LedgerRules: 4. salvar venda
+    LedgerRules->>LedgerStore: 4. documento da venda
+    SaleScreen-->>SaleScreen: 5. próxima venda em branco
+    PeriodScreen->>LedgerStore: 5. lê o intervalo
 ```
 
 **Changes underneath**
@@ -119,8 +124,9 @@ None - nothing consumed outside. Os dois celulares são o mesmo app. Não há ro
 | Cache local sem descarte | `Settings(persistenceEnabled: true, cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED)` no cliente Android, como o exemplo Dart da documentação de 2026-12-03. | Teto padrão de 100 MB: a mesma página diz que a limpeza remove documentos antigos, e o saldo é a soma do livro. |
 | Listas com id estável | Categorias `brincos`, `braceletes`, `correntes`, `aneis`. Acabamentos `dourado` e `prateado`. Tipos `frete`, `material`, `taxa-feira`, `embalagem`, `transporte`, `alimentacao`. A repartição é um documento `config/reparticao` com três inteiros. | Enum só no código: renomear a lista, que a síntese deixa editável, reescreveria cada lançamento. |
 | Mesma chave do APK | Um keystore e um `applicationId` para toda build enviada ao App Distribution. | Chave nova a cada build: o Android não atualiza o ícone que já está na tela inicial. |
+| Acesso único (door 7) | Uma conta Firebase Auth, e-mail e senha, sem link. Os dois celulares entram nela na primeira vez com internet. A sessão fica no aparelho. A regra é `allow read, write: if request.auth.uid == uidDaConta`. A url de instalar mora no mesmo livro. | `allow read, write: if true` e o modelo de 30 dias do firebase-tools: qualquer pessoa com a referência do APK reescreve o livro e a url. Auth anônimo por celular também não serve: cada aparelho seria outro uid e a regra fechada não compartilharia o livro. |
 
-- Nothing else in this change is hard to reverse. A frase do aviso de versão e a ordem dos campos de custo ainda estão em aberto e não viram porta.
+- Nothing else in this change is hard to reverse.
 
 ## Criteria
 
@@ -214,6 +220,16 @@ O que cada um lançou se encontra quando o sinal volta. Corrigir e apagar refaze
 54. WHEN a repartição ainda não foi gravada neste celular THEN the system SHALL mostrar Defina investir, reservar e tirar. e SHALL NOT derrubar a tela Período. A tela lê o valor local e SHALL NOT fazer get de um documento que não está no cache.
 55. WHEN ela corrige a data de uma venda de 2026-12-16 para 2026-12-15 THEN the system SHALL contar essa venda na 1ª quinzena de dezembro de 2026 e SHALL NOT contá-la na 2ª.
 56. The system SHALL NOT ship a file `firestore.rules` whose text contains `if true` or `request.time < timestamp.date`.
+57. WHEN o celular não tem sessão e não tem rede THEN the system SHALL mostrar Precisa de internet nesta primeira vez. e SHALL NOT abrir Nova venda.
+58. WHEN o celular tem rede e não tem sessão THEN the system SHALL mostrar um e-mail e uma senha, sem link no e-mail. WHEN o acesso dá certo THEN the system SHALL abrir Nova venda.
+59. WHEN a sessão já existe THEN the system SHALL abrir Nova venda, com ou sem rede, e SHALL NOT pedir o acesso de novo.
+60. The system SHALL allow a client read or write only when `request.auth.uid` equals the single account uid.
+61. WHEN a gravação local falha THEN the system SHALL manter o formulário e mostrar Não foi possível salvar neste celular.
+62. WHEN ela abre Editar lista na Saída THEN the system SHALL deixar renomear e acrescentar categoria. WHEN ela abre Editar lista no Custo THEN the system SHALL deixar renomear e acrescentar tipo. IF a categoria ou o tipo já tem lançamento THEN the system SHALL NOT oferecer apagar.
+63. WHEN ela abre Resumo do dia ou Período THEN the system SHALL listar os lançamentos daquele dia ou daquele intervalo, e cada um oferece Corrigir e Apagar.
+64. WHEN a repartição nunca foi gravada THEN the system SHALL mostrar três campos vazios, Investir, Reservar e Retirar, e SHALL NOT mostrar 50, 30 nem 20.
+65. WHEN o bruto é R$ 100,00 e ela informa 10% THEN the system SHALL mostrar o desconto como R$ 10,00. WHEN ela informa R$ 10,00 nesse bruto THEN the system SHALL mostrar o desconto como 10%. Os dois modos ficam visíveis no fechamento.
+66. The system SHALL NOT include the prototype seed of December 2026: bruto 80, as quantidades iniciais do app.js, nem lançamentos em 2026-12-04 ou 2026-12-06.
 
 ## Out of scope
 
@@ -222,7 +238,7 @@ O que cada um lançou se encontra quando o sinal volta. Corrigir e apagar refaze
 | Modelo da peça | A síntese deixa o modelo fora. Dourado e prateado não são modelo. |
 | Peças que já estavam na mala | O saldo começa em zero. Não há carga. |
 | iPhone, conta Apple e loja paga | A primeira entrega é o APK Android. O Dart da conta não usa API só de Android. |
-| Login por link, senha ou PIN na abertura da venda | Ajustes 01. O Q7 pode pedir um acesso na primeira sincronização; a venda em si continua sem essa porta. |
+| Login por link de e-mail, e senha ou PIN em toda abertura da venda | O acesso é único, na primeira vez com internet (AD-020). A venda seguinte abre sem pedir de novo. |
 | Histórico de quem alterou ou apagou | A correção é lançar de novo ou editar o documento. Não há trilha. |
 | Importar caderno ou planilha | Começa no dia em que ela usa. |
 | Usuária que só consulta | Lorena e Elienaldo lançam, corrigem e apagam. |
@@ -232,7 +248,7 @@ O que cada um lançou se encontra quando o sinal volta. Corrigir e apagar refaze
 | Detectar a mesma cliente lançada nos dois celulares | O combinado é entre eles. O app soma os dois lançamentos. |
 | Dividir custo fixo entre as quinzenas | O valor cai no dia do lançamento. |
 | Margem ou preço por peça | A saída não mostra o dinheiro da categoria. |
-| Dados de demonstração de dezembro de 2026 dentro do app entregue | Está em aberto no Q6. O padrão deste plano é não incluir. |
+| Dados de demonstração de dezembro de 2026 dentro do app entregue | O humano fechou em 2026-12-06: o app entregue não leva dados de exemplo. |
 
 ## Assumptions
 
@@ -240,26 +256,27 @@ O que cada um lançou se encontra quando o sinal volta. Corrigir e apagar refaze
 | --- | --- | --- | --- |
 | Fundo da tela | #F6F1E7 | O protótipo usa --paper e o pedido desta fase repete a cor | y |
 | Qual protótipo vale | prototipo/index.html com design-system.md e style.css | O pedido nomeia o arquivo e tira os cenários | y |
-| Plataforma | Flutter, Android primeiro, Firestore offline, sem login na abertura | Pedido desta fase e ajustes 01 | y |
+| Plataforma | Flutter, Android primeiro, Firestore offline. Depois da sessão, a abertura não pede login | Pedido desta fase e ajustes 01. AD-020 cobre a primeira vez | y |
 | Desconto da venda nova | 0, sem herdar a venda anterior | Ajustes 01, contra o app.js que guarda a variável | y |
 | Forma da venda nova | Crédito à vista e 3,36%, também depois de salvar | Ajustes 02, contra o app.js que não restaura a forma | y |
 | Taxa ao trocar a forma | A tabela da Mastercard no mesmo dia, campo ainda editável | Ajustes 02 dão a tabela; o protótipo desenha o campo | y |
 | Teto do estoque | Para no saldo e usa as duas frases do ajuste | Ajustes 01; o protótipo só desliga o + | y |
 | Campo do valor | Livre, 90,00, sem setas | Ajustes 01; o protótipo é input number | y |
 | Saldo inicial | Zero, comprado menos vendido | Síntese; o protótipo semeia números | y |
-| Desconto também em reais | Os dois modos, com conversão, no fechamento | A síntese pede os dois; o protótipo só desenha % | n |
-| Onde corrigir e apagar | Lista no Resumo do dia e no Período, com o diálogo de confirmação | A síntese manda corrigir qualquer lançamento; o protótipo não desenha a lista | n |
-| Percentuais | Três campos no cartão, sem número inicial, soma 100 | A síntese não combina número; o protótipo mostra 50/30/20 como simulação | n |
-| Editar categorias e tipos | Editar lista na Saída e no Custo; não apaga id que já tem lançamento | A síntese diz que a lista é editável; o protótipo não desenha | n |
-| Ordem do custo | Tipo, depois data, valor por último, nenhum tipo pré-selecionado | A síntese pede essa ordem; o protótipo mostra o valor antes da data e Taxa de feira marcada | n |
-| Dados de exemplo no app entregue | Não leva o dezembro do protótipo | A síntese manda começar do zero. A pergunta segue aberta porque o plano precisa dela | n |
-| Acesso ao Firestore | Espera o Q7. Não publica `if true` e não exige Play Console neste plano | Não há mecanismo verificado que feche a rede sem login e sem Play Console | n |
-| Frase do aviso de versão | Tem versão nova., Instalar, Agora não | A síntese não fixa a frase | n |
-| Toast quando o celular não grava | Não foi possível salvar neste celular. | O protótipo diz que o navegador não permitiu | n |
-| Celular sem descarga | O aviso substitui Estoque zerado, o + local continua no teto, e a compra nova continua disponível | Offline não dá para distinguir o primeiro celular de um cache vazio. A objeção 2 aceita o teto. O Q10 pergunta se a compra deveria travar | n |
-| Data na correção da venda | A correção grava outra data civil; a venda nova continua no dia do salvamento | Sem isso, uma venda depois da meia-noite não volta para a quinzena anterior | n |
+| Desconto também em reais | Percentual ou valor fixo, com conversão, no fechamento | O humano: "Desconto: percentual ou valor fixo, com conversão." O protótipo só desenha % | y |
+| Onde corrigir e apagar | Lista no Resumo do dia e no Período, com confirmação | O humano: "Corrigir e apagar: no Resumo do dia e no Período, com confirmação." | y |
+| Percentuais | Três campos vazios, soma 100 | O humano: "Investir, reservar e tirar: três campos vazios, soma 100." | y |
+| Editar categorias e tipos | Editáveis na Saída e no Custo; não apaga o que já tem lançamento | O humano: "Categorias e tipos editáveis na Saída e no Custo, sem apagar o que já tem lançamento." | y |
+| Ordem do custo | Tipo, depois data, valor por último, nenhum tipo pré-selecionado | O humano: "Custo na ordem tipo, data e valor, sem tipo pré-selecionado." | y |
+| Dados de exemplo no app entregue | Não leva o dezembro do protótipo | O humano: "App entregue sem dados de exemplo." | y |
+| Acesso ao Firestore | Acesso único na primeira vez com internet. Nunca regra aberta | O humano: "Acesso ao Firestore: acesso único na primeira vez com internet. Nunca regra aberta." | y |
+| Frase do aviso de versão | Tem versão nova., Instalar, Agora não | O humano aceitou as frases recomendadas | y |
+| Toast quando o celular não grava | Não foi possível salvar neste celular. | O humano aceitou as frases recomendadas | y |
+| Celular sem descarga | Compra liberada, com aviso de não lançar de novo. O + local continua no teto | O humano: "Compra antes da primeira descarga: liberada, com aviso de não lançar de novo." | y |
+| Data na correção da venda | A correção pode mudar a data. A venda nova continua no dia do salvamento | O humano: "A correção pode mudar a data da venda." | y |
+| O que nunca pode acontecer | A lista de Must never fica fechada | O humano: "Lista do que nunca pode acontecer: recomendação aceita, fechar." | y |
 
-**Open questions:** blocks — Q7 acesso ao Firestore sem login e sem conta Play, incluindo a regra modelo de 30 dias, a escrita recusada que o listener desfaz, e a url de instalar gravável por quem tiver a referência do banco; open — Q1 desconto em reais, Q2 onde corrigir e apagar, Q3 percentuais e a frase da soma, Q4 editar listas, Q5 ordem do custo, Q6 dados de exemplo no app entregue, Q8 frases do aviso e do toast, Q9 o que nunca pode acontecer além da lista acima, Q10 se a compra nova trava até a primeira descarga, Q11 se a correção da venda muda a data.
+**Open questions:** none - all resolved or logged above.
 
 ## Answers
 
@@ -274,6 +291,18 @@ O que cada um lançou se encontra quando o sinal volta. Corrigir e apagar refaze
 - Q taxas: "Cada forma aplica sozinha a taxa da maquininha, bandeira Mastercard, recebimento no mesmo dia" - AD-006, criteria 13, 14, 15, 16
 - Q zero: "Começa do zero no dia em que ela passar a usar." - AD-009, criteria 1, 22
 - Q último sync: "Se os dois mudarem o mesmo registro sem internet, fica o último que sincronizar." - AD-013, criteria 41
+- Q1 desconto: "Desconto: percentual ou valor fixo, com conversão." - AD-015, criteria 48, 65
+- Q2 corrigir e apagar: "Corrigir e apagar: no Resumo do dia e no Período, com confirmação." - AD-016, criteria 47, 63
+- Q3 percentuais: "Investir, reservar e tirar: três campos vazios, soma 100." - AD-017, criteria 30, 31, 64
+- Q4 listas: "Categorias e tipos editáveis na Saída e no Custo, sem apagar o que já tem lançamento." - AD-018, criteria 62
+- Q5 custo: "Custo na ordem tipo, data e valor, sem tipo pré-selecionado." - AD-019, criteria 39
+- Q6 exemplo: "App entregue sem dados de exemplo." - AD-009, criteria 66, Out of scope
+- Q7 acesso: "Acesso ao Firestore: acesso único na primeira vez com internet. Nunca regra aberta." - AD-020, criteria 56, 57, 58, 59, 60
+- Q8 frases: "Frases recomendadas aceitas: \"Tem versão nova.\" (Instalar / Agora não) e \"Não foi possível salvar neste celular.\"" - AD-021, criteria 44, 61
+- Q9 nunca: "Lista do que nunca pode acontecer: recomendação aceita, fechar." - Assumptions, criteria 9, 10, 11, 13, 15, 16, 17, 21, 29, 41, 42, 43, 44, 46, 51, 52, 53, 56, 60
+- Q10 descarga: "Compra antes da primeira descarga: liberada, com aviso de não lançar de novo." - AD-022, criteria 51
+- Q11 data: "A correção pode mudar a data da venda." - AD-023, criteria 55
+- Aprovação: "Após a finalização da fase de plan, pode mandar para a fase de implement" - Assumptions
 
 ## Differences from the source
 
@@ -284,7 +313,16 @@ O que cada um lançou se encontra quando o sinal volta. Corrigir e apagar refaze
 | Trocar a forma para Pix, débito, dinheiro ou parcelado zera a taxa, exceto Crédito à vista em 3,36% | A forma preenche a tabela da Mastercard no mesmo dia. O campo Taxa aplicada (%) continua na tela | y - AD-006 |
 | O + desliga no teto e não há frase | Estoque zerado, ou Só tem 1 em estoque. Dá para vender até 1. | y - AD-007 |
 | O valor é um input number | Campo livre 90,00, sem setas de mais e menos | y - AD-008 |
-| A primeira tela traz quantidades, bruto 80 e estoque semeado de dezembro de 2026 | A primeira tela abre em zero, sem essa semente | y - AD-009 |
+| A primeira tela traz quantidades, bruto 80 e estoque semeado de dezembro de 2026 | A primeira tela abre em zero, sem essa semente. O app entregue não leva esses dados | y - AD-009 |
+| O fechamento só tem Desconto do dia (%) | Percentual ou valor fixo, e um preenche o outro | y - AD-015 |
+| Não há lista para corrigir nem apagar | Resumo do dia e Período listam os lançamentos, com Corrigir e Apagar, e apagar pede confirmação | y - AD-016 |
+| A repartição mostra 50/30/20 como simulação | Três campos vazios, Investir, Reservar e Retirar, que precisam somar 100 | y - AD-017 |
+| Categorias e tipos não se editam | Editar lista na Saída e no Custo. O que já tem lançamento não se apaga | y - AD-018 |
+| No custo, o valor vem antes da data, e Taxa de feira começa marcada | Tipo, depois data, valor por último, sem tipo pré-selecionado | y - AD-019 |
+| Não há tela de acesso | Acesso único na primeira vez com internet. Depois, a venda abre sem pedir de novo | y - AD-020 |
+| A falha de gravar diz que o navegador não permitiu | Não foi possível salvar neste celular. O aviso de versão diz Tem versão nova., com Instalar e Agora não | y - AD-021 |
+| Não há aviso de descarga | Sem descarga, a compra segue liberada com o aviso de não lançar de novo | y - AD-022 |
+| A venda não tem campo de data | A correção pode mudar a data da venda. A venda nova continua no dia em que foi salva | y - AD-023 |
 
 ## Sources
 
