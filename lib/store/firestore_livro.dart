@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,7 +28,7 @@ class FirestoreLivro extends MemoriaLivro {
   }
 
   void _ouvir() {
-    _db.collection('lancamentos').snapshots().listen((snap) {
+    _db.collection('lancamentos').snapshots(includeMetadataChanges: true).listen((snap) {
       final remotos = <String, Lancamento>{};
       for (final doc in snap.docs) {
         remotos[doc.id] = Lancamento.fromMap(doc.id, Map<String, Object?>.from(doc.data()));
@@ -50,7 +49,7 @@ class FirestoreLivro extends MemoriaLivro {
       }
       notifyListeners();
     }, onError: (_) {});
-    _db.doc('config/versao').snapshots().listen((snap) {
+    _db.doc('config/versao').snapshots(includeMetadataChanges: true).listen((snap) {
       versaoFromCache = snap.metadata.isFromCache;
       if (snap.exists && snap.data() != null) {
         versao = VersaoPublicada.fromMap(Map<String, Object?>.from(snap.data()!));
@@ -65,7 +64,7 @@ class FirestoreLivro extends MemoriaLivro {
     await _persistirSombra();
     unawaited(
       _db.collection('lancamentos').doc(lancamento.id).set(Map<String, dynamic>.from(lancamento.toMap())).then(
-        (_) {},
+        (_) => confirmarNoServidor(lancamento.id),
         onError: (Object _) => aplicarRecusa(lancamento.id),
       ),
     );
@@ -93,28 +92,23 @@ class FirestoreLivro extends MemoriaLivro {
     unawaited(_db.doc('config/catalogo').set(Map<String, dynamic>.from(novo.toMap())));
   }
 
+  @override
+  void aplicarRecusa(String id) {
+    super.aplicarRecusa(id);
+    unawaited(_persistirSombra());
+  }
+
   Future<void> _persistirSombra() async {
     final prefs = await SharedPreferences.getInstance();
-    final lista = [
-      for (final lancamento in sombra) {'id': lancamento.id, 'doc': lancamento.toMap()},
-    ];
-    await prefs.setString('dama.sombra', jsonEncode(lista));
+    await prefs.setString('dama.copia', codificarCopia());
   }
 
   Future<void> _carregarSombra() async {
     final prefs = await SharedPreferences.getInstance();
-    final bruto = prefs.getString('dama.sombra');
+    final bruto = prefs.getString('dama.copia');
     if (bruto == null || bruto.isEmpty) {
       return;
     }
-    final lista = jsonDecode(bruto) as List<Object?>;
-    final docs = <Lancamento>[];
-    for (final item in lista) {
-      final mapa = Map<String, Object?>.from(item as Map);
-      final id = mapa['id']! as String;
-      final doc = Map<String, Object?>.from(mapa['doc']! as Map);
-      docs.add(Lancamento.fromMap(id, doc));
-    }
-    reterSombra(docs);
+    decodificarCopia(bruto);
   }
 }

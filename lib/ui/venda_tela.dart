@@ -182,13 +182,21 @@ class VendaTelaState extends State<VendaTela> {
       setState(() => _aviso = conta.recusa);
       return;
     }
+    final DataCivil data;
+    if (widget.edicao == null) {
+      data = widget.deps.hoje;
+    } else {
+      final lida = DataCivil.analisar(_data.text);
+      if (lida == null) {
+        setState(() => _aviso = LedgerRules.fraseData);
+        return;
+      }
+      data = lida;
+    }
     _ocupado = true;
     _id ??= widget.deps.novoId();
     final id = _id!;
     setState(() {});
-    final data = widget.edicao == null
-        ? widget.deps.hoje
-        : (DataCivil.analisar(_data.text) ?? widget.edicao!.data);
     final itens = [
       for (final categoria in widget.deps.store.catalogo.categorias)
         for (final acabamento in acabamentos)

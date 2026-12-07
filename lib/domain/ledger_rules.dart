@@ -137,6 +137,7 @@ class LedgerRules {
   static const fraseVersao = 'Tem versão nova.';
   static const fraseSemInternet = 'Precisa de internet nesta primeira vez.';
   static const fraseCustoNaData = 'O valor integral entra na quinzena desta data.';
+  static const fraseData = 'Confira a data.';
   static const frasePoucaSaida = 'Pouca saída no intervalo.';
 
   static PassoQuantidade passo({
@@ -334,10 +335,12 @@ class LedgerRules {
         aviso: fraseDefinaReparticao,
       );
     }
+    final investir = parteDoLucro(lucroCentavos, gravada.investir);
+    final reservar = parteDoLucro(lucroCentavos, gravada.reservar);
     return Distribuicao(
-      investirCentavos: parteDoLucro(lucroCentavos, gravada.investir),
-      reservarCentavos: parteDoLucro(lucroCentavos, gravada.reservar),
-      retirarCentavos: parteDoLucro(lucroCentavos, gravada.retirar),
+      investirCentavos: investir,
+      reservarCentavos: reservar,
+      retirarCentavos: lucroCentavos - investir - reservar,
     );
   }
 

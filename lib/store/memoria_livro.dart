@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
@@ -109,9 +110,22 @@ class MemoriaLivro extends ChangeNotifier {
     }
   }
 
+  Set<String> get recusados => Set<String>.unmodifiable(_recusados);
+
+  bool get sujo => _sujos.isNotEmpty;
+
+  bool sujoId(String id) => _sujos.contains(id);
+
+  void confirmarNoServidor(String id) {
+    _sujos.remove(id);
+  }
+
   void aplicarSnapshotRemoto(Map<String, Lancamento> remotos, {required bool vindoDoServidor}) {
-    for (final id in [..._local.keys]) {
-      if (!remotos.containsKey(id) && !_sujos.contains(id) && !_recusados.contains(id)) {
+    if (vindoDoServidor) {
+      for (final id in [..._local.keys, ..._sombra.keys]) {
+        if (remotos.containsKey(id) || _sujos.contains(id) || _recusados.contains(id)) {
+          continue;
+        }
         _local.remove(id);
         _sombra.remove(id);
       }
@@ -127,6 +141,49 @@ class MemoriaLivro extends ChangeNotifier {
       jaHouveDescarga = true;
     }
     notifyListeners();
+  }
+
+  String codificarCopia() {
+    return jsonEncode({
+      'docs': [
+        for (final lancamento in _sombra.values) {'id': lancamento.id, 'doc': lancamento.toMap()},
+      ],
+      'recusados': _recusados.toList(),
+    });
+  }
+
+  void decodificarCopia(String bruto) {
+    final raiz = jsonDecode(bruto);
+    if (raiz is! Map) {
+      return;
+    }
+    final recusados = raiz['recusados'];
+    if (recusados is List) {
+      for (final id in recusados) {
+        if (id is String) {
+          _recusados.add(id);
+        }
+      }
+    }
+    final docs = raiz['docs'];
+    if (docs is! List) {
+      return;
+    }
+    for (final item in docs) {
+      if (item is! Map) {
+        continue;
+      }
+      final id = item['id'];
+      final doc = item['doc'];
+      if (id is! String || doc is! Map) {
+        continue;
+      }
+      final lancamento = Lancamento.fromMap(id, _mapa(doc));
+      _sombra[id] = lancamento;
+      if (!_recusados.contains(id)) {
+        _local.putIfAbsent(id, () => lancamento);
+      }
+    }
   }
 
   Future<void> salvar(Lancamento lancamento) async {
@@ -252,6 +309,22 @@ class MemoriaLivro extends ChangeNotifier {
     }
     jaHouveDescarga = true;
     notifyListeners();
+  }
+
+  Map<String, Object?> _mapa(Map<dynamic, dynamic> bruto) {
+    return {
+      for (final entrada in bruto.entries) entrada.key.toString(): _valor(entrada.value),
+    };
+  }
+
+  Object? _valor(Object? valor) {
+    if (valor is Map) {
+      return _mapa(valor);
+    }
+    if (valor is List) {
+      return <Object?>[for (final item in valor) _valor(item)];
+    }
+    return valor;
   }
 
   /// A tela não chama este método. Existe para o teste ver que o período

@@ -4,7 +4,9 @@ Fase IMPLEMENT de `feat-dama-do-ouro-research`. Os comandos abaixo rodaram neste
 
 ## Resultado
 
-Verde. `flutter analyze` saiu 0. `flutter test` saiu 0, 71 testes, sem asserção enfraquecida.
+Verde. `flutter analyze` saiu 0. `flutter test` saiu 0, 76 testes, sem asserção enfraquecida.
+
+A revisão do PR pediu correção. O passe seguinte trata o id por aparelho, o snapshot incompleto, a recusa persistida, o `fromCache` com metadata, o centavo da repartição, a data impossível, o `onError` do listener e o TODO do applicationId. Os testes novos estão em `test/revisao_fix_test.dart`.
 
 | Comando | Resultado |
 | --- | --- |

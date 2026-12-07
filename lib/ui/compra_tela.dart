@@ -82,10 +82,14 @@ class CompraTelaState extends State<CompraTela> {
       setState(() => _aviso = recusa);
       return;
     }
+    final data = DataCivil.analisar(_data.text);
+    if (data == null) {
+      setState(() => _aviso = LedgerRules.fraseData);
+      return;
+    }
     _ocupado = true;
     _id ??= widget.deps.novoId();
     setState(() {});
-    final data = DataCivil.analisar(_data.text) ?? widget.deps.hoje;
     try {
       await widget.deps.store.salvar(Lancamento.compra(id: _id!, data: data, linhas: _linhas));
       if (!mounted) {

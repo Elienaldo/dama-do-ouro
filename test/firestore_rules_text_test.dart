@@ -22,6 +22,9 @@ void main() {
     expect(fonte.contains('runTransaction'), isFalse);
     expect(fonte.contains('.get('), isFalse);
     expect(fonte.contains('.set('), isTrue);
+    expect(fonte.contains('confirmarNoServidor'), isTrue);
+    expect(fonte.contains("snapshots(includeMetadataChanges: true)"), isTrue);
+    expect('onError'.allMatches(fonte).length, greaterThanOrEqualTo(4));
     final acesso = File('lib/auth/firebase_acesso.dart').readAsStringSync();
     expect(acesso.contains('signInWithEmailAndPassword'), isTrue);
     expect(acesso.contains('sendSignInLinkToEmail'), isFalse);

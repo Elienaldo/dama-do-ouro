@@ -36,7 +36,11 @@ class DataCivil implements Comparable<DataCivil> {
     if (ano == null || mes == null || dia == null) {
       return null;
     }
-    if (mes < 1 || mes > 12 || dia < 1 || dia > 31) {
+    if (mes < 1 || mes > 12 || dia < 1) {
+      return null;
+    }
+    final calendario = DateTime(ano, mes, dia);
+    if (calendario.year != ano || calendario.month != mes || calendario.day != dia) {
       return null;
     }
     return DataCivil(ano, mes, dia);
