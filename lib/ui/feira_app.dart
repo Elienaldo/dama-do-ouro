@@ -1,0 +1,420 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../auth/auth_session.dart';
+import '../domain/data_civil.dart';
+import '../domain/dinheiro.dart';
+import '../domain/lancamento.dart';
+import '../domain/ledger_rules.dart';
+import 'compra_tela.dart';
+import 'custo_tela.dart';
+import 'periodo_tela.dart';
+import 'saida_tela.dart';
+import 'tema.dart';
+import 'venda_tela.dart';
+
+const abas = ['Venda', 'Período', 'Saída', 'Compra', 'Custo'];
+const titulos = ['Nova venda', 'Período', 'Saída por categoria', 'Compra do lote', 'Novo custo'];
+
+class FeiraApp extends StatelessWidget {
+  const FeiraApp({super.key, required this.deps});
+
+  final FeiraDeps deps;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Dama do Ouro',
+      theme: temaDama(),
+      home: FeiraShell(deps: deps),
+    );
+  }
+}
+
+class FeiraShell extends StatefulWidget {
+  const FeiraShell({super.key, required this.deps});
+
+  final FeiraDeps deps;
+
+  @override
+  State<FeiraShell> createState() => FeiraShellState();
+}
+
+class FeiraShellState extends State<FeiraShell> {
+  int _pagina = 0;
+  Lancamento? _edicao;
+
+  FeiraDeps get deps => widget.deps;
+
+  @override
+  void initState() {
+    super.initState();
+    deps.store.addListener(_atualizar);
+    deps.auth.addListener(_atualizar);
+  }
+
+  @override
+  void dispose() {
+    deps.store.removeListener(_atualizar);
+    deps.auth.removeListener(_atualizar);
+    super.dispose();
+  }
+
+  void _atualizar() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void abrirPagina(int indice) {
+    setState(() {
+      _pagina = indice;
+      if (indice != 0 && indice != 3 && indice != 4) {
+        _edicao = null;
+      }
+    });
+  }
+
+  void corrigir(Lancamento lancamento) {
+    setState(() {
+      _edicao = lancamento;
+      if (lancamento.tipo == 'compra') {
+        _pagina = 3;
+      } else if (lancamento.tipo == 'custo') {
+        _pagina = 4;
+      } else {
+        _pagina = 0;
+      }
+    });
+  }
+
+  Future<void> pedirApagar(Lancamento lancamento) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          content: const Text(LedgerRules.fraseApagar),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Apagar')),
+          ],
+        );
+      },
+    );
+    if (confirmar == true) {
+      await deps.store.apagar(lancamento.id);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!deps.firebaseConfigurado) {
+      return const Scaffold(
+        backgroundColor: papel,
+        body: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Este aparelho ainda não tem o projeto Firebase. O acesso único fica para quando o google-services.json estiver no build.',
+          ),
+        ),
+      );
+    }
+    if (!deps.auth.temSessao) {
+      return Scaffold(
+        backgroundColor: papel,
+        body: AcessoTela(deps: deps),
+      );
+    }
+    final largura = MediaQuery.sizeOf(context).width;
+    final estreita = largura <= quebraLargura;
+    final larga = !estreita;
+    return Scaffold(
+      backgroundColor: papel,
+      body: DefaultTextStyle(
+        style: estiloCorpo,
+        child: Column(
+          children: [
+            _Cabecalho(altura: estreita ? 61 : 69, data: deps.hoje),
+            if (!estreita) _Barra(pagina: _pagina, inferior: false, aoTocar: abrirPagina),
+            Expanded(
+              child: SingleChildScrollView(
+                key: const Key('miolo'),
+                padding: EdgeInsets.fromLTRB(14, 20, 14, estreita ? 16 : 28),
+                child: _paginaDe(larga),
+              ),
+            ),
+            if (estreita) _Barra(pagina: _pagina, inferior: true, aoTocar: abrirPagina),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _paginaDe(bool larga) {
+    final edicao = _edicao;
+    switch (_pagina) {
+      case 0:
+        return VendaTela(
+          key: ValueKey(edicao?.tipo == 'venda' ? edicao!.id : 'nova-venda'),
+          deps: deps,
+          larga: larga,
+          edicao: edicao?.tipo == 'venda' ? edicao : null,
+          aoAbrirResumo: _abrirResumo,
+          aoSalvarEdicao: () => setState(() => _edicao = null),
+        );
+      case 1:
+        return PeriodoTela(deps: deps, aoCorrigir: corrigir, aoApagar: pedirApagar);
+      case 2:
+        return SaidaTela(deps: deps);
+      case 3:
+        return CompraTela(
+          key: ValueKey(edicao?.tipo == 'compra' ? edicao!.id : 'nova-compra'),
+          deps: deps,
+          larga: larga,
+          edicao: edicao?.tipo == 'compra' ? edicao : null,
+          aoSalvarEdicao: () => setState(() => _edicao = null),
+        );
+      case 4:
+        return CustoTela(
+          deps: deps,
+          edicao: edicao?.tipo == 'custo' ? edicao : null,
+          aoSalvarEdicao: () => setState(() => _edicao = null),
+        );
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
+  Future<void> _abrirResumo() async {
+    final dia = deps.hoje;
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return ListenableBuilder(
+          listenable: deps.store,
+          builder: (context, _) {
+            final resumo = LedgerRules.resumoDoDia(deps.store.lancamentos, dia);
+            return AlertDialog(
+              title: const Text('Resumo do dia'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _par('Vendas registradas', '${resumo.vendas}'),
+                    _par('Peças vendidas', '${resumo.pecas}'),
+                    _par('Vendas líquidas', reais(resumo.liquidasCentavos)),
+                    for (final lancamento in resumo.lancamentos) _LinhaLancamento(
+                      lancamento: lancamento,
+                      aoCorrigir: () {
+                        Navigator.pop(context);
+                        corrigir(lancamento);
+                      },
+                      aoApagar: () async {
+                        Navigator.pop(context);
+                        await pedirApagar(lancamento);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                Semantics(
+                  label: 'Fechar',
+                  button: true,
+                  excludeSemantics: true,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Fechar'),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _Cabecalho extends StatelessWidget {
+  const _Cabecalho({required this.altura, required this.data});
+
+  final double altura;
+  final DataCivil data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('cabecalho'),
+      height: altura,
+      color: cabecalhoCor,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Row(
+        children: [
+          Image.asset(
+            'assets/dama-do-ouro.png',
+            key: const Key('marca'),
+            width: 50,
+            height: 35,
+            fit: BoxFit.contain,
+          ),
+          const Spacer(),
+          Text(data.curta, style: const TextStyle(color: Color(0xFFEDE2DA), fontSize: 13)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Barra extends StatelessWidget {
+  const _Barra({required this.pagina, required this.inferior, required this.aoTocar});
+
+  final int pagina;
+  final bool inferior;
+  final ValueChanged<int> aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('barra'),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        border: Border(
+          top: BorderSide(color: inferior ? fio : const Color(0x00000000)),
+          bottom: BorderSide(color: inferior ? const Color(0x00000000) : fio),
+        ),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < abas.length; i++)
+            Expanded(
+              child: DecoratedBox(
+                key: Key('tab-decor-${abas[i]}'),
+                decoration: BoxDecoration(
+                  color: pagina == i && inferior ? abaAtivaFundo : null,
+                  border: Border(
+                    top: pagina == i && inferior
+                        ? const BorderSide(color: vinho, width: 3)
+                        : BorderSide.none,
+                    bottom: pagina == i && !inferior
+                        ? const BorderSide(color: vinho, width: 3)
+                        : BorderSide.none,
+                  ),
+                ),
+                child: TextButton(
+                  key: Key('tab-${abas[i]}'),
+                  onPressed: () => aoTocar(i),
+                  child: Text(abas[i]),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LinhaLancamento extends StatelessWidget {
+  const _LinhaLancamento({required this.lancamento, required this.aoCorrigir, required this.aoApagar});
+
+  final Lancamento lancamento;
+  final VoidCallback aoCorrigir;
+  final VoidCallback aoApagar;
+
+  @override
+  Widget build(BuildContext context) {
+    final detalhe = switch (lancamento.tipo) {
+      'venda' => '${lancamento.data.iso} · ${reais(lancamento.liquidoCentavos ?? 0)}',
+      'compra' => '${lancamento.data.iso} · compra',
+      _ => '${lancamento.data.iso} · ${reais(lancamento.valorCentavos ?? 0)}',
+    };
+    return Row(
+      children: [
+        Expanded(child: Text(detalhe)),
+        TextButton(onPressed: aoCorrigir, child: const Text('Corrigir')),
+        TextButton(onPressed: aoApagar, child: const Text('Apagar')),
+      ],
+    );
+  }
+}
+
+Widget _par(String rotulo, String valor) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(child: Text(rotulo)),
+        Text(valor),
+      ],
+    ),
+  );
+}
+
+class AcessoTela extends StatefulWidget {
+  const AcessoTela({super.key, required this.deps});
+
+  final FeiraDeps deps;
+
+  @override
+  State<AcessoTela> createState() => _AcessoTelaState();
+}
+
+class _AcessoTelaState extends State<AcessoTela> {
+  final _email = TextEditingController();
+  final _senha = TextEditingController();
+  String? _aviso;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _senha.dispose();
+    super.dispose();
+  }
+
+  Future<void> _entrar() async {
+    try {
+      await widget.deps.auth.entrar(_email.text, _senha.text);
+    } on FalhaRede {
+      setState(() => _aviso = LedgerRules.fraseSemInternet);
+    } on FalhaAcesso {
+      setState(() => _aviso = LedgerRules.fraseFalhaLocal);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.deps.auth.temRede) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Text(LedgerRules.fraseSemInternet),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Acesso', style: estiloTitulo),
+          const SizedBox(height: 12),
+          CampoTexto(
+            rotulo: 'E-mail',
+            controller: _email,
+            onChanged: (_) {},
+            campoKey: const Key('acesso-email'),
+            teclado: TextInputType.emailAddress,
+          ),
+          CampoTexto(
+            rotulo: 'Senha',
+            controller: _senha,
+            onChanged: (_) {},
+            campoKey: const Key('acesso-senha'),
+            teclado: TextInputType.visiblePassword,
+            oculto: true,
+          ),
+          ElevatedButton(onPressed: _entrar, child: const Text('Entrar')),
+          if (_aviso != null) Text(_aviso!),
+        ],
+      ),
+    );
+  }
+}

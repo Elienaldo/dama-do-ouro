@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dama do Ouro — cenários para validar</title>
+  <style>
+    :root {
+      --black: #0e0d0b;
+      --ink: #1c160f;
+      --muted: #6e6254;
+      --ivory: #f6f1e7;
+      --line: #e2d5c0;
+      --gold-deep: #8a6424;
+      --gold-soft: #f3e6c8;
+      --silver: #e4e7ec;
+      --silver-ink: #3c414a;
+      --warn: #8a3e32;
+      --warn-bg: #f8ebe6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--black);
+      color: #f3eadc;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    header.page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 36px 20px 8px;
+    }
+
+    header.page img { width: 220px; height: auto; display: block; }
+
+    header.page h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      font-size: 32px;
+      margin: 18px 0 8px;
+    }
+
+    header.page p, .note {
+      max-width: 720px;
+      color: #d9cbb6;
+      font-size: 16px;
+    }
+
+    .note {
+      margin: 8px auto 0;
+      max-width: 1100px;
+      padding: 0 20px 28px;
+    }
+
+    .grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 36px 28px;
+      justify-items: center;
+    }
+
+    figure { margin: 0; width: 340px; }
+
+    figcaption { margin-top: 14px; color: #d9cbb6; font-size: 14px; }
+
+    figcaption strong {
+      display: block;
+      color: #f6f1e7;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .phone {
+      width: 340px;
+      background: #1a1814;
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .screen {
+      background: var(--ivory);
+      color: var(--ink);
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 640px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 16px 0;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--black);
+      color: #f6f1e7;
+    }
+
+    .brand { background: var(--black); text-align: center; padding: 0 12px 8px; }
+
+    .brand img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      object-position: center 46%;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 14px 16px 8px;
+    }
+
+    .top h2 { margin: 0; font-size: 20px; font-weight: 650; }
+
+    .ghost { color: var(--gold-deep); font-size: 13px; font-weight: 650; }
+
+    .body {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .value, .card, .math, .lines, .kind {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .value, .card, .math, .lines { padding: 12px 14px; }
+
+    .value span, .label, .bal small, .range span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .value strong, .typed {
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card { padding: 10px 12px; }
+
+    .card-top, .lot-top, .math div, .lines div, .nums {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bal { text-align: right; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .bal small { font-weight: 650; margin-top: 2px; }
+
+    .twins { display: flex; gap: 8px; margin-top: 8px; }
+
+    .twin {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 999px;
+      padding: 6px 8px 6px 12px;
+      font-weight: 750;
+    }
+
+    .twin i {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      font-style: normal;
+    }
+
+    .twin b { min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+    .twin span { display: flex; gap: 4px; }
+
+    .gold { background: var(--gold-soft); color: #6a4a16; }
+    .silver { background: var(--silver); color: var(--silver-ink); }
+
+    .chips, .picks { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip, .pick {
+      padding: 7px 10px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .chip.on, .pick.on { background: var(--ink); color: #f6f1e7; border-color: var(--ink); }
+
+    .math div, .lines div { padding: 3px 0; font-variant-numeric: tabular-nums; }
+
+    .math .net, .lines .profit {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 18px;
+      font-weight: 750;
+    }
+
+    .save {
+      margin-top: auto;
+      background: var(--gold-deep);
+      color: #fffaf2;
+      text-align: center;
+      padding: 14px 12px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+    .split div {
+      background: white;
+      border-radius: 14px;
+      padding: 10px 8px;
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .split strong { display: block; margin-top: 4px; font-size: 16px; }
+
+    .warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .foot { color: var(--muted); font-size: 12px; margin: 0; }
+
+    .range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .range div {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .range b { font-variant-numeric: tabular-nums; }
+
+    .kind { padding: 10px 12px; }
+
+    .kind h3 { margin: 0 0 4px; font-size: 16px; }
+
+    .kind.weak { background: #fff8f5; border-color: #e7c3b8; }
+
+    .nums {
+      display: grid;
+      grid-template-columns: 44px repeat(5, minmax(0, 1fr));
+      column-gap: 4px;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      padding: 2px 0;
+    }
+
+    .nums span { text-align: right; }
+
+    .nums.head { color: var(--muted); font-size: 11px; }
+
+    .nums.sub { color: #4e463c; }
+
+    .tag {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 11px;
+      color: var(--warn);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="page">
+    <img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt="Dama do Ouro">
+    <h1>Cenários para a Lorena validar</h1>
+    <p>Desenhos parados das telas principais, no celular Android. Não é o app e nada aqui se aperta. Os números são um exemplo só, de 1 a 15 de dezembro de 2026, com o saldo já descontado das peças desta venda. O logo é o oficial.</p>
+  </header>
+    <p class="note">D é dourado e P é prateado. O saldo é comprado menos vendido, acumulado, e neste exemplo começou do zero. O valor da compra é um só por tipo. A saída está sendo vista em 20 de dezembro, para o saldo do dia 15 e o saldo de hoje não serem o mesmo número.</p>
+
+  <main class="grid">
+    <figure>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="status"><span>14:30</span><span>sem sinal</span></div>
+          <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
+          <div class="top"><h2>Venda</h2><span class="ghost">Resumo do dia</span></div>
+          <div class="body">
+            <div class="value"><span>Valor desta cliente</span><div class="typed">100,00</div></div>
+
+            <div class="card">
+              <div class="card-top"><b>Brincos</b><span class="bal">saldo 5<small>D 2 · P 3</small></span></div>
+              <div class="twins">
+                <span class="twin gold">D<span><i>−</i><b>2</b><i>+</i></span></span>
+                <span class="twin silver">P<span><i>−</i><b>1</b><i>+</i></span></span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-top"><b>Braceletes</b><span class="bal">saldo 5<small>D 3 · P 2</small></span></div>
+              <div class="twins">
+                <span class="twin gold">D<span><i>−</i><b>1</b><i>+</i></span></span>
+                <span class="twin silver">P<span><i>−</i><b>1</b><i>+</i></span></span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-top"><b>Correntes</b><span class="bal">saldo 21<small>D 12 · P 9</small></span></div>
+              <div class="twins">
+                <span class="twin gold">D<span><i>−</i><b>1</b><i>+</i></span></span>
+                <span class="twin silver">P<span><i>−</i><b>0</b><i>+</i></span></span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-top"><b>Anéis</b><span class="bal">saldo 4<small>D 2 · P 2</small></span></div>
+              <div class="twins">
+                <span class="twin gold">D<span><i>−</i><b>0</b><i>+</i></span></span>
+                <span class="twin silver">P<span><i>−</i><b>0</b><i>+</i></span></span>
+              </div>
+            </div>
+
+            <div>
+              <span class="label">Pagamento</span>
+              <div class="chips">
+                <span class="chip">Dinheiro</span>
+                <span class="chip">Pix</span>
+                <span class="chip">Débito</span>
+                <span class="chip on">Crédito à vista</span>
+                <span class="chip">Crédito 2x</span>
+                <span class="chip">Crédito 3x</span>
+                <span class="chip">Crédito 4x</span>
+              </div>
+            </div>
+            <div class="card"><div class="card-top"><b>Desconto do dia</b><b>0</b></div></div>
+            <div class="warn">Se o + passar do saldo, o contador para naquele item. Com 1 no estoque: “Só tem 1 em estoque. Dá para vender até 1.” Com zero: “Estoque zerado”. Os outros itens seguem.</div>
+            <div class="math">
+              <div><span>Bruto</span><span>100,00</span></div>
+              <div><span>Desconto</span><span>− 0,00</span></div>
+              <div><span>Taxa 3,36% do valor cheio</span><span>− 3,36</span></div>
+              <div class="net"><span>Ela recebe</span><span>96,64</span></div>
+            </div>
+            <div class="save">Salvar e abrir a próxima</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        <strong>1. Venda, na hora</strong>
+        O app abre aqui, sem login, já em crédito à vista. A taxa de 3,36% sai do valor cheio: em 100 reais ela recebe 96,64. O valor é digitado direto, sem setas. O desconto abre em 0. O + não deixa o item passar do estoque.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="status"><span>21:10</span><span>wifi</span></div>
+          <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
+          <div class="top"><h2>Período</h2><span class="ghost">Mês</span></div>
+          <div class="body">
+            <div class="range">
+              <div><span>De</span><b>1 dez 2026</b></div>
+              <div><span>Até</span><b>15 dez 2026</b></div>
+            </div>
+            <p class="foot">Dá para trocar as datas. Também existem a quinzena 1–15, a quinzena 16–fim e o mês.</p>
+            <div class="lines">
+              <div><span>Vendido, já líquido</span><b>4.000</b></div>
+              <div><span>Despesas</span><b>400</b></div>
+              <div><span>Compras do período</span><b>1.600</b></div>
+              <div class="profit"><span>Lucro</span><span>2.000</span></div>
+            </div>
+            <p class="foot">Percentuais de exemplo, ainda não escolhidos: 50% investir, 30% reservar, 20% tirar.</p>
+            <div class="split">
+              <div><span class="label">Investir</span><strong>1.000</strong></div>
+              <div><span class="label">Reservar</span><strong>600</strong></div>
+              <div><span class="label">Tirar</span><strong>400</strong></div>
+            </div>
+            <div class="warn">Se o lucro fosse zero ou negativo, os três apareceriam 0, com este aviso. A compra entra separada das despesas.</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        <strong>2. Quinzena, com período livre</strong>
+        Lucro = 4.000 − 400 − 1.600. As datas são o intervalo consultado. 50/30/20 é só exemplo.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="status"><span>20 dez</span><span>wifi</span></div>
+          <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
+          <div class="top"><h2>Saída por categoria</h2></div>
+          <div class="body">
+            <div class="range">
+              <div><span>De</span><b>1 dez 2026</b></div>
+              <div><span>Até</span><b>15 dez 2026</b></div>
+            </div>
+            <p class="foot">Vendeu, comprou e o valor são deste intervalo, um valor só por tipo. Saldo fim é o de 15 de dezembro. Saldo hoje é o de 20 de dezembro.</p>
+            <div class="kind">
+              <h3>Brincos</h3>
+              <div class="nums head"><span></span><span>Vendeu</span><span>Comprou</span><span>Valor</span><span>Fim</span><span>Hoje</span></div>
+              <div class="nums"><b>Total</b><span>15</span><span>20</span><span>400</span><span>5</span><span>4</span></div>
+              <div class="nums sub"><b>D</b><span>10</span><span>12</span><span></span><span>2</span><span>1</span></div>
+              <div class="nums sub"><b>P</b><span>5</span><span>8</span><span></span><span>3</span><span>3</span></div>
+            </div>
+            <div class="kind">
+              <h3>Braceletes</h3>
+              <div class="nums"><b>Total</b><span>10</span><span>15</span><span>350</span><span>5</span><span>4</span></div>
+              <div class="nums sub"><b>D</b><span>7</span><span>10</span><span></span><span>3</span><span>3</span></div>
+              <div class="nums sub"><b>P</b><span>3</span><span>5</span><span></span><span>2</span><span>1</span></div>
+            </div>
+            <div class="kind weak">
+              <h3>Correntes <span class="tag">vendeu pouco</span></h3>
+              <div class="nums"><b>Total</b><span>4</span><span>25</span><span>650</span><span>21</span><span>19</span></div>
+              <div class="nums sub"><b>D</b><span>3</span><span>15</span><span></span><span>12</span><span>10</span></div>
+              <div class="nums sub"><b>P</b><span>1</span><span>10</span><span></span><span>9</span><span>9</span></div>
+            </div>
+            <div class="kind">
+              <h3>Anéis</h3>
+              <div class="nums"><b>Total</b><span>4</span><span>8</span><span>200</span><span>4</span><span>4</span></div>
+              <div class="nums sub"><b>D</b><span>3</span><span>5</span><span></span><span>2</span><span>2</span></div>
+              <div class="nums sub"><b>P</b><span>1</span><span>3</span><span></span><span>2</span><span>2</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        <strong>3. O que saiu, com dois saldos</strong>
+        O total do tipo vem primeiro; D e P vêm logo abaixo, só com quantidade e saldo. O valor fica no total. Entre 16 e 20 de dezembro saíram mais peças, por isso o saldo de hoje é menor que o do dia 15. Anéis não mudaram.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="status"><span>11:05</span><span>wifi</span></div>
+          <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
+          <div class="top"><h2>Compra do lote</h2></div>
+          <div class="body">
+            <div class="value"><span>Data do pagamento</span><strong>4 dez 2026</strong></div>
+            <div class="card">
+              <div class="lot-top"><b>Brincos</b><b>valor 400</b></div>
+              <div class="twins">
+                <span class="twin gold">D<span><i>−</i><b>12</b><i>+</i></span></span>
+                <span class="twin silver">P<span><i>−</i><b>8</b><i>+</i></span></span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="lot-top"><b>Braceletes</b><b>valor 350</b></div>
+              <div class="twins">
+                <span class="twin gold">D<span><i>−</i><b>10</b><i>+</i></span></span>
+                <span class="twin silver">P<span><i>−</i><b>5</b><i>+</i></span></span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="lot-top"><b>Correntes</b><b>valor 650</b></div>
+              <div class="twins">
+                <span class="twin gold">D<span><i>−</i><b>15</b><i>+</i></span></span>
+                <span class="twin silver">P<span><i>−</i><b>10</b><i>+</i></span></span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="lot-top"><b>Anéis</b><b>valor 200</b></div>
+              <div class="twins">
+                <span class="twin gold">D<span><i>−</i><b>5</b><i>+</i></span></span>
+                <span class="twin silver">P<span><i>−</i><b>3</b><i>+</i></span></span>
+              </div>
+            </div>
+            <div class="math"><div class="net"><span>Total investido</span><span>1.600</span></div></div>
+            <p class="foot">Sem modelo. Entra inteira na quinzena do dia 4. Um valor só por tipo. D e P levam só a quantidade.</p>
+            <div class="save">Salvar compra</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        <strong>4. Compra</strong>
+        As quantidades D e P são as que alimentam o saldo e a coluna “comprou”. A soma dos valores é 1.600, a mesma compra da quinzena.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="status"><span>18:40</span><span>wifi</span></div>
+          <div class="brand"><img src="../../../logotipo/logo-dama-do-ouro-variacao-4-refinada.png" alt=""></div>
+          <div class="top"><h2>Custo</h2></div>
+          <div class="body">
+            <div>
+              <span class="label">Tipo</span>
+              <div class="picks">
+                <span class="pick">Frete</span>
+                <span class="pick">Material</span>
+                <span class="pick on">Taxa de feira</span>
+                <span class="pick">Embalagem</span>
+                <span class="pick">Transporte</span>
+                <span class="pick">Alimentação</span>
+              </div>
+            </div>
+            <p class="foot">Transporte é o Uber ou 99 do dia, ida e volta da feira. Só o tipo: o app não abre esses aplicativos.</p>
+            <div class="value"><span>Data</span><strong>6 dez 2026</strong></div>
+            <div class="value"><span>Valor</span><strong>R$ 180,00</strong></div>
+            <div class="warn">Entra inteiro na quinzena deste dia. O app não divide o custo fixo no meio do mês. Ela lança de novo no mês que vem.</div>
+            <div class="save">Salvar custo</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        <strong>5. Custo</strong>
+        A ordem é tipo, data e valor. A lista agora inclui transporte e alimentação. Transporte não se integra a Uber nem 99.
+      </figcaption>
+    </figure>
+  </main>
+</body>
+</html>

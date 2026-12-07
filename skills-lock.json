@@ -1,0 +1,35 @@
+{
+  "skills": {
+    "grill-me": {
+      "commit": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
+      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "the-judge": {
+      "commit": "dfcc75e2e0da06c9696be0a515ebb143c78db598",
+      "computedHash": "2464ec315efb3d97ffa51183c4d357653731094824b672c9a8c14fb8f2107e26",
+      "installMode": "copy",
+      "skillPath": "packages/skills-catalog/skills/(quality)/the-judge/SKILL.md",
+      "source": "tech-leads-club/agent-skills",
+      "sourceType": "github"
+    },
+    "tlc-spec-lean": {
+      "commit": "dfcc75e2e0da06c9696be0a515ebb143c78db598",
+      "computedHash": "f98a88ad9714d8c9d799d2c6d72eaf44f49a0aaab83a8b611f200705c213a5f7",
+      "installMode": "copy",
+      "skillPath": "packages/skills-catalog/skills/(development)/tlc-spec-lean/SKILL.md",
+      "source": "tech-leads-club/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
