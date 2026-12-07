@@ -56,7 +56,7 @@ um no outro e guarda o bruto, o desconto e o líquido.
 
 ### Compras por lote
 
-O registro de compra guarda o valor total investido em novas peças, 
+O registro de compra guarda o valor total investido em novas peças,
 dividido por categoria, sem quantidade detalhada.
 
 ### Custos
