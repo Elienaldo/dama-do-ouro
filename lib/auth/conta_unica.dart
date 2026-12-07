@@ -1,4 +1,3 @@
 /// Uid da conta Firebase Auth compartilhada pelos dois celulares.
-/// O humano substitui este literal pelo uid real, e o mesmo texto entra
-/// em firestore.rules. Vazio não corresponde a nenhum usuário.
-const String uidDaContaUnica = '';
+/// O mesmo literal está em firestore.rules e é o único uid liberado.
+const String uidDaContaUnica = '6N6fPnXU7mM4GXup4FMUzceDExD3';

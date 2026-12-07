@@ -1,7 +1,26 @@
+import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
+}
+
+googleServices {
+    // O json fica fora do git. WARN deixa o build seguir até a tela sem Firebase.
+    missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
+}
+
+val keyPropertiesPath = System.getenv("DAMA_KEY_PROPERTIES")?.takeIf { it.isNotBlank() }
+    ?: "${System.getProperty("user.home")}/.dama-do-ouro/key.properties"
+val keyPropertiesFile = File(keyPropertiesPath)
+val keyProperties = Properties()
+val temChaveRelease = keyPropertiesFile.isFile
+if (temChaveRelease) {
+    keyPropertiesFile.inputStream().use { keyProperties.load(it) }
 }
 
 android {
@@ -26,11 +45,27 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (temChaveRelease) {
+            create("release") {
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+                storePassword = keyProperties.getProperty("storePassword")
+                storeFile = keyProperties.getProperty("storeFile")?.let { caminho ->
+                    val arquivo = File(caminho)
+                    if (arquivo.isAbsolute) arquivo else File(keyPropertiesFile.parentFile, caminho)
+                }
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (temChaveRelease) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
