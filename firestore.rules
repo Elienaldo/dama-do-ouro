@@ -1,9 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Lorena e Elienaldo. Qualquer outro uid continua sem leitura e sem escrita.
     function isContaUnica() {
       return request.auth != null
-        && request.auth.uid == "6N6fPnXU7mM4GXup4FMUzceDExD3";
+        && (request.auth.uid == "6N6fPnXU7mM4GXup4FMUzceDExD3"
+          || request.auth.uid == "7I2oD5FPkQVgAcVmbLydAF3sC5O2");
     }
 
     match /{document=**} {
