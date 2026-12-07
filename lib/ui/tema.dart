@@ -132,12 +132,16 @@ class CampoTexto extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     this.campoKey,
+    this.teclado = TextInputType.number,
+    this.oculto = false,
   });
 
   final String rotulo;
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final Key? campoKey;
+  final TextInputType teclado;
+  final bool oculto;
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +155,8 @@ class CampoTexto extends StatelessWidget {
           TextField(
             key: campoKey,
             controller: controller,
-            keyboardType: TextInputType.number,
+            keyboardType: teclado,
+            obscureText: oculto,
             style: estiloCorpo,
             decoration: const InputDecoration(
               isDense: true,

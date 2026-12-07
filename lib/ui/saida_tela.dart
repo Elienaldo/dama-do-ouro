@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/catalogo.dart';
 import '../domain/data_civil.dart';
 import '../domain/dinheiro.dart';
-import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import 'tema.dart';
 import 'venda_tela.dart';

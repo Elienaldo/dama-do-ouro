@@ -11,13 +11,20 @@ class FalhaLocal implements Exception {
 
 class Mesa {
   final Map<String, Lancamento> docs = {};
+  final List<void Function()> ouvintes = [];
 
   void aplicar(Lancamento lancamento) {
     docs[lancamento.id] = lancamento;
+    for (final ouvinte in [...ouvintes]) {
+      ouvinte();
+    }
   }
 
   void apagar(String id) {
     docs.remove(id);
+    for (final ouvinte in [...ouvintes]) {
+      ouvinte();
+    }
   }
 }
 
@@ -36,6 +43,22 @@ class MemoriaLivro extends ChangeNotifier {
       _local[lancamento.id] = lancamento;
       _sombra[lancamento.id] = lancamento;
     }
+    mesa?.ouvintes.add(_aoMesa);
+  }
+
+  void _aoMesa() {
+    if (!temRede || mesa == null) {
+      return;
+    }
+    for (final entrada in mesa!.docs.entries) {
+      if (_recusados.contains(entrada.key) || _sujos.contains(entrada.key)) {
+        continue;
+      }
+      _local[entrada.key] = entrada.value;
+      _sombra[entrada.key] = entrada.value;
+    }
+    jaHouveDescarga = true;
+    notifyListeners();
   }
 
   final Mesa? mesa;
@@ -76,6 +99,35 @@ class MemoriaLivro extends ChangeNotifier {
   }
 
   bool contemId(String id) => lancamentos.any((lancamento) => lancamento.id == id);
+
+  List<Lancamento> get sombra => _sombra.values.toList();
+
+  void reterSombra(Iterable<Lancamento> docs) {
+    for (final lancamento in docs) {
+      _sombra[lancamento.id] = lancamento;
+      _local.putIfAbsent(lancamento.id, () => lancamento);
+    }
+  }
+
+  void aplicarSnapshotRemoto(Map<String, Lancamento> remotos, {required bool vindoDoServidor}) {
+    for (final id in [..._local.keys]) {
+      if (!remotos.containsKey(id) && !_sujos.contains(id) && !_recusados.contains(id)) {
+        _local.remove(id);
+        _sombra.remove(id);
+      }
+    }
+    for (final entrada in remotos.entries) {
+      if (_recusados.contains(entrada.key) || _sujos.contains(entrada.key)) {
+        continue;
+      }
+      _local[entrada.key] = entrada.value;
+      _sombra[entrada.key] = entrada.value;
+    }
+    if (vindoDoServidor) {
+      jaHouveDescarga = true;
+    }
+    notifyListeners();
+  }
 
   Future<void> salvar(Lancamento lancamento) async {
     if (falhaAoGravar) {

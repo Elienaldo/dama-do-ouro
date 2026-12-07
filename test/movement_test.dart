@@ -1,4 +1,3 @@
-import 'package:dama_do_ouro/domain/catalogo.dart';
 import 'package:dama_do_ouro/domain/data_civil.dart';
 import 'package:dama_do_ouro/domain/lancamento.dart';
 import 'package:dama_do_ouro/domain/ledger_rules.dart';
