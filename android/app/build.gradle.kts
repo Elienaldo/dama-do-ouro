@@ -1,3 +1,4 @@
+import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 import java.io.File
 import java.util.Properties
 
@@ -6,6 +7,11 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
+}
+
+googleServices {
+    // O json fica fora do git. WARN deixa o build seguir até a tela sem Firebase.
+    missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
 }
 
 val keyPropertiesPath = System.getenv("DAMA_KEY_PROPERTIES")?.takeIf { it.isNotBlank() }
