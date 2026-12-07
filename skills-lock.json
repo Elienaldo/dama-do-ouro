@@ -14,6 +14,14 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "the-judge": {
+      "commit": "dfcc75e2e0da06c9696be0a515ebb143c78db598",
+      "computedHash": "2464ec315efb3d97ffa51183c4d357653731094824b672c9a8c14fb8f2107e26",
+      "installMode": "copy",
+      "skillPath": "packages/skills-catalog/skills/(quality)/the-judge/SKILL.md",
+      "source": "tech-leads-club/agent-skills",
+      "sourceType": "github"
+    },
     "tlc-spec-lean": {
       "commit": "dfcc75e2e0da06c9696be0a515ebb143c78db598",
       "computedHash": "f98a88ad9714d8c9d799d2c6d72eaf44f49a0aaab83a8b611f200705c213a5f7",
