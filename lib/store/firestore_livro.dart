@@ -35,7 +35,7 @@ class FirestoreLivro extends MemoriaLivro {
         remotos[doc.id] = Lancamento.fromMap(doc.id, Map<String, Object?>.from(doc.data()));
       }
       aplicarSnapshotRemoto(remotos, vindoDoServidor: !snap.metadata.isFromCache);
-    });
+    }, onError: (_) {});
     _db.doc('config/reparticao').snapshots().listen((snap) {
       if (!snap.exists || snap.data() == null) {
         reparticao = null;
