@@ -64,7 +64,7 @@ class FirestoreLivro extends MemoriaLivro {
     await _persistirSombra();
     unawaited(
       _db.collection('lancamentos').doc(lancamento.id).set(Map<String, dynamic>.from(lancamento.toMap())).then(
-        (_) => confirmarNoServidor(lancamento.id),
+        (_) => confirmarNoServidor(lancamento.id, lancamento),
         onError: (Object _) => aplicarRecusa(lancamento.id),
       ),
     );

@@ -1,10 +1,15 @@
 # Dama do Ouro
 
 **Approved**: 2026-12-06 19:59 (America/Bahia) - user: "Após a finalização da fase de plan, pode mandar para a fase de implement"
-**Settled mid-build:** none
+**Settled mid-build:** 2026-12-06 22:58 - user: "F5, o centavo que sobra no arredondamento fica na fatia Tirar. F6, uma data impossível é recusada com a frase \"Data inválida.\" em compra, custo e correção."
 **Review:** sent at 02998ab - GitHub review REQUEST_CHANGES
 **Fix pass:** done
 **Break the plan:** round 1 - critical: 3 - a regra modelo de 30 dias e a recusa do servidor entram no Q7 e nas criteria 53 e 56, com cópia local que não some; o cache vazio deixa de se chamar Estoque zerado (criterion 51, Q10); o salvar não espera o Task do servidor e o segundo toque não cria outro id (criterion 52). High: Período sem `config/reparticao` em cache não quebra (criterion 54); a correção da venda pode mudar a data civil (criterion 55).
+
+## Decisões na revisão
+
+- F5: o centavo que sobra no arredondamento fica na fatia Tirar.
+- F6: uma data impossível é recusada com a frase "Data inválida." em compra, custo e correção.
 
 ## Problem
 

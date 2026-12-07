@@ -38,6 +38,18 @@ void main() {
     expect(loja.sujoId('mesmo'), isFalse);
   });
 
+  test('um envio antigo não limpa a gravação mais nova', () async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    final primeira = _venda('mesmo', 10000);
+    final maisNova = _venda('mesmo', 15000);
+    await loja.salvar(primeira);
+    await loja.salvar(maisNova);
+    loja.confirmarNoServidor('mesmo', primeira);
+    loja.aplicarSnapshotRemoto({'mesmo': _venda('mesmo', 20000)}, vindoDoServidor: true);
+    expect(loja.lancamentos.single.brutoCentavos, 15000);
+    expect(loja.sujoId('mesmo'), isTrue);
+  });
+
   test('snapshot incompleto não apaga a cópia, e a recusa sobrevive ao reinício', () async {
     final loja = MemoriaLivro(jaHouveDescarga: true);
     await loja.salvar(_venda('local', 5000));
@@ -81,15 +93,49 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-custo')));
     await tester.tap(find.byKey(const Key('salvar-custo')));
     await tester.pump();
-    expect(find.text('Confira a data.'), findsOneWidget);
+    expect(find.text('Data inválida.'), findsOneWidget);
     expect(loja.lancamentos.where((item) => item.tipo == 'custo'), isEmpty);
+  });
+
+  testWidgets('compra com data impossível mostra Data inválida.', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+    await tester.tap(find.byKey(const Key('tab-Compra')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('data-compra')), '2026-02-31');
+    await tester.enterText(find.byKey(const Key('valor-brincos')), '10,00');
+    await tester.ensureVisible(find.byKey(const Key('compra-mais-brincos-dourado')));
+    await tester.tap(find.byKey(const Key('compra-mais-brincos-dourado')));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
+    await tester.tap(find.byKey(const Key('salvar-compra')));
+    await tester.pump();
+    expect(find.text('Data inválida.'), findsOneWidget);
+    expect(loja.lancamentos.where((item) => item.tipo == 'compra'), isEmpty);
+  });
+
+  testWidgets('correção com data impossível mostra Data inválida.', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(_venda('venda', 8000, data: const DataCivil(2026, 12, 16)));
+    await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+    await tester.tap(find.byKey(const Key('tab-Período')));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Corrigir'));
+    await tester.tap(find.text('Corrigir'));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('data-venda')), '2026-02-31');
+    await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
+    await tester.tap(find.byKey(const Key('salvar-venda')));
+    await tester.pump();
+    expect(find.text('Data inválida.'), findsOneWidget);
+    expect(loja.lancamentos.single.data, const DataCivil(2026, 12, 16));
   });
 }
 
-Lancamento _venda(String id, int bruto) {
+Lancamento _venda(String id, int bruto, {DataCivil data = const DataCivil(2026, 12, 20)}) {
   return Lancamento.venda(
     id: id,
-    data: const DataCivil(2026, 12, 20),
+    data: data,
     brutoCentavos: bruto,
     descontoCentavos: 0,
     taxaBps: 0,

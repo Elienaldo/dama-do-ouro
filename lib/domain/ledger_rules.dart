@@ -137,7 +137,7 @@ class LedgerRules {
   static const fraseVersao = 'Tem versão nova.';
   static const fraseSemInternet = 'Precisa de internet nesta primeira vez.';
   static const fraseCustoNaData = 'O valor integral entra na quinzena desta data.';
-  static const fraseData = 'Confira a data.';
+  static const fraseData = 'Data inválida.';
   static const frasePoucaSaida = 'Pouca saída no intervalo.';
 
   static PassoQuantidade passo({

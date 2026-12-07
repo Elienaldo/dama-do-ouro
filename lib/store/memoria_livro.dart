@@ -116,7 +116,13 @@ class MemoriaLivro extends ChangeNotifier {
 
   bool sujoId(String id) => _sujos.contains(id);
 
-  void confirmarNoServidor(String id) {
+  void confirmarNoServidor(String id, [Lancamento? enviado]) {
+    if (enviado != null) {
+      final atual = _sombra[id];
+      if (atual == null || jsonEncode(atual.toMap()) != jsonEncode(enviado.toMap())) {
+        return;
+      }
+    }
     _sujos.remove(id);
   }
 
