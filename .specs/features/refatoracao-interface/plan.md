@@ -32,7 +32,7 @@ Nenhuma rota ou interface externa nova.
 
 ## Landing
 
-Nenhuma porta irreversível: não há dependência nova, migração ou publicação.
+Nenhuma porta irreversível: a localização usa recursos já disponíveis; não há migração ou publicação.
 
 ## Criteria
 

@@ -14,4 +14,4 @@ A revisão comparou as cinco telas com o pacote local correspondente ao site, al
 
 ## Notas
 
-O aplicativo usa dados reais e mantém os recursos e regras que não existem na simulação; os exemplos do site não são carregados. A entrada de data permanece em formato ISO e o calendário segue a localização disponível no aplicativo Flutter.
+O aplicativo usa dados reais e mantém os recursos e regras que não existem na simulação; os exemplos do site não são carregados. A entrada de data permanece em formato ISO e o calendário usa a localização brasileira do Flutter.
