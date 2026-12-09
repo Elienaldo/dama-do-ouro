@@ -93,7 +93,7 @@ void main() {
     for (final texto in [
       'Nova venda',
       'Resumo do dia',
-      'Valor da venda',
+      'VALOR DA VENDA',
       'Peças da venda',
       'Fechamento',
       'Valor desta cliente (R\$)',

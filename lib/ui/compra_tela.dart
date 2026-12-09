@@ -7,10 +7,17 @@ import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import '../store/memoria_livro.dart';
 import 'tema.dart';
+import 'produto_visual.dart';
 import 'venda_tela.dart';
 
 class CompraTela extends StatefulWidget {
-  const CompraTela({super.key, required this.deps, required this.larga, this.edicao, this.aoSalvarEdicao});
+  const CompraTela({
+    super.key,
+    required this.deps,
+    required this.larga,
+    this.edicao,
+    this.aoSalvarEdicao,
+  });
 
   final FeiraDeps deps;
   final bool larga;
@@ -41,7 +48,9 @@ class CompraTelaState extends State<CompraTela> {
       _id = edicao.id;
       _data.text = edicao.data.iso;
       for (final linha in edicao.linhas) {
-        _valores[linha.categoriaId]?.text = centavosParaCampo(linha.valorCentavos);
+        _valores[linha.categoriaId]?.text = centavosParaCampo(
+          linha.valorCentavos,
+        );
         _qtd['${linha.categoriaId}|$acabamentoDourado'] = linha.dourado;
         _qtd['${linha.categoriaId}|$acabamentoPrateado'] = linha.prateado;
       }
@@ -57,9 +66,13 @@ class CompraTelaState extends State<CompraTela> {
     super.dispose();
   }
 
-  int _quantidade(String categoriaId, String acabamento) => _qtd['$categoriaId|$acabamento'] ?? 0;
+  int _quantidade(String categoriaId, String acabamento) =>
+      _qtd['$categoriaId|$acabamento'] ?? 0;
 
-  int get _totalCentavos => _valores.values.fold(0, (soma, controller) => soma + (centavosDeTexto(controller.text) ?? 0));
+  int get _totalCentavos => _valores.values.fold(
+    0,
+    (soma, controller) => soma + (centavosDeTexto(controller.text) ?? 0),
+  );
 
   int get _pecas => _qtd.values.fold(0, (soma, valor) => soma + valor);
 
@@ -91,7 +104,9 @@ class CompraTelaState extends State<CompraTela> {
     _id ??= widget.deps.novoId();
     setState(() {});
     try {
-      await widget.deps.store.salvar(Lancamento.compra(id: _id!, data: data, linhas: _linhas));
+      await widget.deps.store.salvar(
+        Lancamento.compra(id: _id!, data: data, linhas: _linhas),
+      );
       if (!mounted) {
         return;
       }
@@ -128,16 +143,23 @@ class CompraTelaState extends State<CompraTela> {
             padding: EdgeInsets.only(bottom: 12),
             child: Text(LedgerRules.fraseSemDescarga),
           ),
-        const Text('Compra do lote', style: estiloTitulo),
+        Text('Compra do lote', style: tituloDama(context)),
         const SizedBox(height: 12),
-        Heroi(rotulo: 'Total investido', valor: reais(_totalCentavos), sub: '$_pecas peças no lote'),
+        Heroi(
+          rotulo: 'Total investido',
+          valor: reais(_totalCentavos),
+          sub: '$_pecas peças no lote',
+        ),
         grade(
           larga: widget.larga,
           esquerda: Cartao(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Peças do lote', style: TextStyle(fontFamily: 'Georgia', fontSize: 25)),
+                const Text(
+                  'Peças do lote',
+                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                ),
                 for (final categoria in store.catalogo.categorias)
                   _CategoriaCompra(
                     categoria: categoria,
@@ -148,7 +170,10 @@ class CompraTelaState extends State<CompraTela> {
                     aoPasso: (acabamento, delta) {
                       final chave = '${categoria.id}|$acabamento';
                       final atual = _qtd[chave] ?? 0;
-                      setState(() => _qtd[chave] = atual + delta < 0 ? 0 : atual + delta);
+                      setState(
+                        () =>
+                            _qtd[chave] = atual + delta < 0 ? 0 : atual + delta,
+                      );
                     },
                   ),
               ],
@@ -158,18 +183,45 @@ class CompraTelaState extends State<CompraTela> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Pagamento do lote', style: TextStyle(fontFamily: 'Georgia', fontSize: 25)),
+                const Text(
+                  'Pagamento do lote',
+                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                ),
                 CampoTexto(
                   rotulo: 'Data do pagamento',
                   controller: _data,
                   onChanged: (_) => setState(() {}),
                   campoKey: const Key('data-compra'),
+                  data: true,
                 ),
                 const Text(
                   'Informe o valor total de cada categoria e distribua as peças entre os acabamentos.',
                 ),
                 const SizedBox(height: 8),
-                Text('Total ${reais(_totalCentavos)}'),
+                Container(
+                  padding: const EdgeInsets.only(top: 14),
+                  decoration: const BoxDecoration(
+                    border: Border(top: BorderSide(color: fio)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Total',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      Text(
+                        reais(_totalCentavos),
+                        style: const TextStyle(
+                          fontFamily: 'Georgia',
+                          fontSize: 26,
+                          color: vinho,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   key: const Key('salvar-compra'),
@@ -185,7 +237,8 @@ class CompraTelaState extends State<CompraTela> {
             ),
           ),
         ),
-        if (_aviso != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
+        if (_aviso != null)
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
       ],
     );
   }
@@ -210,23 +263,51 @@ class _CategoriaCompra extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: fio)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(categoria.nome, style: const TextStyle(fontFamily: 'Georgia', fontSize: 16)),
-          const Text('Valor da categoria'),
-          CampoTexto(
-            rotulo: 'Valor em reais',
-            controller: valor,
-            onChanged: (_) => aoValor(),
-            campoKey: Key('valor-${categoria.id}'),
-          ),
           Row(
             children: [
-              _passo(acabamentoDourado, dourado),
-              _passo(acabamentoPrateado, prateado),
+              Expanded(
+                child: IdentidadeProduto(
+                  categoriaId: categoria.id,
+                  nome: categoria.nome,
+                  detalhe: 'Valor da categoria',
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 96,
+                child: Semantics(
+                  label: 'Valor em reais de ${categoria.nome}',
+                  child: TextField(
+                    key: Key('valor-${categoria.id}'),
+                    controller: valor,
+                    keyboardType: TextInputType.number,
+                    onChanged: (_) => aoValor(),
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _passo(acabamentoDourado, dourado)),
+              const SizedBox(width: 10),
+              Expanded(child: _passo(acabamentoPrateado, prateado)),
             ],
           ),
         ],
@@ -235,28 +316,14 @@ class _CategoriaCompra extends StatelessWidget {
   }
 
   Widget _passo(String acabamento, int quantidade) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(rotuloAcabamento[acabamento]!),
-          Row(
-            children: [
-              TextButton(
-                key: Key('compra-menos-${categoria.id}-$acabamento'),
-                onPressed: () => aoPasso(acabamento, -1),
-                child: Text(menosConta, style: TextStyle(color: quantidade > 0 ? vinho : maisDesligado, fontSize: 22)),
-              ),
-              Text('$quantidade', key: Key('compra-qtd-${categoria.id}-$acabamento')),
-              TextButton(
-                key: Key('compra-mais-${categoria.id}-$acabamento'),
-                onPressed: () => aoPasso(acabamento, 1),
-                child: const Text('+', style: TextStyle(color: vinho, fontSize: 22)),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return VarianteProduto(
+      acabamento: acabamento,
+      quantidade: quantidade,
+      menosKey: Key('compra-menos-${categoria.id}-$acabamento'),
+      maisKey: Key('compra-mais-${categoria.id}-$acabamento'),
+      quantidadeKey: Key('compra-qtd-${categoria.id}-$acabamento'),
+      aoMenos: () => aoPasso(acabamento, -1),
+      aoMais: () => aoPasso(acabamento, 1),
     );
   }
 }
