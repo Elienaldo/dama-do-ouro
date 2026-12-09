@@ -36,6 +36,20 @@ jobs:
       - name: Baixar dependências
         run: flutter pub get
 
+      - name: Desativar o lintVital do release (bug do lint com o firebase_core)
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/sem-lint-vital.gradle" <<'EOF'
+          allprojects {
+            tasks.configureEach { tarefa ->
+              if (tarefa.name.toLowerCase().contains("lintvital")) {
+                tarefa.enabled = false
+              }
+            }
+          }
+          EOF
+
       - name: Gerar o APK de release
         run: flutter build apk --release
 
