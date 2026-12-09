@@ -86,6 +86,18 @@ jobs:
           } > "$pasta/key.properties"
           echo "DAMA_KEY_PROPERTIES=$pasta/key.properties" >> "$GITHUB_ENV"
 
+      - name: Preparar o google-services.json (Firebase)
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "Segredo GOOGLE_SERVICES_JSON_BASE64 ausente; o APK sairia sem Firebase."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
+
       - name: Gerar o APK de release
         run: flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
 
@@ -96,6 +108,11 @@ jobs:
           apk="build/app/outputs/flutter-apk/app-release.apk"
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
           "$apksigner" verify --print-certs "$apk" | grep -E "certificate DN|SHA-256"
+          aapt="$(dirname "$apksigner")/aapt"
+          if ! "$aapt" dump resources "$apk" | grep -q "string/google_app_id"; then
+            echo "O APK saiu sem a configuração do Firebase."
+            exit 1
+          fi
           if "$apksigner" verify --print-certs "$apk" | grep -q "CN=Android Debug"; then
             echo "O APK foi assinado com a chave de debug."
             exit 1
