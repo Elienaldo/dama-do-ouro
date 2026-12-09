@@ -106,3 +106,22 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publicar o APK no Firebase Hosting (somente push na main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "Segredo FIREBASE_SERVICE_ACCOUNT ausente."
+            exit 1
+          fi
+          site="$RUNNER_TEMP/hosting"
+          mkdir -p "$site/public"
+          cp build/app/outputs/flutter-apk/app-release.apk "$site/public/dama-do-ouro.apk"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          printf '%s' '{"hosting":{"site":"dama-do-ouro-app","public":"public","headers":[{"source":"**/*.apk","headers":[{"key":"Content-Disposition","value":"attachment; filename=dama-do-ouro.apk"},{"key":"Cache-Control","value":"no-cache, max-age=0"}]}]}}' > "$site/firebase.json"
+          cd "$site"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json" npx -y firebase-tools@15.38.1 deploy --only hosting --project dama-do-ouro-app --non-interactive
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
