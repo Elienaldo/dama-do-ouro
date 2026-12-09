@@ -36,6 +36,12 @@ jobs:
       - name: Baixar dependências
         run: flutter pub get
 
+      - name: Lint do Flutter (flutter analyze)
+        run: flutter analyze
+
+      - name: Testes de widget no runner
+        run: flutter test
+
       - name: Desativar o lintVital do release (bug do lint com o firebase_core)
         shell: bash
         run: |
