@@ -467,24 +467,7 @@ class VendaTelaState extends State<VendaTela> {
                   decoration: const BoxDecoration(
                     border: Border(top: BorderSide(color: fio)),
                   ),
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Você recebe',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      Text(
-                        reais(conta.liquidoCentavos),
-                        style: const TextStyle(
-                          fontFamily: 'Georgia',
-                          fontSize: 26,
-                          color: vinho,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: TotalLiquidoVenda(valor: reais(conta.liquidoCentavos)),
                 ),
                 const Padding(
                   padding: EdgeInsets.only(top: 12),
@@ -510,6 +493,46 @@ class VendaTelaState extends State<VendaTela> {
         if (_aviso != null)
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
       ],
+    );
+  }
+}
+
+class TotalLiquidoVenda extends StatelessWidget {
+  const TotalLiquidoVenda({super.key, required this.valor});
+
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, restricoes) {
+        return Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            const Text(
+              'Você recebe',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: restricoes.maxWidth),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  valor,
+                  style: const TextStyle(
+                    fontFamily: 'Georgia',
+                    fontSize: 26,
+                    color: vinho,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -5,6 +5,7 @@ import '../domain/data_civil.dart';
 import '../domain/dinheiro.dart';
 import '../domain/ledger_rules.dart';
 import 'tema.dart';
+import 'campos_intervalo.dart';
 import 'icones_prototipo.dart';
 import 'venda_tela.dart';
 
@@ -220,29 +221,12 @@ class SaidaTelaState extends State<SaidaTela> {
                     _pill('Mês inteiro', PresetPeriodo.mes),
                   ],
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: CampoTexto(
-                        rotulo: 'De',
-                        controller: _de,
-                        onChanged: (_) => _datas(),
-                        campoKey: const Key('saida-de'),
-                        data: true,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: CampoTexto(
-                        rotulo: 'Até',
-                        controller: _ate,
-                        onChanged: (_) => _datas(),
-                        campoKey: const Key('saida-ate'),
-                        data: true,
-                      ),
-                    ),
-                  ],
+                CamposIntervalo(
+                  de: _de,
+                  ate: _ate,
+                  chaveDe: const Key('saida-de'),
+                  chaveAte: const Key('saida-ate'),
+                  aoAlterar: _datas,
                 ),
                 if (_avisoDatas != null) Text(_avisoDatas!),
               ],

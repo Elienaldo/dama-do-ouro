@@ -5,6 +5,7 @@ import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import 'tema.dart';
+import 'campos_intervalo.dart';
 import 'venda_tela.dart';
 
 class PeriodoTela extends StatefulWidget {
@@ -145,29 +146,12 @@ class PeriodoTelaState extends State<PeriodoTela> {
                         _pill('Mês inteiro', PresetPeriodo.mes),
                       ],
                     ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: CampoTexto(
-                            rotulo: 'De',
-                            controller: _de,
-                            onChanged: (_) => _aoEditarDatas(),
-                            campoKey: const Key('periodo-de'),
-                            data: true,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: CampoTexto(
-                            rotulo: 'Até',
-                            controller: _ate,
-                            onChanged: (_) => _aoEditarDatas(),
-                            campoKey: const Key('periodo-ate'),
-                            data: true,
-                          ),
-                        ),
-                      ],
+                    CamposIntervalo(
+                      de: _de,
+                      ate: _ate,
+                      chaveDe: const Key('periodo-de'),
+                      chaveAte: const Key('periodo-ate'),
+                      aoAlterar: _aoEditarDatas,
                     ),
                     if (_avisoDatas != null) Text(_avisoDatas!),
                   ],
