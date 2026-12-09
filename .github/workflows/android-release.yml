@@ -17,6 +17,8 @@ jobs:
   build-apk:
     name: Build do APK de release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
@@ -134,21 +136,21 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-          REPO_RELEASES: Elienaldo/dama-do-ouro-releases
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSAO: 1.0.${{ github.run_number }}
         run: |
           set -euo pipefail
           if [ -z "$GH_TOKEN" ]; then
-            echo "Segredo RELEASES_TOKEN ausente; a release pública não pode ser publicada."
+            echo "Token do GitHub ausente; a release não pode ser publicada."
             exit 1
           fi
           tag="v$VERSAO"
           cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/dama-do-ouro.apk"
           notas="Versão $VERSAO (build ${{ github.run_number }}), commit ${GITHUB_SHA::7}: $(git log -1 --format=%s)"
           gh release create "$tag" "$RUNNER_TEMP/dama-do-ouro.apk" \
-            --repo "$REPO_RELEASES" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --title "Dama do Ouro $VERSAO" \
             --notes "$notas" \
             --latest
-          echo "Link fixo: https://github.com/$REPO_RELEASES/releases/latest/download/dama-do-ouro.apk"
+          echo "Link fixo: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/dama-do-ouro.apk"

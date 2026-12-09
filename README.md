@@ -4,12 +4,12 @@ App Android (Flutter) do Dama do Ouro.
 
 ## Instalar ou atualizar pelo celular (link do WhatsApp)
 
-A cada push na `main` com build aprovada, o CI gera um APK assinado com a chave de release e publica uma release pública em [dama-do-ouro-releases](https://github.com/Elienaldo/dama-do-ouro-releases/releases). A versão sobe sozinha: `v1.0.<número do run>`.
+A cada push na `main` com build aprovada, o CI gera um APK assinado com a chave de release e publica uma release em [Releases](https://github.com/Elienaldo/dama-do-ouro/releases) deste repositório. A versão sobe sozinha: `v1.0.<número do run>`.
 
 O link da versão mais recente é sempre o mesmo:
 
 ```
-https://github.com/Elienaldo/dama-do-ouro-releases/releases/latest/download/dama-do-ouro.apk
+https://github.com/Elienaldo/dama-do-ouro/releases/latest/download/dama-do-ouro.apk
 ```
 
 ### Como enviar e instalar
@@ -28,4 +28,4 @@ https://github.com/Elienaldo/dama-do-ouro-releases/releases/latest/download/dama
 
 ### Observação
 
-O link é público: qualquer pessoa com ele consegue baixar o APK. O código-fonte continua privado.
+O repositório é público: qualquer pessoa com o link consegue baixar o APK.
