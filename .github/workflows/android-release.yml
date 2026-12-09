@@ -1,0 +1,108 @@
+name: APK Android de release
+
+on:
+  push:
+    branches:
+      - main
+      - codex/interface-prototipo
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build do APK de release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar o Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar o Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Baixar dependências
+        run: flutter pub get
+
+      - name: Lint do Flutter (flutter analyze)
+        run: flutter analyze
+
+      - name: Testes de widget no runner
+        run: flutter test
+
+      - name: Desativar o lintVital do release (bug do lint com o firebase_core)
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/sem-lint-vital.gradle" <<'EOF'
+          allprojects {
+            tasks.configureEach { tarefa ->
+              if (tarefa.name.toLowerCase().contains("lintvital")) {
+                tarefa.enabled = false
+              }
+            }
+          }
+          EOF
+
+      - name: Preparar a chave de release
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for nome in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!nome}" ]; then
+              echo "Segredo $nome ausente; o build não pode assinar com a chave de release."
+              exit 1
+            fi
+          done
+          pasta="$RUNNER_TEMP/dama-do-ouro"
+          mkdir -p "$pasta"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$pasta/release.jks"
+          umask 077
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'storeFile=release.jks\n'
+          } > "$pasta/key.properties"
+          echo "DAMA_KEY_PROPERTIES=$pasta/key.properties" >> "$GITHUB_ENV"
+
+      - name: Gerar o APK de release
+        run: flutter build apk --release
+
+      - name: Conferir a assinatura de release do APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
+          "$apksigner" verify --print-certs "$apk" | grep -E "certificate DN|SHA-256"
+          if "$apksigner" verify --print-certs "$apk" | grep -q "CN=Android Debug"; then
+            echo "O APK foi assinado com a chave de debug."
+            exit 1
+          fi
+
+      - name: Publicar o APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: dama-do-ouro-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
