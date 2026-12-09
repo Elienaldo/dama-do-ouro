@@ -1,0 +1,54 @@
+<!-- Dama do Ouro no Android ou na web. Q1: uso prioritário da próxima versão. Versão 2: Q1 resolvida pela opção A. B, C e D são alternativas condicionais. -->
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dama do Ouro · Plataforma do aplicativo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#30262d;background:#faf7f0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1140px;padding:clamp(18px,4vw,48px);margin:auto}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.15}
+h1{font-size:clamp(30px,5.3vw,56px);letter-spacing:-.035em}
+h2{font-size:clamp(23px,3vw,33px);margin:0 0 14px}
+h3{font-size:17px;line-height:1.3;margin:4px 0}
+header p{color:#61555c;max-width:66ch;margin:12px 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:#55434d}
+.legend span{display:flex;align-items:center;gap:6px}
+.mark{display:inline-block;width:22px;height:12px;border:2px solid #502a41;border-radius:3px}
+.mark.next{border:2px solid #8e6a2e}.mark.alt{border:1px solid #b5a9ae;background:white}
+section{margin-top:30px}
+.flow{display:grid;grid-template-columns:1fr 85px 1fr 85px 1fr;align-items:center;background:#f1ebe0;padding:clamp(12px,2vw,24px);border-radius:16px}
+.step{border:2px solid #502a41;background:#fffdf8;border-radius:11px;padding:14px;align-self:stretch}
+.step small,.tag{color:#633a52;font-weight:700;font-size:12px}
+.step p,.card p{font-size:14px;color:#55494e}
+.edge{text-align:center;font-size:12px;line-height:1.2;color:#665443;padding:4px}
+.edge svg{display:block;width:52px;height:16px;margin:4px auto;color:#775b32}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid #c8bbc0;background:#fffdf9;padding:16px 18px;border-radius:11px}
+.card.chosen{border:2px solid #8e6a2e;background:#fff7e5}
+.tag{display:block;margin-bottom:3px;color:#765a2e}
+.proof{margin:17px 0 0;border-left:3px solid #987443;padding-left:12px;font-size:14px;max-width:78ch}
+@media(max-width:760px){.flow{grid-template-columns:1fr}.edge{display:flex;align-items:center;gap:10px;justify-content:center}.edge svg{width:22px;height:22px;margin:0;transform:rotate(90deg)}.choices{grid-template-columns:1fr}}
+</style>
+<main>
+<header><h1>O caixa da feira e o acesso pela web</h1>
+<p>Hoje, o link enviado pelo WhatsApp baixa o APK assinado. Depois da instalação, a venda acontece dentro do aplicativo Flutter no Android.</p>
+<div class="legend" aria-label="Legenda"><span><i class="mark"></i>Existe hoje</span><span><i class="mark next"></i>Decisão da próxima versão</span><span><i class="mark alt"></i>Alternativa se a necessidade mudar</span></div></header>
+<section aria-labelledby="fluxo"><h2 id="fluxo">Como uma venda é salva hoje</h2>
+<div class="flow">
+<div class="step"><small>Android · APK</small><h3>Registrar a venda</h3><p>A pessoa informa o valor e as quantidades por categoria e acabamento.</p></div>
+<div class="edge">Ao salvar<svg aria-hidden="true" viewBox="0 0 52 16"><path d="M1 8h47m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+<div class="step"><small>No próprio celular</small><h3>Guardar a cópia local</h3><p>A venda recebe um identificador e fica gravada mesmo sem conexão.</p></div>
+<div class="edge">Com internet<svg aria-hidden="true" viewBox="0 0 52 16"><path d="M1 8h47m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+<div class="step"><small>Firestore</small><h3>Sincronizar a venda</h3><p>O app envia o lançamento com o mesmo identificador e recebe a confirmação do servidor.</p></div>
+</div></section>
+<section aria-labelledby="proxima"><h2 id="proxima">Qual plataforma usar na próxima versão</h2>
+<div class="choices">
+<article class="card chosen"><span class="tag">Decidido · Q1</span><h3>A · Manter venda e consulta no APK Android</h3><p>O APK Flutter seguirá nos Androids atuais para registrar vendas e consultar o movimento. O acesso continua restrito aos aparelhos Android, com atualização pelo instalador.</p></article>
+<article class="card"><h3>B · Consultar as vendas pelo navegador</h3><p>Se alguém precisar consultar o movimento no iPhone ou computador, uma página autenticada poderá exibir as vendas já sincronizadas. Seria preciso manter a página e as permissões de leitura.</p></article>
+<article class="card"><h3>C · Vender também em uma PWA</h3><p>Se outros aparelhos precisarem registrar vendas na feira, uma PWA poderá abrir o caixa por link. Seria preciso preparar as telas para abrir sem rede e garantir que cada venda sobreviva ao fechamento do navegador.</p></article>
+<article class="card"><h3>D · Facilitar as atualizações no Android</h3><p>Se o problema for o instalador, vale comparar os passos de atualização do APK com o acesso pela web. Adotar a web para vender também exigiria validar o caixa sem conexão.</p></article>
+</div>
+<p class="proof"><strong>Teste decisivo para o caixa web.</strong> Em modo avião, registre uma venda. Feche e reabra o aplicativo ainda sem rede. Reconecte o aparelho e confira se a venda aparece uma única vez no servidor.</p></section>
+</main></html>
