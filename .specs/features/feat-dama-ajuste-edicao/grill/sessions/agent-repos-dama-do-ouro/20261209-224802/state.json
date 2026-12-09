@@ -1,0 +1,312 @@
+{
+  "topic": "Ajuste de edição — lote, venda, custo e período",
+  "intent": "Permitir alterar e excluir lote, venda e custo já lançados; a quantidade dourada e prateada do lote vira campo livre; o lote pode entrar sem valor, para estoque antigo; o título do período passa a lucro por período e saem corrigir e apagar do fim dessa tela; o layout atual permanece.",
+  "doc": ".specs/features/feat-dama-ajuste-edicao/design.md",
+  "project": "/agent/repos/dama-do-ouro",
+  "created": "2026-12-09T22:48:02.903Z",
+  "agent": {
+    "status": "waiting",
+    "since": "2026-12-09T22:49:28.130Z"
+  },
+  "terms": [
+    {
+      "term": "lote",
+      "def": "Uma compra lançada de uma vez: data, e por categoria um valor só do tipo mais a quantidade dourada e a prateada.",
+      "avoid": [
+        "peça cadastrada",
+        "item de estoque"
+      ]
+    },
+    {
+      "term": "lançamento",
+      "def": "Um documento de venda, de compra ou de custo, com id próprio.",
+      "avoid": [
+        "registro genérico",
+        "movimento"
+      ]
+    },
+    {
+      "term": "líquido",
+      "def": "Bruto da venda menos o desconto menos a taxa da maquininha, em centavos.",
+      "avoid": [
+        "valor da maquininha",
+        "recebido"
+      ]
+    },
+    {
+      "term": "período",
+      "def": "O intervalo que a tela soma: quinzena do calendário, mês, ou duas datas.",
+      "avoid": [
+        "fechamento",
+        "competência"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "round": 1,
+      "deps": [],
+      "durable": true,
+      "level": "careful",
+      "levelReason": "high stakes, close call",
+      "title": "O1. Apagar continua sem volta?",
+      "body": "Hoje apagar tira o documento do celular e do Firestore depois do diálogo Apagar este lançamento? Não tem como desfazer. Não existe desfazer nem lixeira. Levar esse apagar para as telas de lote, venda e custo aumenta o toque errado no meio da feira. A confirmação que já existe basta?",
+      "options": [
+        {
+          "k": "A",
+          "text": "Sim. Mantém o diálogo Cancelar / Apagar e o apagamento definitivo.",
+          "ratings": {
+            "ux": "good",
+            "correct": "good",
+            "risk": "mixed",
+            "cost": "good"
+          }
+        },
+        {
+          "k": "B",
+          "text": "Confirma, e ainda dá para desfazer por um tempo curto.",
+          "ratings": {
+            "ux": "good",
+            "correct": "mixed",
+            "risk": "good",
+            "cost": "mixed"
+          }
+        },
+        {
+          "k": "C",
+          "text": "Não apaga de verdade. O lançamento sai das contas e pode voltar depois.",
+          "ratings": {
+            "ux": "mixed",
+            "correct": "mixed",
+            "risk": "good",
+            "cost": "mixed"
+          }
+        }
+      ],
+      "rec": {
+        "option": "A",
+        "why": "O diálogo e a frase já estão no app, e a pesquisa de 6 de dezembro aceitou o risco com as duas pessoas. Desfazer e exclusão lógica são mecanismos novos, e os dois celulares sem internet ficam com a última escrita, sem histórico. O eixo mais fraco é o risco: um Apagar confirmado não volta."
+      },
+      "status": "open",
+      "thread": [],
+      "updated": false
+    },
+    {
+      "id": "q2",
+      "round": 1,
+      "deps": [],
+      "durable": true,
+      "level": "careful",
+      "levelReason": "high stakes, close call",
+      "title": "O2. Lote sem valor entra como zero?",
+      "body": "Hoje a categoria só grava se peças e valor vierem juntos. O total investido e o lucro do período somam o valor de cada linha de compra. Estoque antigo precisa subir a quantidade sem dinheiro. Esse lote entra na conta como valor zero, o estoque sobe, o lucro não muda, e não há selo de estoque antigo?",
+      "options": [
+        {
+          "k": "A",
+          "text": "Sim. Valor zero entra na soma. Peças sem valor passam. Valor sem peças continua recusado. Sem selo.",
+          "ratings": {
+            "ux": "mixed",
+            "correct": "good",
+            "risk": "good",
+            "cost": "good"
+          }
+        },
+        {
+          "k": "B",
+          "text": "As peças entram no estoque e a compra fica de fora da linha Compras de lotes e do lucro.",
+          "ratings": {
+            "ux": "mixed",
+            "correct": "mixed",
+            "risk": "mixed",
+            "cost": "good"
+          }
+        },
+        {
+          "k": "C",
+          "text": "Valor zero na soma, e a linha fica marcada como estoque antigo.",
+          "ratings": {
+            "ux": "good",
+            "correct": "good",
+            "risk": "good",
+            "cost": "mixed"
+          }
+        }
+      ],
+      "rec": {
+        "option": "A",
+        "why": "A soma já usa o valor da linha. Zero é a menor mudança, o lucro segue honesto e o layout não ganha um selo novo. O eixo mais fraco é a experiência: um lote de R$ 0,00 pode parecer erro, se ela não lembrar que era estoque antigo."
+      },
+      "status": "open",
+      "thread": [],
+      "updated": false
+    },
+    {
+      "id": "q3",
+      "round": 1,
+      "deps": [],
+      "durable": true,
+      "level": "check",
+      "levelReason": "high stakes, clear answer",
+      "title": "O3. Corrigir o passado refaz a quinzena?",
+      "body": "O lucro da quinzena e do mês é a soma do que está no intervalo agora. Não há foto do total. Corrigir ou apagar, em qualquer tela, muda o número de 15 dias e do mês que ela já viu. A correção que hoje sai do Período e do Resumo do dia já faz isso. Continua aceitável quando a alteração nasce na tela de origem?",
+      "options": [
+        {
+          "k": "A",
+          "text": "Sim. Alterar ou apagar refaz os totais. O número antigo não fica guardado.",
+          "ratings": {
+            "ux": "good",
+            "correct": "good",
+            "risk": "mixed",
+            "cost": "good"
+          }
+        },
+        {
+          "k": "B",
+          "text": "Não. Período já encerrado fica congelado. Só muda o período ainda aberto.",
+          "ratings": {
+            "ux": "mixed",
+            "correct": "poor",
+            "risk": "poor",
+            "cost": "mixed"
+          }
+        }
+      ],
+      "rec": {
+        "option": "A",
+        "why": "Não existe total gravado para congelar. Congelar seria uma conta nova, e a correção deixaria de bater com o período que ela está olhando. O eixo mais fraco é o risco: o número visto ontem pode mudar, e não há aviso de que mudou. Isso é surpresa, não uma conta quebrada."
+      },
+      "status": "open",
+      "thread": [],
+      "updated": false
+    },
+    {
+      "id": "q4",
+      "round": 1,
+      "deps": [],
+      "durable": true,
+      "level": "check",
+      "levelReason": "high stakes, clear answer",
+      "title": "O4. Os dois seguem podendo alterar e excluir?",
+      "body": "O código não tem papel de administrador nem de consulta. O Firestore libera leitura e escrita aos dois uids, Lorena e Elienaldo. Corrigir e Apagar aparecem para quem entrou, sem filtro. A síntese de 6 de dezembro diz que os dois lançam, corrigem e apagam, e que não há usuário de consulta. O CONTEXT.md antigo ainda cita consulta, mas o app não tem esse papel. Nesta fase os dois continuam podendo alterar e excluir?",
+      "options": [
+        {
+          "k": "A",
+          "text": "Sim. Os dois alteram e excluem. Não se cria papel agora.",
+          "ratings": {
+            "ux": "good",
+            "correct": "good",
+            "risk": "mixed",
+            "cost": "good"
+          }
+        },
+        {
+          "k": "B",
+          "text": "Não. Só administrador altera e exclui. Quem é consulta não vê as ações.",
+          "ratings": {
+            "ux": "mixed",
+            "correct": "poor",
+            "risk": "good",
+            "cost": "mixed"
+          }
+        }
+      ],
+      "rec": {
+        "option": "A",
+        "why": "Criar papéis não está no pedido, e não há campo de papel para pendurar a trava. Os dois uids já escrevem tudo. O eixo mais fraco é o risco: quem está com o celular logado apaga, como hoje. Se a resposta for B, falta decidir quem é administrador. Isso fica para a rodada seguinte."
+      },
+      "status": "open",
+      "thread": [],
+      "updated": false
+    },
+    {
+      "id": "q5",
+      "round": 1,
+      "deps": [],
+      "durable": true,
+      "level": "check",
+      "levelReason": "high stakes, clear answer",
+      "title": "O7. A edição usa a taxa gravada na venda?",
+      "body": "A venda guarda a taxa em pontos, a taxa em centavos e o líquido. Ao abrir a correção, a tela mostra a taxa gravada, não a tabela de hoje. Se a forma de pagamento muda, o campo passa a usar a taxa atual daquela forma. Ao salvar, o líquido é recalculado com a taxa que está no campo, e o campo continua editável. A edição deve recalcular com a taxa gravada?",
+      "options": [
+        {
+          "k": "A",
+          "text": "Sim. O líquido usa a taxa gravada. Só muda se ela trocar a forma ou editar o campo.",
+          "ratings": {
+            "ux": "good",
+            "correct": "good",
+            "risk": "good",
+            "cost": "good"
+          }
+        },
+        {
+          "k": "B",
+          "text": "Não. Ao abrir a edição, a taxa vira a da tabela atual e o líquido é refeito com ela.",
+          "ratings": {
+            "ux": "mixed",
+            "correct": "mixed",
+            "risk": "poor",
+            "cost": "good"
+          }
+        }
+      ],
+      "rec": {
+        "option": "A",
+        "why": "Melhor em todos os eixos. A taxa gravada é a do dia, a tela de correção já abre com ela, e a tabela de hoje não reescreve o líquido antigo. O campo segue editável se a taxa gravada estiver errada."
+      },
+      "status": "open",
+      "thread": [],
+      "updated": false
+    },
+    {
+      "id": "q6",
+      "round": 1,
+      "deps": [],
+      "durable": true,
+      "level": "careful",
+      "levelReason": "high stakes, close call",
+      "title": "O8. A mesma linha de Corrigir e Apagar vai para o fim da tela de origem?",
+      "body": "Lote, venda e custo são formulários, sem lista. Corrigir e Apagar hoje são dois botões de texto numa linha, no fim do Período, para venda, compra e custo do intervalo, e no Resumo do dia, só para as vendas de hoje. O formulário já aceita um lançamento em edição, mas só se outra tela entregar. O pedido manda manter os componentes e o layout. O Resumo do dia fica como está, porque o pedido não fala nele. A mesma linha do Período, no fim de cada tela de origem, resolve?",
+      "options": [
+        {
+          "k": "A",
+          "text": "Sim. No fim de cada tela de origem, a mesma linha, só dos lançamentos daquela tela. Corrigir preenche o formulário que já existe. Apagar abre o diálogo que já existe. O formulário de cima não muda.",
+          "ratings": {
+            "ux": "mixed",
+            "correct": "good",
+            "risk": "good",
+            "cost": "good"
+          }
+        },
+        {
+          "k": "B",
+          "text": "Não. As ações só aparecem no formulário já aberto, e a escolha continua no Período. Corrigir e Apagar não saem de lá.",
+          "ratings": {
+            "ux": "poor",
+            "correct": "poor",
+            "risk": "mixed",
+            "cost": "good"
+          }
+        },
+        {
+          "k": "C",
+          "text": "Não nessa lista. Um botão de texto no estilo dos que já existem abre um diálogo no formato do Resumo do dia, filtrado para aquela tela.",
+          "ratings": {
+            "ux": "good",
+            "correct": "good",
+            "risk": "mixed",
+            "cost": "good"
+          }
+        }
+      ],
+      "rec": {
+        "option": "A",
+        "why": "Reusa a linha e os botões que o Período já desenha, deixa o formulário como está e permite tirar Corrigir e Apagar do Período sem perder o caminho. O eixo mais fraco é a experiência: a venda, que precisa ser rápida, ganha uma lista embaixo, e um dia cheio exige rolagem. O diálogo do Resumo, opção C, deixa o formulário mais limpo, ao custo de um toque a mais e de um lugar novo."
+      },
+      "status": "open",
+      "thread": [],
+      "updated": false
+    }
+  ],
+  "note": "A fase para aqui: estas seis perguntas só o humano responde. Design doc, protótipo, cenários e síntese ficam para depois."
+}
