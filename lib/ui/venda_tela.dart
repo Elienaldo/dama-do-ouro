@@ -8,6 +8,7 @@ import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import '../store/memoria_livro.dart';
 import 'tema.dart';
+import 'produto_visual.dart';
 
 class FeiraDeps {
   FeiraDeps({
@@ -84,7 +85,9 @@ class VendaTelaState extends State<VendaTela> {
         _qtd['${item.categoriaId}|${item.acabamento}'] = item.quantidade;
       }
       final bruto = edicao.brutoCentavos ?? 0;
-      _percentual.text = campoPercentual(bruto == 0 ? 0 : (( _descontoCentavos * 10000 + bruto ~/ 2) ~/ bruto));
+      _percentual.text = campoPercentual(
+        bruto == 0 ? 0 : ((_descontoCentavos * 10000 + bruto ~/ 2) ~/ bruto),
+      );
     }
   }
 
@@ -98,7 +101,8 @@ class VendaTelaState extends State<VendaTela> {
     super.dispose();
   }
 
-  int _quantidade(String categoriaId, String acabamento) => _qtd['$categoriaId|$acabamento'] ?? 0;
+  int _quantidade(String categoriaId, String acabamento) =>
+      _qtd['$categoriaId|$acabamento'] ?? 0;
 
   int get _pecas => _qtd.values.fold(0, (soma, valor) => soma + valor);
 
@@ -113,7 +117,11 @@ class VendaTelaState extends State<VendaTela> {
   );
 
   void _ajustar(String categoriaId, String acabamento, int delta) {
-    final estoque = LedgerRules.saldoAcabamento(widget.deps.store.lancamentos, categoriaId, acabamento);
+    final estoque = LedgerRules.saldoAcabamento(
+      widget.deps.store.lancamentos,
+      categoriaId,
+      acabamento,
+    );
     final passo = LedgerRules.passo(
       estoque: estoque,
       quantidade: _quantidade(categoriaId, acabamento),
@@ -133,7 +141,10 @@ class VendaTelaState extends State<VendaTela> {
 
   void _aoBruto(String texto) {
     setState(() {
-      _descontoCentavos = taxaSobreBruto(centavosDeTexto(texto) ?? 0, bpsDeTexto(_percentual.text));
+      _descontoCentavos = taxaSobreBruto(
+        centavosDeTexto(texto) ?? 0,
+        bpsDeTexto(_percentual.text),
+      );
       _fixo.text = centavosParaCampo(_descontoCentavos);
     });
   }
@@ -149,7 +160,9 @@ class VendaTelaState extends State<VendaTela> {
     setState(() {
       _descontoCentavos = centavosDeTexto(texto) ?? 0;
       final bruto = _brutoCentavos;
-      final pontos = bruto == 0 ? 0 : ((_descontoCentavos * 10000 + bruto ~/ 2) ~/ bruto);
+      final pontos = bruto == 0
+          ? 0
+          : ((_descontoCentavos * 10000 + bruto ~/ 2) ~/ bruto);
       _percentual.text = campoPercentual(pontos);
     });
   }
@@ -267,11 +280,24 @@ class VendaTelaState extends State<VendaTela> {
         Row(
           children: [
             const Expanded(child: Text('Nova venda', style: estiloTitulo)),
-            TextButton(onPressed: widget.aoAbrirResumo, child: const Text('Resumo do dia')),
+            TextButton(
+              onPressed: widget.aoAbrirResumo,
+              child: const Text(
+                'Resumo do dia',
+                style: TextStyle(
+                  decoration: TextDecoration.underline,
+                  decorationColor: vinho,
+                ),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 12),
-        Heroi(rotulo: 'Valor da venda', valor: reais(_brutoCentavos), sub: '$_pecas peças selecionadas'),
+        Heroi(
+          rotulo: 'Valor da venda',
+          valor: reais(_brutoCentavos),
+          sub: '$_pecas peças selecionadas',
+        ),
         grade(
           larga: widget.larga,
           esquerda: Cartao(
@@ -280,19 +306,51 @@ class VendaTelaState extends State<VendaTela> {
               children: [
                 Row(
                   children: [
-                    const Expanded(child: Text('Peças da venda', style: TextStyle(fontFamily: 'Georgia', fontSize: 25))),
-                    Text('$_pecas peças'),
+                    const Expanded(
+                      child: Text(
+                        'Peças da venda',
+                        style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1ECF0),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '$_pecas peças',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B5762),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 for (final categoria in store.catalogo.categorias)
                   _ProdutoVenda(
                     categoria: categoria,
-                    quantidadeDe: (acabamento) => _quantidade(categoria.id, acabamento),
-                    estoqueDe: (acabamento) => LedgerRules.saldoAcabamento(store.lancamentos, categoria.id, acabamento),
+                    quantidadeDe: (acabamento) =>
+                        _quantidade(categoria.id, acabamento),
+                    estoqueDe: (acabamento) => LedgerRules.saldoAcabamento(
+                      store.lancamentos,
+                      categoria.id,
+                      acabamento,
+                    ),
                     houveDescarga: store.jaHouveDescarga,
-                    avisoDe: (acabamento) => _avisosPasso['${categoria.id}|$acabamento'],
-                    aoPasso: (acabamento, delta) => _ajustar(categoria.id, acabamento, delta),
-                    restantes: LedgerRules.restantesDepoisDaVenda(store.lancamentos, categoria.id, _qtd),
+                    avisoDe: (acabamento) =>
+                        _avisosPasso['${categoria.id}|$acabamento'],
+                    aoPasso: (acabamento, delta) =>
+                        _ajustar(categoria.id, acabamento, delta),
+                    restantes: LedgerRules.restantesDepoisDaVenda(
+                      store.lancamentos,
+                      categoria.id,
+                      _qtd,
+                    ),
                   ),
               ],
             ),
@@ -301,37 +359,57 @@ class VendaTelaState extends State<VendaTela> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Fechamento', style: TextStyle(fontFamily: 'Georgia', fontSize: 25)),
+                const Text(
+                  'Fechamento',
+                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                ),
                 CampoTexto(
                   rotulo: 'Valor desta cliente (R\$)',
                   controller: _bruto,
                   onChanged: _aoBruto,
                   campoKey: const Key('valor-cliente'),
                 ),
-                const Text('Pagamento'),
-                DropdownButton<String>(
-                  key: const Key('forma'),
-                  isExpanded: true,
-                  value: _forma,
-                  items: [
-                    for (final forma in formasPagamento)
-                      DropdownMenuItem(value: forma.nome, child: Text(forma.nome)),
-                  ],
-                  onChanged: _ocupado
-                      ? null
-                      : (valor) {
-                          if (valor == null) {
-                            return;
-                          }
-                          final forma = formaPorNome(valor);
-                          setState(() {
-                            _forma = valor;
-                            if (forma != null) {
-                              _taxaBps = forma.taxaBps;
-                              _taxa.text = campoPercentual(forma.taxaBps);
-                            }
-                          });
-                        },
+                const Text(
+                  'Pagamento',
+                  style: TextStyle(fontSize: 14, color: Color(0xFF554B51)),
+                ),
+                const SizedBox(height: 5),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFCFAFB),
+                    border: Border.all(color: const Color(0xFFD7CED2)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      key: const Key('forma'),
+                      isExpanded: true,
+                      value: _forma,
+                      items: [
+                        for (final forma in formasPagamento)
+                          DropdownMenuItem(
+                            value: forma.nome,
+                            child: Text(forma.nome),
+                          ),
+                      ],
+                      onChanged: _ocupado
+                          ? null
+                          : (valor) {
+                              if (valor == null) {
+                                return;
+                              }
+                              final forma = formaPorNome(valor);
+                              setState(() {
+                                _forma = valor;
+                                if (forma != null) {
+                                  _taxaBps = forma.taxaBps;
+                                  _taxa.text = campoPercentual(forma.taxaBps);
+                                }
+                              });
+                            },
+                    ),
+                  ),
                 ),
                 if (widget.edicao != null)
                   CampoTexto(
@@ -339,12 +417,29 @@ class VendaTelaState extends State<VendaTela> {
                     controller: _data,
                     onChanged: (_) => setState(() {}),
                     campoKey: const Key('data-venda'),
+                    data: true,
                   ),
-                CampoTexto(
-                  rotulo: 'Desconto do dia (%)',
-                  controller: _percentual,
-                  onChanged: _aoPercentual,
-                  campoKey: const Key('desconto-percentual'),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: CampoTexto(
+                        rotulo: 'Desconto do dia (%)',
+                        controller: _percentual,
+                        onChanged: _aoPercentual,
+                        campoKey: const Key('desconto-percentual'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: CampoTexto(
+                        rotulo: 'Taxa aplicada (%)',
+                        controller: _taxa,
+                        onChanged: _aoTaxa,
+                        campoKey: const Key('taxa-aplicada'),
+                      ),
+                    ),
+                  ],
                 ),
                 CampoTexto(
                   rotulo: 'Desconto fixo (R\$)',
@@ -352,18 +447,28 @@ class VendaTelaState extends State<VendaTela> {
                   onChanged: _aoFixo,
                   campoKey: const Key('desconto-fixo'),
                 ),
-                Text(percentualDeBps(bpsDeTexto(_percentual.text))),
-                Text(reais(_descontoCentavos)),
-                CampoTexto(
-                  rotulo: 'Taxa aplicada (%)',
-                  controller: _taxa,
-                  onChanged: _aoTaxa,
-                  campoKey: const Key('taxa-aplicada'),
+                Text(
+                  percentualDeBps(bpsDeTexto(_percentual.text)),
+                  style: const TextStyle(color: muted, fontSize: 13),
+                ),
+                Text(
+                  reais(_descontoCentavos),
+                  style: const TextStyle(color: muted, fontSize: 13),
                 ),
                 _linha('Bruto', reais(conta.brutoCentavos)),
-                _linha('Desconto', '$menosConta ${reais(conta.descontoCentavos)}'),
+                _linha(
+                  'Desconto',
+                  '$menosConta ${reais(conta.descontoCentavos)}',
+                ),
                 _linha('Taxa', '$menosConta ${reais(conta.taxaCentavos)}'),
-                _linha('Você recebe', reais(conta.liquidoCentavos)),
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.only(top: 14),
+                  decoration: const BoxDecoration(
+                    border: Border(top: BorderSide(color: fio)),
+                  ),
+                  child: TotalLiquidoVenda(valor: reais(conta.liquidoCentavos)),
+                ),
                 const Padding(
                   padding: EdgeInsets.only(top: 12),
                   child: Text(
@@ -385,8 +490,49 @@ class VendaTelaState extends State<VendaTela> {
             ),
           ),
         ),
-        if (_aviso != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
+        if (_aviso != null)
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
       ],
+    );
+  }
+}
+
+class TotalLiquidoVenda extends StatelessWidget {
+  const TotalLiquidoVenda({super.key, required this.valor});
+
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, restricoes) {
+        return Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            const Text(
+              'Você recebe',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: restricoes.maxWidth),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  valor,
+                  style: const TextStyle(
+                    fontFamily: 'Georgia',
+                    fontSize: 26,
+                    color: vinho,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -464,28 +610,36 @@ class _ProdutoVenda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: fio)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(categoria.nome, style: const TextStyle(fontFamily: 'Georgia', fontSize: 16)),
-          Text('$restantes restantes após a venda'),
-          const SizedBox(height: 8),
+          IdentidadeProduto(
+            categoriaId: categoria.id,
+            nome: categoria.nome,
+            detalhe: '$restantes restantes após a venda',
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
-              for (final acabamento in acabamentos)
+              for (var i = 0; i < acabamentos.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
                 Expanded(
                   child: _Acabamento(
                     categoriaId: categoria.id,
-                    acabamento: acabamento,
-                    quantidade: quantidadeDe(acabamento),
-                    estoque: estoqueDe(acabamento),
+                    acabamento: acabamentos[i],
+                    quantidade: quantidadeDe(acabamentos[i]),
+                    estoque: estoqueDe(acabamentos[i]),
                     houveDescarga: houveDescarga,
-                    aviso: avisoDe(acabamento),
-                    aoPasso: (delta) => aoPasso(acabamento, delta),
+                    aviso: avisoDe(acabamentos[i]),
+                    aoPasso: (delta) => aoPasso(acabamentos[i], delta),
                   ),
                 ),
+              ],
             ],
           ),
         ],
@@ -521,68 +675,23 @@ class _Acabamento extends StatelessWidget {
       delta: 0,
       houveDescarga: houveDescarga,
     ).maisLigado;
-    final rotulo = rotuloAcabamento[acabamento]!;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(rotulo),
-          if (LedgerRules.mostrarEstoqueZerado(houveDescarga: houveDescarga, estoque: estoque))
-            const Text(LedgerRules.fraseEstoqueZerado)
-          else
-            Text('${estoque - quantidade} rest.'),
-          if (aviso != null) Text(aviso!),
-          Row(
-            children: [
-              _PassoBotao(
-                chave: Key('menos-$categoriaId-$acabamento'),
-                simbolo: menosConta,
-                ligado: quantidade > 0,
-                onPressed: () => aoPasso(-1),
-              ),
-              Text('$quantidade', key: Key('qtd-$categoriaId-$acabamento')),
-              _PassoBotao(
-                chave: Key('mais-$categoriaId-$acabamento'),
-                simbolo: '+',
-                ligado: ligado,
-                onPressed: () => aoPasso(1),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PassoBotao extends StatelessWidget {
-  const _PassoBotao({
-    required this.chave,
-    required this.simbolo,
-    required this.ligado,
-    required this.onPressed,
-  });
-
-  final Key chave;
-  final String simbolo;
-  final bool ligado;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      key: chave,
-      style: TextButton.styleFrom(
-        minimumSize: const Size(36, 36),
-        padding: EdgeInsets.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      onPressed: onPressed,
-      child: Text(
-        simbolo,
-        style: TextStyle(color: ligado ? vinho : maisDesligado, fontSize: 22),
-      ),
+    return VarianteProduto(
+      acabamento: acabamento,
+      quantidade: quantidade,
+      menosKey: Key('menos-$categoriaId-$acabamento'),
+      maisKey: Key('mais-$categoriaId-$acabamento'),
+      quantidadeKey: Key('qtd-$categoriaId-$acabamento'),
+      aoMenos: () => aoPasso(-1),
+      aoMais: () => aoPasso(1),
+      maisLigado: ligado,
+      detalhe:
+          LedgerRules.mostrarEstoqueZerado(
+            houveDescarga: houveDescarga,
+            estoque: estoque,
+          )
+          ? LedgerRules.fraseEstoqueZerado
+          : '${estoque - quantidade} rest.',
+      aviso: aviso,
     );
   }
 }

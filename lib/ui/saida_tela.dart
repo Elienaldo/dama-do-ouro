@@ -5,6 +5,8 @@ import '../domain/data_civil.dart';
 import '../domain/dinheiro.dart';
 import '../domain/ledger_rules.dart';
 import 'tema.dart';
+import 'campos_intervalo.dart';
+import 'icones_prototipo.dart';
 import 'venda_tela.dart';
 
 class SaidaTela extends StatefulWidget {
@@ -86,7 +88,9 @@ class SaidaTelaState extends State<SaidaTela> {
     if (nome.isEmpty) {
       return;
     }
-    final usados = widget.deps.store.catalogo.categorias.map((categoria) => categoria.id).toSet();
+    final usados = widget.deps.store.catalogo.categorias
+        .map((categoria) => categoria.id)
+        .toSet();
     final categoria = Categoria(idEstavel(nome, usados), nome);
     widget.deps.store.salvarCatalogo(
       Catalogo(
@@ -119,10 +123,13 @@ class SaidaTelaState extends State<SaidaTela> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Saída por categoria', style: estiloTitulo),
+        Text('Saída por categoria', style: tituloDama(context)),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton(onPressed: () => setState(() => _editando = !_editando), child: const Text('Editar lista')),
+          child: TextButton(
+            onPressed: () => setState(() => _editando = !_editando),
+            child: const Text('Editar lista'),
+          ),
         ),
         if (_editando)
           Cartao(
@@ -157,32 +164,97 @@ class SaidaTelaState extends State<SaidaTela> {
                   onChanged: (_) {},
                   campoKey: const Key('nova-categoria'),
                 ),
-                TextButton(onPressed: _acrescentar, child: const Text('Acrescentar')),
+                TextButton(
+                  onPressed: _acrescentar,
+                  child: const Text('Acrescentar'),
+                ),
               ],
             ),
           ),
-        CampoTexto(rotulo: 'De', controller: _de, onChanged: (_) => _datas(), campoKey: const Key('saida-de')),
-        CampoTexto(rotulo: 'Até', controller: _ate, onChanged: (_) => _datas(), campoKey: const Key('saida-ate')),
-        if (_avisoDatas != null) Text(_avisoDatas!),
-        for (final categoria in store.catalogo.categorias)
-          _CategoriaSaida(
-            categoria: categoria,
-            movimento: LedgerRules.movimento(
-              lancamentos: store.lancamentos,
-              categoriaId: categoria.id,
-              intervalo: _intervalo,
-              hoje: widget.deps.hoje,
+        grade(
+          larga: MediaQuery.sizeOf(context).width > quebraLargura,
+          esquerda: Cartao(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Movimento das peças',
+                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                ),
+                const SizedBox(height: 18),
+                for (final categoria in store.catalogo.categorias)
+                  _CategoriaSaida(
+                    categoria: categoria,
+                    movimento: LedgerRules.movimento(
+                      lancamentos: store.lancamentos,
+                      categoriaId: categoria.id,
+                      intervalo: _intervalo,
+                      hoje: widget.deps.hoje,
+                    ),
+                    aberta: _abertas.contains(categoria.id),
+                    aoAlternar: () => setState(() {
+                      if (_abertas.contains(categoria.id)) {
+                        _abertas.remove(categoria.id);
+                      } else {
+                        _abertas.add(categoria.id);
+                      }
+                    }),
+                  ),
+              ],
             ),
-            aberta: _abertas.contains(categoria.id),
-            aoAlternar: () => setState(() {
-              if (_abertas.contains(categoria.id)) {
-                _abertas.remove(categoria.id);
-              } else {
-                _abertas.add(categoria.id);
-              }
-            }),
           ),
+          direita: Cartao(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Intervalo',
+                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                ),
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 7,
+                  children: [
+                    _pill('1ª quinzena', PresetPeriodo.primeira),
+                    _pill('2ª quinzena', PresetPeriodo.segunda),
+                    _pill('Mês inteiro', PresetPeriodo.mes),
+                  ],
+                ),
+                CamposIntervalo(
+                  de: _de,
+                  ate: _ate,
+                  chaveDe: const Key('saida-de'),
+                  chaveAte: const Key('saida-ate'),
+                  aoAlterar: _datas,
+                ),
+                if (_avisoDatas != null) Text(_avisoDatas!),
+              ],
+            ),
+          ),
+        ),
       ],
+    );
+  }
+
+  Widget _pill(String rotulo, PresetPeriodo preset) {
+    final intervalo = intervaloDoPreset(widget.deps.hoje, preset);
+    final ativo =
+        intervalo.de == _intervalo.de && intervalo.ate == _intervalo.ate;
+    return OutlinedButton(
+      onPressed: () => setState(() {
+        _intervalo = intervalo;
+        _de.text = intervalo.de.iso;
+        _ate.text = intervalo.ate.iso;
+        _avisoDatas = null;
+      }),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: ativo ? vinho : Colors.white,
+        foregroundColor: ativo ? Colors.white : tinta,
+        side: BorderSide(color: ativo ? vinho : fio),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: Text(rotulo),
     );
   }
 }
@@ -202,46 +274,200 @@ class _CategoriaSaida extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextButton(
-          key: Key('saida-${categoria.id}'),
-          onPressed: aoAlternar,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text('${movimento.vendas} vendidas · ${movimento.compras} compradas'),
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: fio)),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextButton(
+            key: Key('saida-${categoria.id}'),
+            onPressed: aoAlternar,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              foregroundColor: tinta,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6EFDF),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Center(
+                    child: IconePrototipo.categoria(
+                      categoria.id,
+                      cor: const Color(0xFF886125),
+                      tamanho: 28,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        categoria.nome,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        '${movimento.vendas} vendidas · ${movimento.compras} compradas',
+                        style: const TextStyle(color: muted, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  aberta ? '−' : '+',
+                  style: const TextStyle(color: vinho, fontSize: 22),
+                ),
+              ],
+            ),
           ),
-        ),
-        Text(categoria.nome, style: const TextStyle(fontFamily: 'Georgia', fontSize: 16)),
-        if (aberta) ...[
-          const Row(
-            children: [
-              Expanded(child: Text('Movimento')),
-              Expanded(child: Text('Dour.')),
-              Expanded(child: Text('Prat.')),
-              Expanded(child: Text('Total')),
-            ],
-          ),
-          _linha('Vendas', movimento.dourado.vendas, movimento.prateado.vendas, categoria.id, 'vendas'),
-          _linha('Compras', movimento.dourado.compras, movimento.prateado.compras, categoria.id, 'compras'),
-          _linha('Saldo final', movimento.dourado.saldoFinal, movimento.prateado.saldoFinal, categoria.id, 'saldo-final'),
-          _linha('Saldo hoje', movimento.dourado.saldoHoje, movimento.prateado.saldoHoje, categoria.id, 'saldo-hoje'),
-          Text('Valor das compras ${reais(movimento.valorComprasCentavos)}'),
-          if (movimento.poucaSaida) const Text(LedgerRules.frasePoucaSaida),
+          if (aberta) ...[
+            const SizedBox(height: 12),
+            const Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Movimento',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'Dour.',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'Prat.',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'Total',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            _linha(
+              'Vendas',
+              movimento.dourado.vendas,
+              movimento.prateado.vendas,
+              categoria.id,
+              'vendas',
+            ),
+            _linha(
+              'Compras',
+              movimento.dourado.compras,
+              movimento.prateado.compras,
+              categoria.id,
+              'compras',
+            ),
+            _linha(
+              'Saldo final',
+              movimento.dourado.saldoFinal,
+              movimento.prateado.saldoFinal,
+              categoria.id,
+              'saldo-final',
+            ),
+            _linha(
+              'Saldo hoje',
+              movimento.dourado.saldoHoje,
+              movimento.prateado.saldoHoje,
+              categoria.id,
+              'saldo-hoje',
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Valor das compras',
+                    style: TextStyle(fontSize: 14),
+                  ),
+                ),
+                Text(
+                  reais(movimento.valorComprasCentavos),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            if (movimento.poucaSaida)
+              const Text(
+                LedgerRules.frasePoucaSaida,
+                style: TextStyle(color: Color(0xFF934E22), fontSize: 13),
+              ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
-  Widget _linha(String rotulo, int dourado, int prateado, String categoriaId, String chave) {
-    return Row(
-      children: [
-        Expanded(child: Text(rotulo)),
-        Expanded(child: Text('$dourado', key: Key('$chave-$categoriaId-dourado'))),
-        Expanded(child: Text('$prateado', key: Key('$chave-$categoriaId-prateado'))),
-        Expanded(child: Text('${dourado + prateado}', key: Key('$chave-$categoriaId-total'))),
-      ],
+  Widget _linha(
+    String rotulo,
+    int dourado,
+    int prateado,
+    String categoriaId,
+    String chave,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: fio)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              rotulo,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              '$dourado',
+              key: Key('$chave-$categoriaId-dourado'),
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              '$prateado',
+              key: Key('$chave-$categoriaId-prateado'),
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              '${dourado + prateado}',
+              key: Key('$chave-$categoriaId-total'),
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import 'tema.dart';
+import 'campos_intervalo.dart';
 import 'venda_tela.dart';
 
 class PeriodoTela extends StatefulWidget {
@@ -90,7 +91,11 @@ class PeriodoTelaState extends State<PeriodoTela> {
       setState(() => _avisoReparticao = LedgerRules.frasePercentuais);
       return;
     }
-    final erro = await widget.deps.store.salvarReparticao(investir, reservar, retirar);
+    final erro = await widget.deps.store.salvarReparticao(
+      investir,
+      reservar,
+      retirar,
+    );
     if (!mounted) {
       return;
     }
@@ -106,123 +111,230 @@ class PeriodoTelaState extends State<PeriodoTela> {
       gravada: store.reparticao,
     );
     final lista = LedgerRules.noIntervalo(store.lancamentos, _intervalo);
+    final larga = MediaQuery.sizeOf(context).width > quebraLargura;
+    final reparticao = store.reparticao;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Período', style: estiloTitulo),
-        const SizedBox(height: 12),
-        Cartao(
-          child: Column(
+        Text('Período', style: tituloDama(context)),
+        const SizedBox(height: 14),
+        Heroi(
+          rotulo: 'LUCRO DO PERÍODO',
+          valor: reais(totais.lucroCentavos),
+          sub: '${_curta(_intervalo.de)} a ${_curta(_intervalo.ate)}',
+        ),
+        grade(
+          larga: larga,
+          esquerda: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Intervalo', style: TextStyle(fontFamily: 'Georgia', fontSize: 25)),
-              Wrap(
-                spacing: 8,
-                children: [
-                  _pill('1ª quinzena', () => _preset(PresetPeriodo.primeira)),
-                  _pill('2ª quinzena', () => _preset(PresetPeriodo.segunda)),
-                  _pill('Mês inteiro', () => _preset(PresetPeriodo.mes)),
+              Cartao(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Intervalo',
+                      style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                    ),
+                    const SizedBox(height: 18),
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 7,
+                      children: [
+                        _pill('1ª quinzena', PresetPeriodo.primeira),
+                        _pill('2ª quinzena', PresetPeriodo.segunda),
+                        _pill('Mês inteiro', PresetPeriodo.mes),
+                      ],
+                    ),
+                    CamposIntervalo(
+                      de: _de,
+                      ate: _ate,
+                      chaveDe: const Key('periodo-de'),
+                      chaveAte: const Key('periodo-ate'),
+                      aoAlterar: _aoEditarDatas,
+                    ),
+                    if (_avisoDatas != null) Text(_avisoDatas!),
+                  ],
+                ),
+              ),
+              Cartao(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Resultado',
+                      style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                    ),
+                    const SizedBox(height: 18),
+                    _par(
+                      'Vendas líquidas',
+                      reais(totais.vendasLiquidasCentavos),
+                      const Key('total-vendas'),
+                    ),
+                    _par(
+                      'Despesas',
+                      '$menosConta ${reais(totais.despesasCentavos)}',
+                      const Key('total-despesas'),
+                    ),
+                    _par(
+                      'Compras de lotes',
+                      '$menosConta ${reais(totais.comprasCentavos)}',
+                      const Key('total-compras'),
+                    ),
+                    const Divider(color: fio, height: 28),
+                    _par(
+                      'Lucro',
+                      reais(totais.lucroCentavos),
+                      const Key('total-lucro'),
+                      destaque: true,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          direita: Cartao(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Distribuição do lucro',
+                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Percentuais definidos para o lucro',
+                  style: TextStyle(color: muted, fontSize: 13),
+                ),
+                if (reparticao != null) ...[
+                  const SizedBox(height: 22),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Row(
+                      children: [
+                        if (reparticao.investir > 0)
+                          Expanded(
+                            flex: reparticao.investir,
+                            child: Container(height: 12, color: vinho),
+                          ),
+                        if (reparticao.reservar > 0)
+                          Expanded(
+                            flex: reparticao.reservar,
+                            child: Container(height: 12, color: ouro),
+                          ),
+                        if (reparticao.retirar > 0)
+                          Expanded(
+                            flex: reparticao.retirar,
+                            child: Container(
+                              height: 12,
+                              color: const Color(0xFFD8BCC9),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                 ],
-              ),
-              CampoTexto(
-                rotulo: 'De',
-                controller: _de,
-                onChanged: (_) => _aoEditarDatas(),
-                campoKey: const Key('periodo-de'),
-              ),
-              CampoTexto(
-                rotulo: 'Até',
-                controller: _ate,
-                onChanged: (_) => _aoEditarDatas(),
-                campoKey: const Key('periodo-ate'),
-              ),
-              if (_avisoDatas != null) Text(_avisoDatas!),
-            ],
-          ),
-        ),
-        Cartao(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('Resultado', style: TextStyle(fontFamily: 'Georgia', fontSize: 25)),
-              _par('Vendas líquidas', reais(totais.vendasLiquidasCentavos), const Key('total-vendas')),
-              _par('Despesas', '$menosConta ${reais(totais.despesasCentavos)}', const Key('total-despesas')),
-              _par(
-                'Compras de lotes',
-                '$menosConta ${reais(totais.comprasCentavos)}',
-                const Key('total-compras'),
-              ),
-              _par('Lucro', reais(totais.lucroCentavos), const Key('total-lucro')),
-            ],
-          ),
-        ),
-        Cartao(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('Distribuição do lucro', style: TextStyle(fontFamily: 'Georgia', fontSize: 25)),
-              if (totais.lucroCentavos <= 0) ...[
-                Text('Investir ${reais(0)}'),
-                Text('Reservar ${reais(0)}'),
-                Text('Retirar ${reais(0)}'),
-                const Text(LedgerRules.fraseSemLucro),
-              ] else if (store.reparticao != null) ...[
-                Text('Investir ${reais(dist.investirCentavos)}'),
-                Text('Reservar ${reais(dist.reservarCentavos)}'),
-                Text('Retirar ${reais(dist.retirarCentavos)}'),
+                if (totais.lucroCentavos <= 0) ...[
+                  Text('Investir ${reais(0)}'),
+                  Text('Reservar ${reais(0)}'),
+                  Text('Retirar ${reais(0)}'),
+                  const Text(
+                    LedgerRules.fraseSemLucro,
+                    style: TextStyle(color: muted, fontSize: 13),
+                  ),
+                ] else if (reparticao != null) ...[
+                  Text('Investir ${reais(dist.investirCentavos)}'),
+                  Text('Reservar ${reais(dist.reservarCentavos)}'),
+                  Text('Retirar ${reais(dist.retirarCentavos)}'),
+                ],
+                if (reparticao == null)
+                  const Text(LedgerRules.fraseDefinaReparticao),
+                CampoTexto(
+                  rotulo: 'Investir',
+                  controller: _investir,
+                  onChanged: (_) {},
+                  campoKey: const Key('repartir-investir'),
+                ),
+                CampoTexto(
+                  rotulo: 'Reservar',
+                  controller: _reservar,
+                  onChanged: (_) {},
+                  campoKey: const Key('repartir-reservar'),
+                ),
+                CampoTexto(
+                  rotulo: 'Retirar',
+                  controller: _retirar,
+                  onChanged: (_) {},
+                  campoKey: const Key('repartir-retirar'),
+                ),
+                ElevatedButton(
+                  key: const Key('gravar-reparticao'),
+                  onPressed: _gravar,
+                  child: const Text('Gravar'),
+                ),
+                if (_avisoReparticao != null) Text(_avisoReparticao!),
               ],
-              if (store.reparticao == null) const Text(LedgerRules.fraseDefinaReparticao),
-              CampoTexto(
-                rotulo: 'Investir',
-                controller: _investir,
-                onChanged: (_) {},
-                campoKey: const Key('repartir-investir'),
-              ),
-              CampoTexto(
-                rotulo: 'Reservar',
-                controller: _reservar,
-                onChanged: (_) {},
-                campoKey: const Key('repartir-reservar'),
-              ),
-              CampoTexto(
-                rotulo: 'Retirar',
-                controller: _retirar,
-                onChanged: (_) {},
-                campoKey: const Key('repartir-retirar'),
-              ),
-              ElevatedButton(
-                key: const Key('gravar-reparticao'),
-                onPressed: _gravar,
-                child: const Text('Gravar'),
-              ),
-              if (_avisoReparticao != null) Text(_avisoReparticao!),
-            ],
+            ),
           ),
         ),
         for (final lancamento in lista)
           Row(
             children: [
-              Expanded(child: Text('${lancamento.data.iso} ${lancamento.tipo}')),
-              TextButton(onPressed: () => widget.aoCorrigir(lancamento), child: const Text('Corrigir')),
-              TextButton(onPressed: () => widget.aoApagar(lancamento), child: const Text('Apagar')),
+              Expanded(
+                child: Text('${lancamento.data.iso} ${lancamento.tipo}'),
+              ),
+              TextButton(
+                onPressed: () => widget.aoCorrigir(lancamento),
+                child: const Text('Corrigir'),
+              ),
+              TextButton(
+                onPressed: () => widget.aoApagar(lancamento),
+                child: const Text('Apagar'),
+              ),
             ],
           ),
       ],
     );
   }
 
-  Widget _pill(String rotulo, VoidCallback aoTocar) {
-    return OutlinedButton(onPressed: aoTocar, child: Text(rotulo));
+  Widget _pill(String rotulo, PresetPeriodo preset) {
+    final intervalo = intervaloDoPreset(widget.deps.hoje, preset);
+    final ativo =
+        intervalo.de == _intervalo.de && intervalo.ate == _intervalo.ate;
+    return OutlinedButton(
+      onPressed: () => _preset(preset),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: ativo ? vinho : Colors.white,
+        foregroundColor: ativo ? Colors.white : tinta,
+        side: BorderSide(color: ativo ? vinho : fio),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: Text(rotulo),
+    );
   }
+
+  String _curta(DataCivil data) =>
+      '${data.dia.toString().padLeft(2, '0')}/${data.mes.toString().padLeft(2, '0')}';
 }
 
-Widget _par(String rotulo, String valor, Key chave) {
+Widget _par(String rotulo, String valor, Key chave, {bool destaque = false}) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(
       children: [
         Expanded(child: Text(rotulo)),
-        Text(valor, key: chave),
+        Text(
+          valor,
+          key: chave,
+          style: destaque
+              ? const TextStyle(
+                  fontFamily: 'Georgia',
+                  fontSize: 26,
+                  color: vinho,
+                )
+              : const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
       ],
     ),
   );

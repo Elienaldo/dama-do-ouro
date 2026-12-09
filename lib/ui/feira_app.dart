@@ -10,10 +10,17 @@ import 'custo_tela.dart';
 import 'periodo_tela.dart';
 import 'saida_tela.dart';
 import 'tema.dart';
+import 'icones_prototipo.dart';
 import 'venda_tela.dart';
 
 const abas = ['Venda', 'Período', 'Saída', 'Compra', 'Custo'];
-const titulos = ['Nova venda', 'Período', 'Saída por categoria', 'Compra do lote', 'Novo custo'];
+const titulos = [
+  'Nova venda',
+  'Período',
+  'Saída por categoria',
+  'Compra do lote',
+  'Novo custo',
+];
 
 class FeiraApp extends StatelessWidget {
   const FeiraApp({super.key, required this.deps});
@@ -24,6 +31,9 @@ class FeiraApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Dama do Ouro',
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: temaDama(),
       home: FeiraShell(deps: deps),
     );
@@ -94,8 +104,14 @@ class FeiraShellState extends State<FeiraShell> {
         return AlertDialog(
           content: const Text(LedgerRules.fraseApagar),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Apagar')),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Apagar'),
+            ),
           ],
         );
       },
@@ -134,15 +150,27 @@ class FeiraShellState extends State<FeiraShell> {
         child: Column(
           children: [
             _Cabecalho(altura: estreita ? 61 : 69, data: deps.hoje),
-            if (!estreita) _Barra(pagina: _pagina, inferior: false, aoTocar: abrirPagina),
+            if (!estreita)
+              _Barra(pagina: _pagina, inferior: false, aoTocar: abrirPagina),
             Expanded(
               child: SingleChildScrollView(
                 key: const Key('miolo'),
-                padding: EdgeInsets.fromLTRB(14, 20, 14, estreita ? 16 : 28),
-                child: _paginaDe(larga),
+                padding: EdgeInsets.fromLTRB(
+                  estreita ? 14 : 20,
+                  estreita ? 20 : 28,
+                  estreita ? 14 : 20,
+                  estreita ? 16 : 60,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1080),
+                    child: _paginaDe(larga),
+                  ),
+                ),
               ),
             ),
-            if (estreita) _Barra(pagina: _pagina, inferior: true, aoTocar: abrirPagina),
+            if (estreita)
+              _Barra(pagina: _pagina, inferior: true, aoTocar: abrirPagina),
           ],
         ),
       ),
@@ -162,7 +190,11 @@ class FeiraShellState extends State<FeiraShell> {
           aoSalvarEdicao: () => setState(() => _edicao = null),
         );
       case 1:
-        return PeriodoTela(deps: deps, aoCorrigir: corrigir, aoApagar: pedirApagar);
+        return PeriodoTela(
+          deps: deps,
+          aoCorrigir: corrigir,
+          aoApagar: pedirApagar,
+        );
       case 2:
         return SaidaTela(deps: deps);
       case 3:
@@ -203,17 +235,18 @@ class FeiraShellState extends State<FeiraShell> {
                     _par('Vendas registradas', '${resumo.vendas}'),
                     _par('Peças vendidas', '${resumo.pecas}'),
                     _par('Vendas líquidas', reais(resumo.liquidasCentavos)),
-                    for (final lancamento in resumo.lancamentos) _LinhaLancamento(
-                      lancamento: lancamento,
-                      aoCorrigir: () {
-                        Navigator.pop(context);
-                        corrigir(lancamento);
-                      },
-                      aoApagar: () async {
-                        Navigator.pop(context);
-                        await pedirApagar(lancamento);
-                      },
-                    ),
+                    for (final lancamento in resumo.lancamentos)
+                      _LinhaLancamento(
+                        lancamento: lancamento,
+                        aoCorrigir: () {
+                          Navigator.pop(context);
+                          corrigir(lancamento);
+                        },
+                        aoApagar: () async {
+                          Navigator.pop(context);
+                          await pedirApagar(lancamento);
+                        },
+                      ),
                   ],
                 ),
               ),
@@ -248,26 +281,43 @@ class _Cabecalho extends StatelessWidget {
       key: const Key('cabecalho'),
       height: altura,
       color: cabecalhoCor,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(
-        children: [
-          Image.asset(
-            'assets/dama-do-ouro.png',
-            key: const Key('marca'),
-            width: 50,
-            height: 35,
-            fit: BoxFit.contain,
+      padding: EdgeInsets.symmetric(
+        horizontal: MediaQuery.sizeOf(context).width <= quebraLargura ? 18 : 20,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: Row(
+            children: [
+              Image.asset(
+                'assets/dama-do-ouro.png',
+                key: const Key('marca'),
+                width: 50,
+                height: 35,
+                fit: BoxFit.contain,
+              ),
+              const Spacer(),
+              Text(
+                data.curta,
+                style: TextStyle(
+                  color: const Color(0xFFEDE2DA),
+                  fontSize: altura == 61 ? 12 : 13,
+                ),
+              ),
+            ],
           ),
-          const Spacer(),
-          Text(data.curta, style: const TextStyle(color: Color(0xFFEDE2DA), fontSize: 13)),
-        ],
+        ),
       ),
     );
   }
 }
 
 class _Barra extends StatelessWidget {
-  const _Barra({required this.pagina, required this.inferior, required this.aoTocar});
+  const _Barra({
+    required this.pagina,
+    required this.inferior,
+    required this.aoTocar,
+  });
 
   final int pagina;
   final bool inferior;
@@ -284,38 +334,78 @@ class _Barra extends StatelessWidget {
           bottom: BorderSide(color: inferior ? const Color(0x00000000) : fio),
         ),
       ),
-      child: Row(
-        children: [
-          for (var i = 0; i < abas.length; i++)
-            Expanded(
-              child: DecoratedBox(
-                key: Key('tab-decor-${abas[i]}'),
-                decoration: BoxDecoration(
-                  color: pagina == i && inferior ? abaAtivaFundo : null,
-                  border: Border(
-                    top: pagina == i && inferior
-                        ? const BorderSide(color: vinho, width: 3)
-                        : BorderSide.none,
-                    bottom: pagina == i && !inferior
-                        ? const BorderSide(color: vinho, width: 3)
-                        : BorderSide.none,
-                  ),
-                ),
-                child: TextButton(
-                  key: Key('tab-${abas[i]}'),
-                  onPressed: () => aoTocar(i),
-                  child: Text(abas[i]),
-                ),
+      child: SafeArea(
+        top: false,
+        bottom: inferior,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < abas.length; i++)
+              if (inferior) Expanded(child: item(i)) else item(i),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget item(int i) {
+    final ativo = pagina == i;
+    return DecoratedBox(
+      key: Key('tab-decor-${abas[i]}'),
+      decoration: BoxDecoration(
+        color: ativo && inferior ? abaAtivaFundo : null,
+        border: Border(
+          top: inferior
+              ? BorderSide(color: ativo ? vinho : Colors.transparent, width: 3)
+              : BorderSide.none,
+          bottom: !inferior
+              ? BorderSide(color: ativo ? vinho : Colors.transparent, width: 3)
+              : BorderSide.none,
+        ),
+      ),
+      child: TextButton(
+        key: Key('tab-${abas[i]}'),
+        onPressed: () => aoTocar(i),
+        style: TextButton.styleFrom(
+          foregroundColor: ativo ? vinho : const Color(0xFF6A6065),
+          padding: EdgeInsets.symmetric(
+            horizontal: inferior ? 1 : 20,
+            vertical: inferior ? 9 : 13,
+          ),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: const RoundedRectangleBorder(),
+        ),
+        child: Flex(
+          direction: inferior ? Axis.vertical : Axis.horizontal,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconePrototipo.navegacao(
+              i,
+              cor: ativo ? vinho : const Color(0xFF6A6065),
+              tamanho: 22,
+            ),
+            SizedBox(width: inferior ? 0 : 8, height: inferior ? 3 : 0),
+            Text(
+              abas[i],
+              style: TextStyle(
+                fontSize: inferior ? 12 : 16,
+                fontWeight: ativo ? FontWeight.w700 : FontWeight.w400,
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
 class _LinhaLancamento extends StatelessWidget {
-  const _LinhaLancamento({required this.lancamento, required this.aoCorrigir, required this.aoApagar});
+  const _LinhaLancamento({
+    required this.lancamento,
+    required this.aoCorrigir,
+    required this.aoApagar,
+  });
 
   final Lancamento lancamento;
   final VoidCallback aoCorrigir;
@@ -324,7 +414,8 @@ class _LinhaLancamento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final detalhe = switch (lancamento.tipo) {
-      'venda' => '${lancamento.data.iso} · ${reais(lancamento.liquidoCentavos ?? 0)}',
+      'venda' =>
+        '${lancamento.data.iso} · ${reais(lancamento.liquidoCentavos ?? 0)}',
       'compra' => '${lancamento.data.iso} · compra',
       _ => '${lancamento.data.iso} · ${reais(lancamento.valorCentavos ?? 0)}',
     };

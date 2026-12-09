@@ -10,7 +10,12 @@ import 'tema.dart';
 import 'venda_tela.dart';
 
 class CustoTela extends StatefulWidget {
-  const CustoTela({super.key, required this.deps, this.edicao, this.aoSalvarEdicao});
+  const CustoTela({
+    super.key,
+    required this.deps,
+    this.edicao,
+    this.aoSalvarEdicao,
+  });
 
   final FeiraDeps deps;
   final Lancamento? edicao;
@@ -62,7 +67,10 @@ class CustoTelaState extends State<CustoTela> {
       return;
     }
     final valor = centavosDeTexto(_valor.text) ?? 0;
-    final recusa = LedgerRules.recusaCusto(tipoDespesaId: _tipoId, valorCentavos: valor);
+    final recusa = LedgerRules.recusaCusto(
+      tipoDespesaId: _tipoId,
+      valorCentavos: valor,
+    );
     if (recusa != null) {
       setState(() => _aviso = recusa);
       return;
@@ -77,7 +85,12 @@ class CustoTelaState extends State<CustoTela> {
     setState(() {});
     try {
       await widget.deps.store.salvar(
-        Lancamento.custo(id: _id!, data: data, tipoDespesaId: _tipoId!, valorCentavos: valor),
+        Lancamento.custo(
+          id: _id!,
+          data: data,
+          tipoDespesaId: _tipoId!,
+          valorCentavos: valor,
+        ),
       );
       if (!mounted) {
         return;
@@ -117,7 +130,9 @@ class CustoTelaState extends State<CustoTela> {
     if (nome.isEmpty) {
       return;
     }
-    final usados = widget.deps.store.catalogo.tipos.map((tipo) => tipo.id).toSet();
+    final usados = widget.deps.store.catalogo.tipos
+        .map((tipo) => tipo.id)
+        .toSet();
     final tipo = TipoDespesa(idEstavel(nome, usados), nome);
     widget.deps.store.salvarCatalogo(
       Catalogo(
@@ -133,7 +148,9 @@ class CustoTelaState extends State<CustoTela> {
   @override
   Widget build(BuildContext context) {
     final tipos = widget.deps.store.catalogo.tipos;
-    final refs = widget.deps.store.lancamentos.map((lancamento) => lancamento.ref);
+    final refs = widget.deps.store.lancamentos.map(
+      (lancamento) => lancamento.ref,
+    );
     var subtitulo = '';
     for (final tipo in tipos) {
       if (tipo.id == _tipoId) {
@@ -144,89 +161,167 @@ class CustoTelaState extends State<CustoTela> {
       key: const Key('custo-ordem'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Novo custo', style: estiloTitulo),
+        Text('Novo custo', style: tituloDama(context)),
+        const SizedBox(height: 12),
         Heroi(
-          rotulo: 'Valor da despesa',
+          rotulo: 'VALOR DA DESPESA',
           valor: reais(centavosDeTexto(_valor.text) ?? 0),
           sub: subtitulo,
         ),
-        TextButton(onPressed: () => setState(() => _editando = !_editando), child: const Text('Editar lista')),
-        if (_editando)
-          Cartao(
+        grade(
+          larga: MediaQuery.sizeOf(context).width > quebraLargura,
+          esquerda: Cartao(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final tipo in tipos)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CampoTexto(
-                          rotulo: 'Nome',
-                          controller: _nomes.putIfAbsent(tipo.id, () => TextEditingController(text: tipo.nome)),
-                          onChanged: (nome) => _renomear(tipo, nome),
-                          campoKey: Key('nome-tipo-${tipo.id}'),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Tipo de despesa',
+                        key: Key('custo-tipo-rotulo'),
+                        style: TextStyle(
+                          fontFamily: 'Georgia',
+                          fontFamilyFallback: ['serif'],
+                          fontSize: 25,
                         ),
                       ),
-                      if (!tipoTemLancamento(tipo.id, refs))
-                        TextButton(
-                          key: Key('apagar-tipo-${tipo.id}'),
-                          onPressed: () {
-                            widget.deps.store.salvarCatalogo(
-                              Catalogo(
-                                categorias: widget.deps.store.catalogo.categorias,
-                                tipos: [for (final atual in tipos) if (atual.id != tipo.id) atual],
-                              ),
-                            );
-                            setState(() {});
-                          },
-                          child: const Text('Apagar'),
-                        ),
-                    ],
-                  ),
-                CampoTexto(
-                  rotulo: 'Novo tipo',
-                  controller: _nova,
-                  onChanged: (_) {},
-                  campoKey: const Key('novo-tipo'),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(() => _editando = !_editando),
+                      child: const Text('Editar lista'),
+                    ),
+                  ],
                 ),
-                TextButton(onPressed: _acrescentar, child: const Text('Acrescentar')),
+                const SizedBox(height: 8),
+                Wrap(
+                  key: const Key('custo-tipos'),
+                  spacing: 7,
+                  runSpacing: 7,
+                  children: [
+                    for (final tipo in tipos)
+                      ChoiceChip(
+                        key: Key('tipo-${tipo.id}'),
+                        label: Text(tipo.nome),
+                        labelStyle: TextStyle(
+                          fontSize: 14,
+                          color: _tipoId == tipo.id
+                              ? const Color(0xFFFFFFFF)
+                              : tinta,
+                        ),
+                        selected: _tipoId == tipo.id,
+                        showCheckmark: false,
+                        selectedColor: vinho,
+                        backgroundColor: const Color(0xFFFFFFFF),
+                        side: BorderSide(
+                          color: _tipoId == tipo.id ? vinho : fio,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        onSelected: (_) => setState(() => _tipoId = tipo.id),
+                      ),
+                  ],
+                ),
+                if (_editando) ...[
+                  const SizedBox(height: 16),
+                  for (final tipo in tipos)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CampoTexto(
+                            rotulo: 'Nome',
+                            controller: _nomes.putIfAbsent(
+                              tipo.id,
+                              () => TextEditingController(text: tipo.nome),
+                            ),
+                            onChanged: (nome) => _renomear(tipo, nome),
+                            campoKey: Key('nome-tipo-${tipo.id}'),
+                          ),
+                        ),
+                        if (!tipoTemLancamento(tipo.id, refs))
+                          TextButton(
+                            key: Key('apagar-tipo-${tipo.id}'),
+                            onPressed: () {
+                              widget.deps.store.salvarCatalogo(
+                                Catalogo(
+                                  categorias:
+                                      widget.deps.store.catalogo.categorias,
+                                  tipos: [
+                                    for (final atual in tipos)
+                                      if (atual.id != tipo.id) atual,
+                                  ],
+                                ),
+                              );
+                              setState(() {});
+                            },
+                            child: const Text('Apagar'),
+                          ),
+                      ],
+                    ),
+                  CampoTexto(
+                    rotulo: 'Novo tipo',
+                    controller: _nova,
+                    onChanged: (_) {},
+                    campoKey: const Key('novo-tipo'),
+                  ),
+                  TextButton(
+                    onPressed: _acrescentar,
+                    child: const Text('Acrescentar'),
+                  ),
+                ],
               ],
             ),
           ),
-        const Text('Tipo de despesa', key: Key('custo-tipo-rotulo')),
-        Wrap(
-          key: const Key('custo-tipos'),
-          spacing: 8,
-          children: [
-            for (final tipo in tipos)
-              ChoiceChip(
-                key: Key('tipo-${tipo.id}'),
-                label: Text(tipo.nome),
-                selected: _tipoId == tipo.id,
-                onSelected: (_) => setState(() => _tipoId = tipo.id),
-              ),
-          ],
+          direita: Cartao(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Lançamento',
+                  style: TextStyle(
+                    fontFamily: 'Georgia',
+                    fontFamilyFallback: ['serif'],
+                    fontSize: 25,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                CampoTexto(
+                  rotulo: 'Data da despesa',
+                  controller: _data,
+                  onChanged: (_) => setState(() {}),
+                  campoKey: const Key('custo-data'),
+                  data: true,
+                ),
+                CampoTexto(
+                  rotulo: 'Valor (R\$)',
+                  controller: _valor,
+                  onChanged: (_) => setState(() {}),
+                  campoKey: const Key('custo-valor'),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  LedgerRules.fraseCustoNaData,
+                  style: TextStyle(color: muted, fontSize: 13),
+                ),
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  key: const Key('salvar-custo'),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  onPressed: _ocupado ? null : salvar,
+                  child: const Text('Salvar custo'),
+                ),
+                if (_aviso != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(_aviso!),
+                  ),
+              ],
+            ),
+          ),
         ),
-        CampoTexto(
-          rotulo: 'Data da despesa',
-          controller: _data,
-          onChanged: (_) => setState(() {}),
-          campoKey: const Key('custo-data'),
-        ),
-        CampoTexto(
-          rotulo: 'Valor (R\$)',
-          controller: _valor,
-          onChanged: (_) => setState(() {}),
-          campoKey: const Key('custo-valor'),
-        ),
-        const Text(LedgerRules.fraseCustoNaData),
-        const SizedBox(height: 12),
-        ElevatedButton(
-          key: const Key('salvar-custo'),
-          style: ElevatedButton.styleFrom(backgroundColor: vinho, foregroundColor: const Color(0xFFFFFFFF)),
-          onPressed: _ocupado ? null : salvar,
-          child: const Text('Salvar custo'),
-        ),
-        if (_aviso != null) Text(_aviso!),
       ],
     );
   }

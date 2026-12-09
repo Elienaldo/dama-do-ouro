@@ -57,7 +57,8 @@ void main() {
     final loja = MemoriaLivro(jaHouveDescarga: true);
     await loja.salvar(_compra(const DataCivil(2026, 12, 20), 4, 2, 40000, 'c'));
     await _abrirSaida(tester, loja);
-    expect(find.text('Valor das compras R\$ 400,00'), findsOneWidget);
+    expect(find.text('Valor das compras'), findsOneWidget);
+    expect(find.text('R\$ 400,00'), findsOneWidget);
     expect(find.textContaining('rendeu'), findsNothing);
     expect(find.textContaining('Dourado R\$'), findsNothing);
     expect(find.textContaining('Prateado R\$'), findsNothing);
