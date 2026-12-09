@@ -17,6 +17,8 @@ jobs:
   build-apk:
     name: Build do APK de release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
@@ -85,7 +87,7 @@ jobs:
           echo "DAMA_KEY_PROPERTIES=$pasta/key.properties" >> "$GITHUB_ENV"
 
       - name: Gerar o APK de release
-        run: flutter build apk --release
+        run: flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
 
       - name: Conferir a assinatura de release do APK
         shell: bash
@@ -106,6 +108,7 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
       - name: Distribuir o APK pelo Firebase App Distribution (somente push na main)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
@@ -128,3 +131,26 @@ jobs:
             --release-notes "$notas" \
             --project dama-do-ouro-app \
             --non-interactive
+
+      - name: Publicar a GitHub Release pública (somente push na main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSAO: 1.0.${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Token do GitHub ausente; a release não pode ser publicada."
+            exit 1
+          fi
+          tag="v$VERSAO"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/dama-do-ouro.apk"
+          notas="Versão $VERSAO (build ${{ github.run_number }}), commit ${GITHUB_SHA::7}: $(git log -1 --format=%s)"
+          gh release create "$tag" "$RUNNER_TEMP/dama-do-ouro.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Dama do Ouro $VERSAO" \
+            --notes "$notas" \
+            --latest
+          echo "Link fixo: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/dama-do-ouro.apk"
