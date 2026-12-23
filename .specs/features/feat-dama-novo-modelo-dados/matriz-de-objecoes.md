@@ -122,7 +122,7 @@ A entrevista `grill-with-ui` fechou 11 perguntas. As 9 decisões de 23/12/26 con
 **Porquê:** Q7 manteve desconto percentual ou fixo e taxa editável.
 **Causas:** Desconto no fechamento, preço unitário no item.
 **Riscos/problemas futuros:** A soma das margens por peça não bate com o líquido da venda.
-**Resposta:** Margem por peça usa os unitários, sem ratear desconto. Lucro real do período usa vendas líquidas menos custo das peças vendidas menos custos. As duas contas convivem e a tela mostra as duas.
+**Resposta:** Margem por peça usa os unitários, sem ratear desconto. Lucro real do período usa vendas líquidas menos custo das peças vendidas menos custos do negócio (frete, embalagem etc.). As duas contas convivem e a tela mostra as duas.
 **Evidências/limites:** Decisão 5; Q7 = A; wireframe de venda mostra margem estimada sem desconto.
 **Decisão ou estado:** resolvida
 **Motivo:** Dá para fechar com o repositório e a Q7. Não restou escolha humana.

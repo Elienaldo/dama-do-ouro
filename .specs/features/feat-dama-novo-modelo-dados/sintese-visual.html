@@ -23,8 +23,14 @@
     <div class="fluxo">
       <div class="box"><b>Compra</b>Lotes: tipo, unitário, dourado, prateado.</div>
       <div class="box"><b>Estoque</b>Soma por tipo + valor unitário. Saldo por acabamento. Sem FIFO.</div>
-      <div class="box"><b>Venda</b>Escolhe o grupo, unitário × quantidade, abate o saldo geral.</div>
-      <div class="box"><b>Lucro</b>Fluxo de caixa e lucro real. Repartição no lucro real.</div>
+      <div class="box"><b>Venda</b>Data editável. Em cada peça, quantidade de dourado e de prateado separadas, cada uma no saldo daquele acabamento.</div>
+      <div class="box"><b>Movimentação</b>Grupos por tipo e preço, com o ícone do tipo ao lado do título e o controle − / + para recolher ou abrir. Faixa de alerta quando há pouca saída no período.</div>
+      <div class="box"><b>Lucro</b>Filtro completo: quinzenas, mês e período livre De/Até. Fluxo de caixa e lucro real. No lucro real, o segundo custo se chama “Custos do negócio (frete, embalagem etc.)”.</div>
+      <div class="box"><b>Custos</b>Tela intacta. Mesmos tipos, campos e layout do aplicativo atual.</div>
+    </div>
+    <div class="card">
+      <h2>Regra permanente</h2>
+      <p>Preservar todos os elementos, filtros, controles e funcionalidades úteis do sistema atual. Só adicionar ou melhorar. A tela de Custos permanece intacta.</p>
     </div>
     <div class="card">
       <h2>O que a entrevista fechou</h2>
@@ -33,7 +39,7 @@
     <div class="card">
       <h2>Contas</h2>
       <p><b>Fluxo de caixa:</b> vendas líquidas ativas − compras do período − custos do período.</p>
-      <p><b>Lucro real:</b> vendas líquidas ativas − custo das peças vendidas − custos.</p>
+      <p><b>Lucro real:</b> vendas líquidas ativas − custo das peças vendidas − custos do negócio (frete, embalagem etc.).</p>
       <p><b>Margem da peça:</b> valor de venda unitário − valor de compra unitário.</p>
       <p class="muted">Venda cancelada não entra no estoque ativo nem no resultado ativo.</p>
     </div>

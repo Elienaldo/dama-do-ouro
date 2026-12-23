@@ -28,6 +28,7 @@ h3 { font-size:16px; }
 .field { display:block; margin:14px 0; color:#554b51; font-size:14px; }
 .field input, .field select, .field textarea, .amount { width:100%; display:block; margin-top:5px; background:#fcfafb; border:1px solid #d7ced2; border-radius:10px; padding:11px 12px; font-size:16px; }
 .row { padding:6px 0; font-size:14px; }
+.row span:first-child { min-width:0; }
 .total { border-top:1px solid var(--line); padding-top:14px; margin-top:12px; font-weight:650; }
 .total strong { font:normal 26px Georgia; color:var(--wine); }
 .primary { width:100%; background:var(--wine); color:#fff; border-radius:12px; padding:14px; font-weight:650; margin-top:18px; }
@@ -46,6 +47,8 @@ td, th { text-align:right; padding:7px 2px; font-size:14px; border-bottom:1px so
 th:first-child, td:first-child { text-align:left; }
 .hint { padding-top:12px; color:var(--muted); font-size:13px; }
 .warn { color:#934e22; font-size:13px; }
+.faixa-alerta { display:flex; align-items:center; gap:8px; margin-top:12px; padding:10px 12px; background:#f8ecd2; border:1px solid #e0c48a; border-radius:10px; color:#8a5a12; font-size:14px; }
+.faixa-alerta span[aria-hidden] { font-size:16px; line-height:1; }
 .neg { color:#934e22; }
 dialog { border:1px solid var(--line); border-radius:20px; padding:24px; width:min(420px,92%); color:var(--ink); }
 dialog::backdrop { background:#20171d77; }
@@ -57,8 +60,19 @@ dialog::backdrop { background:#20171d77; }
 .acoes { display:flex; flex-wrap:wrap; gap:6px; }
 .acoes button { color:var(--wine); text-decoration:underline; padding:4px 0; }
 .cancelada { opacity:.75; }
+.ident { display:flex; align-items:center; gap:12px; }
+.tile { width:44px; height:44px; border-radius:13px; background:#f6efdf; color:#886125; display:grid; place-items:center; flex:0 0 44px; }
+.tile svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:1.6; }
 details { border-top:1px solid var(--line); padding:13px 0; }
 summary { cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+summary::-webkit-details-marker { display:none; }
+summary::marker { content:""; }
+.sinal { flex:0 0 28px; color:var(--wine); font-size:26px; line-height:1; text-align:center; }
+.barra { display:flex; height:12px; border-radius:20px; overflow:hidden; margin:12px 0 16px; background:#f1ecf0; }
+.barra i { display:block; height:12px; }
+.barra .inv { background:var(--wine); }
+.barra .res { background:var(--gold); }
+.barra .ret { background:#d8bcc9; }
 @media (max-width:740px) {
   header { padding:13px 18px; }
   main { padding:20px 14px 98px; }

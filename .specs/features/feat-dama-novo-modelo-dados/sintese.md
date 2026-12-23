@@ -20,7 +20,7 @@ O app continua Flutter, Android, Cloud Firestore offline-first, dinheiro em cent
 - **Grupo de estoque:** tipo de peça + valor de compra unitário + acabamento. Evitar: lote na venda, SKU.
 - **Venda ativa:** venda não cancelada. Evitar: venda apagada.
 - **Fluxo de caixa:** vendas líquidas ativas menos compras e custos do período. Evitar: lucro antigo.
-- **Lucro real por venda:** vendas líquidas ativas menos custo das peças vendidas menos custos. Evitar: margem da feira.
+- **Lucro real por venda:** vendas líquidas ativas menos custo das peças vendidas menos custos do negócio (frete, embalagem etc.). Evitar: margem da feira.
 
 ## Por quê
 
@@ -104,6 +104,12 @@ A e B perderam porque o humano manteve o hábito atual e pediu o cancelamento po
 8. Tipo na compra é seletor com busca. Cria só se não encontrar. Cadastro em Editar lista.
 9. Índice no topo da Movimentação: Todos + chips por tipo.
 
+## Regra permanente desta feature
+
+Preservar todos os elementos, filtros, controles e funcionalidades úteis que já existem no sistema atual, conferidos nas telas de `lib/`. Esta feature só adiciona ou melhora. Não remove o que já existe e funciona.
+
+A tela de Custos não será alterada nesta feature. Ela permanece intacta: mesmos tipos de despesa (Frete, Material, Taxa de feira, Embalagem, Transporte, Alimentação), Editar lista, Data da despesa, Valor (R$), o aviso de que o valor integral entra na quinzena desta data, e Salvar custo.
+
 ## Escolhas de rotina
 
 - Menu estreito: Movim. Título da tela: Movimentação.
@@ -111,7 +117,7 @@ A e B perderam porque o humano manteve o hábito atual e pediu o cancelamento po
 - Margem por peça = unitário de venda − unitário de compra, sem ratear desconto.
 - Coleções: `compras/{id}`, `vendas/{id}`, `custos/{id}`, `config/catalogo`, `config/reparticao`, `config/versao`.
 - Sem migração de histórico.
-- Custo: tela igual.
+- Custos: tela intacta, igual ao aplicativo atual. Sem alteração de tipos, campos ou layout.
 - Tipo com lançamento não se apaga.
 - Teto da venda vale no grupo escolhido, com as frases atuais de estoque.
 
@@ -126,10 +132,10 @@ A e B perderam porque o humano manteve o hábito atual e pediu o cancelamento po
 ## Telas
 
 - **Compra:** data, lotes com busca de tipo, unitário, dourado, prateado, totais, adicionar lote.
-- **Venda:** várias peças, acabamento, quantidade, unitário, saldo ao vivo, desconto, taxa, 7 formas, líquido.
-- **Movimentação:** intervalo, Todos + chips, grupos tipo + preço, Dourado/Prateado/Total, saldo final, saldo hoje, valor das compras, pouca saída, Editar lista.
-- **Lucro:** intervalo, Fluxo de caixa, Lucro real, repartição no lucro real, lista com ações.
-- **Custo:** sem mudança de interface.
+- **Venda:** data da venda pré-preenchida com hoje e editável para lançamento retroativo; várias peças na mesma venda; em cada peça, quantidade de dourado e quantidade de prateado separadas, cada uma limitada ao saldo daquele acabamento; unitário, saldo ao vivo, desconto, taxa, 7 formas, líquido.
+- **Movimentação:** atalhos 1ª quinzena, 2ª quinzena e Mês inteiro, mais período livre De/Até, Todos + chips, grupos tipo + preço com o ícone do tipo ao lado do título e o controle − / + no canto para recolher ou abrir o quadro, Dourado/Prateado/Total, saldo final, saldo hoje, valor das compras, Editar lista. Quando o grupo tem pouca saída no período, aparece a faixa de alerta “Pouca saída neste período”, como no wireframe.
+- **Lucro:** o mesmo filtro de período do sistema atual (1ª quinzena, 2ª quinzena, Mês inteiro e período livre De/Até, inclusive intervalo maior que a quinzena ou o mês), Fluxo de caixa, Lucro real com “Custo das peças vendidas” e “Custos do negócio (frete, embalagem etc.)”, distribuição editável com Gravar, lista com ações.
+- **Custos:** permanece intacta. Mesmos tipos de despesa, mesmos campos e mesmo layout do aplicativo atual.
 
 ## Riscos
 

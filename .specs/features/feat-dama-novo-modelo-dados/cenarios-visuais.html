@@ -41,6 +41,12 @@
     th, td { padding:4px 2px; border-bottom:1px solid var(--line); text-align:right; }
     th:first-child, td:first-child { text-align:left; }
     .warn { color:#934e22; font-size:12px; margin-top:6px; }
+    .faixa-alerta { display:flex; align-items:center; gap:6px; margin-top:8px; padding:8px 10px; background:#f8ecd2; border:1px solid #e0c48a; border-radius:8px; color:#8a5a12; font-size:12px; }
+    .ident { display:flex; align-items:center; gap:10px; }
+    .cabeca { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .sinal { color:var(--wine); font-size:22px; line-height:1; }
+    .tile { width:36px; height:36px; border-radius:12px; background:#f6efdf; color:#886125; display:grid; place-items:center; flex:0 0 36px; }
+    .tile svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; }
     .hero { background:linear-gradient(110deg,#392437,#61354b); color:#fff; border-radius:16px; padding:14px; margin-bottom:10px; }
     .hero b { display:block; font:500 28px Georgia,serif; }
     .neg { color:#934e22; }
@@ -109,28 +115,27 @@
         <div class="top"><img src="dama-do-ouro.png" alt=""><span>23/12/26</span></div>
         <div class="body">
           <h2>Nova venda</h2>
+          <label class="field">Data da venda<span class="box">23/12/26</span></label>
           <div class="card">
             <div class="row"><b>Peça 1</b><span class="muted">remover</span></div>
             <label class="field">Peça<span class="box">Brinco · R$ 3,00</span></label>
-            <div class="pills"><span class="pill on">Dourado</span><span class="pill">Prateado</span></div>
-            <p class="muted">Dourado: tinha 90 · vendendo 2 · Restam 88</p>
-            <div class="row"><span>Quantidade 2</span><span>Unitário R$ 8,00</span></div>
-            <p class="muted">Subtotal: 2 × R$ 8,00 = R$ 16,00</p>
+            <div class="row"><span>Qtd Dourado 3</span><span>Qtd Prateado 2</span></div>
+            <p class="muted">Dourado: tinha 90 · vendendo 3 · Restam 87</p>
+            <p class="muted">Prateado: tinha 65 · vendendo 2 · Restam 63</p>
+            <div class="row"><span>Unitário R$ 8,00</span><span>5 peças</span></div>
+            <p class="muted">Subtotal: 5 × R$ 8,00 = R$ 40,00</p>
           </div>
-          <div class="card">
-            <div class="row"><b>Peça 2</b><span>Pulseira · R$ 4,50 · Prateado</span></div>
-            <p class="muted">1 × R$ 15,00 = R$ 15,00 · restam 14</p>
-          </div>
+          <p class="muted">Em cada peça, a quantidade de dourado e a de prateado entram separadas.</p>
           <div class="ghost">+ Adicionar peça</div>
-          <div class="row"><span>Bruto</span><b>R$ 31,00</b></div>
+          <div class="row"><span>Bruto</span><b>R$ 40,00</b></div>
           <div class="row"><span>Desconto</span><b>R$ 0,00</b></div>
           <div class="pills"><span class="pill on">Pix</span><span class="pill">Dinheiro</span><span class="pill">Débito</span></div>
-          <div class="row"><span>Líquido</span><b>R$ 30,85</b></div>
+          <div class="row"><span>Líquido</span><b>R$ 39,80</b></div>
           <div class="btn">Registrar venda</div>
         </div>
         <div class="nav"><span class="on">Venda</span><span>Lucro</span><span>Movim.</span><span>Compra</span><span>Custo</span></div>
       </div></div>
-      <figcaption><strong>3. Venda com duas peças</strong>Unitário × quantidade, saldo ao vivo, 7 formas no app (o quadro mostra as primeiras). Pix 0,49% sobre o bruto.</figcaption>
+      <figcaption><strong>3. Venda com quantidade por acabamento</strong>Data da venda pré-preenchida e editável. Na mesma peça, 3 dourados e 2 prateados, cada quantidade limitada ao saldo daquele acabamento.</figcaption>
     </figure>
 
     <figure>
@@ -139,7 +144,10 @@
         <div class="body">
           <h2>Resumo do dia</h2>
           <div class="card">
-            <div class="row"><span>23/12/26 · R$ 30,85</span><span>ativa</span></div>
+            <div class="row"><span>Vendas registradas</span><b>1</b></div>
+            <div class="row"><span>Peças vendidas</span><b>5</b></div>
+            <div class="row"><span>Vendas líquidas</span><b>R$ 39,80</b></div>
+            <div class="row"><span>23/12/26 · R$ 39,80</span><span>ativa</span></div>
             <div class="pills"><span class="pill">Corrigir</span><span class="pill">Cancelar</span><span class="pill">Apagar</span></div>
           </div>
           <div class="card">
@@ -164,11 +172,12 @@
         <div class="body">
           <div class="row"><h2>Movimentação</h2><span class="pill">Editar lista</span></div>
           <div class="pills"><span class="pill">1ª quinzena</span><span class="pill on">2ª quinzena</span><span class="pill">Mês inteiro</span></div>
+          <div class="row"><span>De 16/12/26</span><span>Até 31/12/26</span></div>
+          <p class="muted">Período livre: qualquer intervalo, inclusive maior que a quinzena ou o mês.</p>
           <p class="muted">Ir para o tipo</p>
           <div class="pills"><span class="pill on">Todos</span><span class="pill">Brinco (2)</span><span class="pill">Pulseira (1)</span></div>
           <div class="card">
-            <b>Brinco · R$ 3,00</b>
-            <p class="muted">45 vendidas · 200 compradas</p>
+            <div class="cabeca"><div class="ident"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.1"/><circle cx="12" cy="16.2" r="3.1"/></svg></span><div><b>Brinco · R$ 3,00</b><p class="muted">45 vendidas · 200 compradas</p></div></div><span class="sinal" aria-hidden="true">−</span></div>
             <table><thead><tr><th>Movimento</th><th>Dour.</th><th>Prat.</th><th>Total</th></tr></thead>
             <tbody>
               <tr><td>Vendas</td><td>30</td><td>15</td><td>45</td></tr>
@@ -179,13 +188,16 @@
             <div class="row"><span>Valor das compras</span><b>R$ 600,00</b></div>
           </div>
           <div class="card">
-            <b>Brinco · R$ 2,00</b>
-            <p class="warn">Pouca saída neste período</p>
+            <div class="cabeca"><div class="ident"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.1"/><circle cx="12" cy="16.2" r="3.1"/></svg></span><div><b>Brinco · R$ 2,00</b><p class="muted">12 vendidas · 500 compradas</p></div></div><span class="sinal" aria-hidden="true">−</span></div>
+            <div class="faixa-alerta">⚠ Pouca saída neste período</div>
+          </div>
+          <div class="card">
+            <div class="cabeca"><div class="ident"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.2"/></svg></span><div><b>Pulseira · R$ 4,50</b><p class="muted">18 vendidas · 60 compradas · Saldo hoje: 42</p></div></div><span class="sinal" aria-hidden="true">+</span></div>
           </div>
         </div>
         <div class="nav"><span>Venda</span><span>Lucro</span><span class="on">Movim.</span><span>Compra</span><span>Custo</span></div>
       </div></div>
-      <figcaption><strong>5. Movimentação com Todos</strong>Grupos por tipo + valor de compra. Índice no topo. Editar lista cadastra os tipos.</figcaption>
+      <figcaption><strong>5. Movimentação com Todos</strong>Filtro de período com quinzenas, mês e De/Até. Grupos por tipo + valor de compra, com ícone e o controle − / + para recolher ou abrir. Índice no topo. Editar lista cadastra os tipos.</figcaption>
     </figure>
 
     <figure>
@@ -194,12 +206,12 @@
         <div class="body">
           <h2>Movimentação</h2>
           <div class="pills"><span class="pill">Todos</span><span class="pill on">Brinco (2)</span><span class="pill">Pulseira (1)</span></div>
-          <div class="card"><b>Brinco · R$ 3,00</b><p class="muted">Só os grupos de Brinco.</p></div>
-          <div class="card"><b>Brinco · R$ 2,00</b><p class="warn">Pouca saída neste período</p></div>
+          <div class="card"><div class="cabeca"><div class="ident"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.1"/><circle cx="12" cy="16.2" r="3.1"/></svg></span><div><b>Brinco · R$ 3,00</b><p class="muted">Só os grupos de Brinco.</p></div></div><span class="sinal" aria-hidden="true">−</span></div></div>
+          <div class="card"><div class="cabeca"><div class="ident"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.1"/><circle cx="12" cy="16.2" r="3.1"/></svg></span><b>Brinco · R$ 2,00</b></div><span class="sinal" aria-hidden="true">−</span></div><div class="faixa-alerta">⚠ Pouca saída neste período</div></div>
         </div>
         <div class="nav"><span>Venda</span><span>Lucro</span><span class="on">Movim.</span><span>Compra</span><span>Custo</span></div>
       </div></div>
-      <figcaption><strong>6. Movimentação filtrada por tipo</strong>O chip Brinco mostra só os dois grupos de Brinco.</figcaption>
+      <figcaption><strong>6. Movimentação filtrada por tipo</strong>O chip Brinco mostra só os dois grupos de Brinco. Cada quadro continua com − ou +.</figcaption>
     </figure>
 
     <figure>
@@ -207,7 +219,10 @@
         <div class="top"><img src="dama-do-ouro.png" alt=""><span>23/12/26</span></div>
         <div class="body">
           <h2>Lucro por período</h2>
-          <div class="pills"><span class="pill on">2ª quinzena</span><span class="pill">Mês inteiro</span></div>
+          <div class="pills"><span class="pill">1ª quinzena</span><span class="pill on">2ª quinzena</span><span class="pill">Mês inteiro</span></div>
+          <label class="field">De<span class="box">16/12/26</span></label>
+          <label class="field">Até<span class="box">31/12/26</span></label>
+          <p class="muted">Período livre: de 16/12/26 a 31/12/26. Vale qualquer intervalo.</p>
           <div class="card">
             <b>Fluxo de caixa</b>
             <div class="row"><span>Vendas líquidas</span><b>R$ 1.200,00</b></div>
@@ -219,14 +234,18 @@
             <b>Lucro real por venda</b>
             <div class="row"><span>Vendas líquidas</span><b>R$ 1.200,00</b></div>
             <div class="row"><span>Custo das peças vendidas</span><b>− R$ 310,00</b></div>
-            <div class="row"><span>Custos</span><b>− R$ 80,00</b></div>
+            <div class="row"><span>Custos do negócio (frete, embalagem etc.)</span><b>− R$ 80,00</b></div>
             <div class="row"><span>Lucro real</span><b>R$ 810,00</b></div>
             <p class="muted">Investir, reservar e tirar usam este lucro real. Não é o dinheiro que sobrou depois de pagar o lote.</p>
+            <div class="row"><span>Investir</span><b>50%</b></div>
+            <div class="row"><span>Reservar</span><b>30%</b></div>
+            <div class="row"><span>Retirar</span><b>20%</b></div>
+            <div class="btn">Gravar</div>
           </div>
         </div>
         <div class="nav"><span>Venda</span><span class="on">Lucro</span><span>Movim.</span><span>Compra</span><span>Custo</span></div>
       </div></div>
-      <figcaption><strong>7. Lucro por período, duas visões</strong>As duas contas na mesma tela. Vendas canceladas ficam de fora. A compra grande derruba o caixa e não o lucro real.</figcaption>
+      <figcaption><strong>7. Lucro por período, duas visões</strong>Filtro completo: 1ª quinzena, 2ª quinzena, mês inteiro e período livre de/até. As duas contas na mesma tela. Vendas canceladas ficam de fora. A compra grande derruba o caixa e não o lucro real.</figcaption>
     </figure>
 
     <figure>
@@ -234,15 +253,18 @@
         <div class="top"><img src="dama-do-ouro.png" alt=""><span>23/12/26</span></div>
         <div class="body">
           <h2>Novo custo</h2>
-          <div class="pills"><span class="pill">Frete</span><span class="pill on">Taxa de feira</span><span class="pill">Embalagem</span></div>
-          <label class="field">Data<span class="box">23/12/26</span></label>
-          <label class="field">Valor<span class="box">R$ 80,00</span></label>
+          <div class="hero"><span>Valor da despesa</span><b>R$ 80,00</b><span>Taxa de feira</span></div>
+          <div class="row"><b>Tipo de despesa</b><span class="pill">Editar lista</span></div>
+          <div class="pills"><span class="pill">Frete</span><span class="pill">Material</span><span class="pill on">Taxa de feira</span><span class="pill">Embalagem</span><span class="pill">Transporte</span><span class="pill">Alimentação</span></div>
+          <label class="field">Data da despesa<span class="box">23/12/26</span></label>
+          <label class="field">Valor (R$)<span class="box">80,00</span></label>
+          <p class="muted">O valor integral entra na quinzena desta data.</p>
           <div class="btn">Salvar custo</div>
-          <p class="muted">A tela de Custo não muda. Só a persistência acompanha o modelo novo.</p>
+          <p class="muted">A tela de Custos permanece intacta. Mesmos tipos, campos e layout do aplicativo atual.</p>
         </div>
         <div class="nav"><span>Venda</span><span>Lucro</span><span>Movim.</span><span>Compra</span><span class="on">Custo</span></div>
       </div></div>
-      <figcaption><strong>8. Custo sem mudança de tela</strong>Tipo, data e valor, como hoje.</figcaption>
+      <figcaption><strong>8. Custos permanece intacta</strong>A tela de Custos não muda nesta feature: mesmos tipos de despesa, Editar lista, data, valor e Salvar custo do aplicativo atual.</figcaption>
     </figure>
   </div>
 </body>
