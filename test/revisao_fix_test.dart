@@ -3,10 +3,13 @@ import 'package:dama_do_ouro/domain/lancamento.dart';
 import 'package:dama_do_ouro/domain/ledger_rules.dart';
 import 'package:dama_do_ouro/store/gerador_de_ids.dart';
 import 'package:dama_do_ouro/store/memoria_livro.dart';
+import 'package:dama_do_ouro/ui/compra_tela.dart';
+import 'package:dama_do_ouro/ui/venda_tela.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/bomba.dart';
+import 'support/livro.dart';
 
 void main() {
   test('dois aparelhos e um reinício não repetem o id', () {
@@ -25,14 +28,14 @@ void main() {
 
   test('o sucesso do set deixa o snapshot do outro celular valer', () async {
     final loja = MemoriaLivro(jaHouveDescarga: true);
-    await loja.salvar(_venda('mesmo', 10000));
+    await loja.salvar(vendaDe(id: 'mesmo', bruto: 10000, liquido: 10000));
     loja.aplicarSnapshotRemoto({
-      'mesmo': _venda('mesmo', 20000),
+      'mesmo': vendaDe(id: 'mesmo', bruto: 20000, liquido: 20000),
     }, vindoDoServidor: true);
     expect(loja.lancamentos.single.brutoCentavos, 10000);
     loja.confirmarNoServidor('mesmo');
     loja.aplicarSnapshotRemoto({
-      'mesmo': _venda('mesmo', 20000),
+      'mesmo': vendaDe(id: 'mesmo', bruto: 20000, liquido: 20000),
     }, vindoDoServidor: true);
     expect(loja.lancamentos.single.brutoCentavos, 20000);
     expect(loja.sujoId('mesmo'), isFalse);
@@ -40,29 +43,29 @@ void main() {
 
   test('um envio antigo não limpa a gravação mais nova', () async {
     final loja = MemoriaLivro(jaHouveDescarga: true);
-    final primeira = _venda('mesmo', 10000);
-    final maisNova = _venda('mesmo', 15000);
+    final primeira = vendaDe(id: 'mesmo', bruto: 10000, liquido: 10000);
+    final maisNova = vendaDe(id: 'mesmo', bruto: 15000, liquido: 15000);
     await loja.salvar(primeira);
     await loja.salvar(maisNova);
     loja.confirmarNoServidor('mesmo', primeira);
-    loja.aplicarSnapshotRemoto({'mesmo': _venda('mesmo', 20000)}, vindoDoServidor: true);
+    loja.aplicarSnapshotRemoto({'mesmo': vendaDe(id: 'mesmo', bruto: 20000, liquido: 20000)}, vindoDoServidor: true);
     expect(loja.lancamentos.single.brutoCentavos, 15000);
     expect(loja.sujoId('mesmo'), isTrue);
   });
 
   test('snapshot incompleto não apaga a cópia, e a recusa sobrevive ao reinício', () async {
     final loja = MemoriaLivro(jaHouveDescarga: true);
-    await loja.salvar(_venda('local', 5000));
+    await loja.salvar(vendaDe(id: 'local', bruto: 5000, liquido: 5000));
     loja.confirmarNoServidor('local');
-    loja.aplicarSnapshotRemoto({}, vindoDoServidor: false);
+    loja.aplicarSnapshotColecao('vendas', {}, vindoDoServidor: false);
     expect(loja.contemId('local'), isTrue);
 
-    await loja.salvar(_venda('recusada', 7000));
+    await loja.salvar(vendaDe(id: 'recusada', bruto: 7000, liquido: 7000));
     loja.aplicarRecusa('recusada');
     final copia = loja.codificarCopia();
     final reaberto = MemoriaLivro();
     reaberto.decodificarCopia(copia);
-    reaberto.aplicarSnapshotRemoto({}, vindoDoServidor: true);
+    reaberto.aplicarSnapshotColecao('vendas', {}, vindoDoServidor: true);
     expect(reaberto.contemId('recusada'), isTrue);
     expect(reaberto.lancamentos.singleWhere((item) => item.id == 'recusada').brutoCentavos, 7000);
   });
@@ -102,13 +105,10 @@ void main() {
     await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
     await tester.tap(find.byKey(const Key('tab-Compra')));
     await tester.pump();
+    await preencherLote(tester, dourado: 1, prateado: 0);
     await tester.enterText(find.byKey(const Key('data-compra')), '2026-02-31');
-    await tester.enterText(find.byKey(const Key('valor-brincos')), '10,00');
-    await tester.ensureVisible(find.byKey(const Key('compra-mais-brincos-dourado')));
-    await tester.tap(find.byKey(const Key('compra-mais-brincos-dourado')));
+    await tester.state<CompraTelaState>(find.byType(CompraTela)).salvar();
     await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
-    await tester.tap(find.byKey(const Key('salvar-compra')));
     await tester.pump();
     expect(find.text('Data inválida.'), findsOneWidget);
     expect(loja.lancamentos.where((item) => item.tipo == 'compra'), isEmpty);
@@ -116,32 +116,42 @@ void main() {
 
   testWidgets('correção com data impossível mostra Data inválida.', (tester) async {
     final loja = MemoriaLivro(jaHouveDescarga: true);
-    await loja.salvar(_venda('venda', 8000, data: const DataCivil(2026, 12, 16)));
+    await loja.salvar(compraDe(id: 'c', dourado: 2));
+    await loja.salvar(vendaDe(id: 'venda', data: const DataCivil(2026, 12, 20), bruto: 8000, liquido: 8000));
     await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
-    await tester.tap(find.byKey(const Key('tab-Período')));
+    await tester.tap(find.byKey(const Key('tab-Lucro')));
     await tester.pump();
-    await tester.ensureVisible(find.text('Corrigir'));
-    await tester.tap(find.text('Corrigir'));
+    await tester.ensureVisible(find.byKey(const Key('corrigir-venda')));
+    await tester.tap(find.byKey(const Key('corrigir-venda')));
     await tester.pump();
     await tester.enterText(find.byKey(const Key('data-venda')), '2026-02-31');
-    await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
-    await tester.tap(find.byKey(const Key('salvar-venda')));
+    await tester.state<VendaTelaState>(find.byType(VendaTela)).salvar();
+    await tester.pump();
     await tester.pump();
     expect(find.text('Data inválida.'), findsOneWidget);
-    expect(loja.lancamentos.single.data, const DataCivil(2026, 12, 16));
+    expect(loja.lancamentos.singleWhere((item) => item.id == 'venda').data, const DataCivil(2026, 12, 20));
   });
-}
 
-Lancamento _venda(String id, int bruto, {DataCivil data = const DataCivil(2026, 12, 20)}) {
-  return Lancamento.venda(
-    id: id,
-    data: data,
-    brutoCentavos: bruto,
-    descontoCentavos: 0,
-    taxaBps: 0,
-    taxaCentavos: 0,
-    liquidoCentavos: bruto,
-    forma: 'Dinheiro',
-    itens: const [ItemVenda(categoriaId: 'brincos', acabamento: 'dourado', quantidade: 1)],
-  );
+  test('critério 76: custo corrigido grava o mesmo id', () async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(
+      Lancamento.custo(
+        id: 'gasto',
+        data: const DataCivil(2026, 12, 20),
+        tipoDespesaId: 'frete',
+        valorCentavos: 100,
+      ),
+    );
+    await loja.salvar(
+      Lancamento.custo(
+        id: 'gasto',
+        data: const DataCivil(2026, 12, 20),
+        tipoDespesaId: 'frete',
+        valorCentavos: 250,
+      ),
+    );
+    expect(loja.custos, hasLength(1));
+    expect(loja.custos.single.valorCentavos, 250);
+    expect(loja.custos.single.toMap().containsKey('tipo'), isFalse);
+  });
 }

@@ -25,7 +25,7 @@ void main() {
 
   testWidgets('critério 66: a venda nova não abre com bruto 80', (tester) async {
     await bomba(tester, store: MemoriaLivro(jaHouveDescarga: true));
-    expect(tester.widget<TextField>(find.byKey(const Key('valor-cliente'))).controller!.text, isEmpty);
+    expect(tester.widget<TextField>(find.byKey(const Key('venda-unitario-0'))).controller!.text, isEmpty);
     expect(find.text('R\$ 80,00'), findsNothing);
   });
 

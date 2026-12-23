@@ -11,7 +11,7 @@ void main() {
       ) async {
         await bomba(tester, size: Size(largura, 900));
         await tester.tap(
-          find.byKey(Key(tela == 'periodo' ? 'tab-Período' : 'tab-Saída')),
+          find.byKey(Key(tela == 'periodo' ? 'tab-Lucro' : 'tab-Movimentação')),
         );
         await tester.pumpAndSettle();
         final de = find.byKey(Key('$tela-de'));
