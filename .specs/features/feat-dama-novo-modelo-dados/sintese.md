@@ -13,7 +13,7 @@ O protótipo é descartável. Os cenários visuais não são o protótipo. Fundo
 
 ## Resumo
 
-O app continua Flutter, Android, Cloud Firestore offline-first, dinheiro em centavos, taxa em pontos-base e data civil. A identidade da peça passa a ser tipo + valor de compra unitário + acabamento. A compra lança várias linhas de lote, inclusive o mesmo tipo com preços diferentes. O estoque soma essas linhas numa visão calculada. A venda escolhe o grupo, digita o unitário, o sistema multiplica pela quantidade e abate o saldo geral, sem FIFO. A tela Lucro por período mostra Fluxo de caixa e Lucro real por venda.
+O app continua Flutter, Android, Cloud Firestore offline-first, dinheiro em centavos, taxa em pontos-base e data civil. A identidade da peça passa a ser tipo + valor de compra unitário + acabamento. A compra lança vários lotes, inclusive o mesmo tipo com preços diferentes. O estoque soma esses lotes numa visão calculada. A venda escolhe o grupo, digita o unitário, o sistema multiplica pela quantidade e abate o saldo geral, sem FIFO. A tela Lucro por período mostra Fluxo de caixa e Lucro real por venda.
 
 ## Termos
 
@@ -100,7 +100,7 @@ A e B perderam porque o humano manteve o hábito atual e pediu o cancelamento po
 4. Compra editável e excluível. Venda cancelável com motivo. Cancelada some do estoque e do resultado ativos.
 5. Lucro com Fluxo de caixa e Lucro real por venda.
 6. Saída vira Movimentação, agrupada pelos tipos cadastrados.
-7. Compra reformulada com várias linhas de lote.
+7. Compra reformulada com vários lotes.
 8. Tipo na compra é seletor com busca. Cria só se não encontrar. Cadastro em Editar lista.
 9. Índice no topo da Movimentação: Todos + chips por tipo.
 
@@ -125,7 +125,7 @@ A e B perderam porque o humano manteve o hábito atual e pediu o cancelamento po
 
 ## Telas
 
-- **Compra:** data, linhas com busca de tipo, unitário, dourado, prateado, totais, adicionar linha.
+- **Compra:** data, lotes com busca de tipo, unitário, dourado, prateado, totais, adicionar lote.
 - **Venda:** várias peças, acabamento, quantidade, unitário, saldo ao vivo, desconto, taxa, 7 formas, líquido.
 - **Movimentação:** intervalo, Todos + chips, grupos tipo + preço, Dourado/Prateado/Total, saldo final, saldo hoje, valor das compras, pouca saída, Editar lista.
 - **Lucro:** intervalo, Fluxo de caixa, Lucro real, repartição no lucro real, lista com ações.

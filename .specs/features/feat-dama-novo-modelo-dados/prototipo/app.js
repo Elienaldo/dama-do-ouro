@@ -206,7 +206,7 @@ function syncCompra() {
     const total = qtd * cents(linha.valor);
     pecas += qtd; valor += total;
     const el = document.getElementById("clin-" + idx);
-    if (el) el.textContent = "Total da linha: " + qtd + " peças · " + money(total);
+    if (el) el.textContent = "Total do lote: " + qtd + " peças · " + money(total);
   });
   const t = document.getElementById("compra-total"); if (t) t.textContent = money(valor);
   const p = document.getElementById("compra-pecas"); if (p) p.textContent = pecasTxt(pecas) + " no lote";
@@ -247,7 +247,7 @@ function telaCompra() {
     const total = qtd * cents(linha.valor);
     const achados = tipos.filter((t) => t.nome.toLowerCase().includes((linha.busca || "").toLowerCase()));
     return `<div class="card">
-      <div class="line"><h3>Linha ${idx + 1} · lote</h3><button class="link" type="button" onclick="compraLinhas.splice(${idx},1); if(!compraLinhas.length) compraLinhas.push(novaLinhaCompra()); render()">remover</button></div>
+      <div class="line"><h3>Lote ${idx + 1}</h3><button class="link" type="button" onclick="compraLinhas.splice(${idx},1); if(!compraLinhas.length) compraLinhas.push(novaLinhaCompra()); render()">remover</button></div>
       <label class="field busca">Tipo de peça (seletor com busca)
         <input id="busca-${idx}" value="${linha.busca}" placeholder="Buscar tipo cadastrado" oninput="compraLinhas[${idx}].busca=this.value; compraLinhas[${idx}].aberto=true; render()">
         ${linha.aberto ? `<div class="lista-busca">${achados.map((t) => `<button type="button" onclick="compraLinhas[${idx}].categoriaId='${t.id}'; compraLinhas[${idx}].busca='${t.nome}'; compraLinhas[${idx}].aberto=false; render()">${t.nome}</button>`).join("") || `<button type="button" onclick="criarTipo(${idx})">Criar “${linha.busca}”</button>`}</div>` : ""}
@@ -257,7 +257,7 @@ function telaCompra() {
         <label class="field">Qtd Dourado<input id="cd-${idx}" type="number" min="0" value="${linha.qtdDourado}" oninput="compraLinhas[${idx}].qtdDourado=Number(this.value)||0; syncCompra()" onchange="syncCompra()"></label>
         <label class="field">Qtd Prateado<input id="cp-${idx}" type="number" min="0" value="${linha.qtdPrateado}" oninput="compraLinhas[${idx}].qtdPrateado=Number(this.value)||0; syncCompra()" onchange="syncCompra()"></label>
       </div>
-      <p class="muted" id="clin-${idx}">Total da linha: ${qtd} peças · ${money(total)}</p>
+      <p class="muted" id="clin-${idx}">Total do lote: ${qtd} peças · ${money(total)}</p>
     </div>`;
   }).join("");
   const pecas = compraLinhas.reduce((s, l) => s + Number(l.qtdDourado || 0) + Number(l.qtdPrateado || 0), 0);
@@ -267,7 +267,7 @@ function telaCompra() {
     <form onsubmit="salvarCompra(event)">
       <label class="field">Data da compra<input type="date" value="${compraData}" onchange="compraData=this.value"></label>
       ${linhas}
-      <button class="ghost" type="button" onclick="compraLinhas.push(novaLinhaCompra()); render()">+ Adicionar linha / lote</button>
+      <button class="ghost" type="button" onclick="compraLinhas.push(novaLinhaCompra()); render()">+ Adicionar lote</button>
       <div class="row"><span>Total de peças</span><b id="compra-pecas-2">${pecas}</b></div>
       <div class="row"><span>Valor total da compra</span><b id="compra-valor-2">${money(valor)}</b></div>
       <p class="hint">Compra editável e excluível depois, sem bloqueio. Tipo novo só nasce se a busca não encontrar.</p>
@@ -289,7 +289,7 @@ function salvarCompra(ev) {
   const linhas = [];
   for (const linha of compraLinhas) {
     const qtd = Number(linha.qtdDourado || 0) + Number(linha.qtdPrateado || 0);
-    if (!linha.categoriaId || cents(linha.valor) <= 0 || qtd <= 0) return msg("Preencha tipo, valor unitário e quantidades em cada linha.");
+    if (!linha.categoriaId || cents(linha.valor) <= 0 || qtd <= 0) return msg("Preencha tipo, valor unitário e quantidades em cada lote.");
     linhas.push({ categoriaId: linha.categoriaId, valorUnitarioCentavos: cents(linha.valor), qtdDourado: Number(linha.qtdDourado || 0), qtdPrateado: Number(linha.qtdPrateado || 0) });
   }
   compras.push({ id: "c" + Date.now(), data: compraData, linhas });
