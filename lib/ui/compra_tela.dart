@@ -149,13 +149,14 @@ class CompraTelaState extends State<CompraTela> {
       if (busca.isEmpty) {
         continue;
       }
-      for (final categoria in widget.deps.store.catalogo.categorias) {
-        if (categoria.nome.toLowerCase() == busca) {
-          lote.categoriaId = categoria.id;
-          lote.busca.text = categoria.nome;
-          lote.aberto = false;
-          break;
-        }
+      final achados = LedgerRules.buscarTipos(
+        widget.deps.store.catalogo,
+        lote.busca.text,
+      );
+      if (achados.length == 1) {
+        lote.categoriaId = achados.single.id;
+        lote.busca.text = achados.single.nome;
+        lote.aberto = false;
       }
     }
   }
@@ -172,6 +173,11 @@ class CompraTelaState extends State<CompraTela> {
       return;
     }
     _resolverTipos();
+    final edicao = widget.edicao;
+    if (edicao != null && !widget.deps.store.contemId(edicao.id)) {
+      _mostrar(LedgerRules.fraseFalhaLocal);
+      return;
+    }
     final recusa = LedgerRules.recusaCompra(_linhas);
     if (recusa != null) {
       _mostrar(recusa);

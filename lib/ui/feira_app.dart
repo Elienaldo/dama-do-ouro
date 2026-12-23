@@ -165,6 +165,9 @@ class FeiraShellState extends State<FeiraShell> {
           lancamento.comoVenda.cancelar(texto).lancamento,
         );
         if (mounted) {
+          if (_edicao?.id == lancamento.id) {
+            setState(() => _edicao = null);
+          }
           avisar(context, 'Venda cancelada.');
         }
       } catch (_) {
@@ -198,6 +201,9 @@ class FeiraShellState extends State<FeiraShell> {
       try {
         await deps.store.apagar(lancamento.id);
         if (mounted) {
+          if (_edicao?.id == lancamento.id) {
+            setState(() => _edicao = null);
+          }
           avisar(context, 'Lançamento apagado.');
         }
       } catch (_) {

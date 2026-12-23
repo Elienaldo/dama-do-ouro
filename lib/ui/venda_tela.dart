@@ -326,6 +326,20 @@ class VendaTelaState extends State<VendaTela> {
     if (_ocupado) {
       return;
     }
+    final edicao = widget.edicao;
+    if (edicao != null) {
+      Lancamento? atual;
+      for (final lancamento in widget.deps.store.lancamentos) {
+        if (lancamento.id == edicao.id) {
+          atual = lancamento;
+          break;
+        }
+      }
+      if (atual == null || atual.cancelada) {
+        _mostrar(LedgerRules.fraseFalhaLocal);
+        return;
+      }
+    }
     for (final peca in _pecas) {
       final unitario = centavosDeTexto(peca.unitario.text) ?? 0;
       if (peca.chave.isEmpty ||
@@ -611,16 +625,22 @@ class VendaTelaState extends State<VendaTela> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Vendas de hoje',
-                style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+              Text(
+                _diaDaLista == widget.deps.hoje
+                    ? 'Vendas de hoje'
+                    : 'Vendas de ${_diaDaLista.iso}',
+                style: const TextStyle(fontFamily: 'Georgia', fontSize: 25),
               ),
-              if (_vendasDeHoje(store).isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: Text('Nenhuma venda salva hoje.'),
+              if (_vendasDaData(store).isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    _diaDaLista == widget.deps.hoje
+                        ? 'Nenhuma venda salva hoje.'
+                        : 'Nenhuma venda salva nesta data.',
+                  ),
                 ),
-              for (final venda in _vendasDeHoje(store))
+              for (final venda in _vendasDaData(store))
                 AcoesLancamento(
                   chaveCartao: Key('venda-salva-${venda.id}'),
                   lancamento: venda,
@@ -635,11 +655,14 @@ class VendaTelaState extends State<VendaTela> {
     );
   }
 
-  List<Lancamento> _vendasDeHoje(MemoriaLivro store) {
+  DataCivil get _diaDaLista =>
+      DataCivil.analisar(_data.text) ?? widget.deps.hoje;
+
+  List<Lancamento> _vendasDaData(MemoriaLivro store) {
+    final dia = _diaDaLista;
     return [
       for (final lancamento in store.lancamentos)
-        if (lancamento.tipo == 'venda' && lancamento.data == widget.deps.hoje)
-          lancamento,
+        if (lancamento.tipo == 'venda' && lancamento.data == dia) lancamento,
     ];
   }
 

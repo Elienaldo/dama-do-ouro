@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dama_do_ouro/domain/data_civil.dart';
 import 'package:dama_do_ouro/domain/ledger_rules.dart';
 import 'package:dama_do_ouro/store/memoria_livro.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -418,4 +419,219 @@ void main() {
       isNotNull,
     );
   });
+
+  testWidgets(
+    'apagar a compra em edição limpa o formulário e não recria o documento',
+    (tester) async {
+      final loja = MemoriaLivro(jaHouveDescarga: true);
+      await loja.salvar(
+        compraDe(id: 'lote', dourado: 2, prateado: 1, unitario: 300),
+      );
+      await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+      await tester.tap(find.byKey(const Key('tab-Compra')));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('compra-corrigir-lote')));
+      await tester.tap(find.byKey(const Key('compra-corrigir-lote')));
+      await tester.pump();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('compra-qtd-0-dourado')))
+            .controller!
+            .text,
+        '2',
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('compra-apagar-lote')));
+      await tester.tap(find.byKey(const Key('compra-apagar-lote')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Apagar').last);
+      await tester.pumpAndSettle();
+      expect(loja.contemId('lote'), isFalse);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('compra-qtd-0-dourado')))
+            .controller!
+            .text,
+        '0',
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
+      await tester.tap(find.byKey(const Key('salvar-compra')));
+      await tester.pump();
+      expect(loja.contemId('lote'), isFalse);
+      expect(loja.compras, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'salvar compra em edição recusa se o id já foi apagado',
+    (tester) async {
+      final loja = MemoriaLivro(jaHouveDescarga: true);
+      await loja.salvar(
+        compraDe(id: 'lote', dourado: 2, prateado: 1, unitario: 300),
+      );
+      await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+      await tester.tap(find.byKey(const Key('tab-Compra')));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('compra-corrigir-lote')));
+      await tester.tap(find.byKey(const Key('compra-corrigir-lote')));
+      await tester.pump();
+      await loja.apagar('lote');
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
+      await tester.tap(find.byKey(const Key('salvar-compra')));
+      await tester.pump();
+      expect(loja.contemId('lote'), isFalse);
+      expect(loja.compras, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'cancelar a venda em edição limpa o formulário e mantém a venda cancelada',
+    (tester) async {
+      final loja = await lojaComGrupo(dourado: 5, prateado: 0);
+      await loja.salvar(
+        vendaDe(
+          id: 'venda',
+          quantidade: 2,
+          compraUnitario: 300,
+          bruto: 1600,
+          liquido: 1600,
+        ),
+      );
+      await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+      await tester.ensureVisible(find.byKey(const Key('corrigir-venda')));
+      await tester.tap(find.byKey(const Key('corrigir-venda')));
+      await tester.pump();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('qtd-0-dourado')))
+            .controller!
+            .text,
+        '2',
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('cancelar-venda')));
+      await tester.tap(find.byKey(const Key('cancelar-venda')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('motivo-cancelamento')),
+        'Cliente desistiu',
+      );
+      await tester.tap(find.byKey(const Key('confirmar-cancelamento')));
+      await tester.pumpAndSettle();
+      expect(loja.vendas.single.cancelada, isTrue);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('qtd-0-dourado')))
+            .controller!
+            .text,
+        '0',
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
+      await tester.tap(find.byKey(const Key('salvar-venda')));
+      await tester.pump();
+      expect(loja.vendas.single.cancelada, isTrue);
+      expect(loja.vendas, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'salvar venda em edição recusa se a venda já está cancelada',
+    (tester) async {
+      final loja = await lojaComGrupo(dourado: 5, prateado: 0);
+      await loja.salvar(
+        vendaDe(
+          id: 'venda',
+          quantidade: 2,
+          compraUnitario: 300,
+          bruto: 1600,
+          liquido: 1600,
+        ),
+      );
+      await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+      await tester.ensureVisible(find.byKey(const Key('corrigir-venda')));
+      await tester.tap(find.byKey(const Key('corrigir-venda')));
+      await tester.pump();
+      await loja.salvar(
+        loja.vendas.single.cancelar('Cliente desistiu').lancamento,
+      );
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
+      await tester.tap(find.byKey(const Key('salvar-venda')));
+      await tester.pump();
+      expect(loja.vendas.single.cancelada, isTrue);
+    },
+  );
+
+  testWidgets(
+    'lista da venda mostra as vendas da data selecionada no campo',
+    (tester) async {
+      final loja = await lojaComGrupo(dourado: 5, prateado: 0);
+      await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+      await tester.enterText(find.byKey(const Key('data-venda')), '2026-12-19');
+      await tester.pump();
+      await escolherGrupo(tester);
+      await tester.tap(find.byKey(const Key('mais-0-dourado')));
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('venda-unitario-0')), '8,00');
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
+      await tester.tap(find.byKey(const Key('salvar-venda')));
+      await tester.pump();
+      await tester.pump();
+      expect(loja.vendas, hasLength(1));
+      expect(loja.vendas.single.data, const DataCivil(2026, 12, 19));
+      await tester.enterText(find.byKey(const Key('data-venda')), '2026-12-19');
+      await tester.pump();
+      expect(
+        find.byKey(Key('venda-salva-${loja.vendas.single.id}')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'prefixo único do tipo grava a compra sem tocar na sugestão',
+    (tester) async {
+      final loja = MemoriaLivro(jaHouveDescarga: true);
+      await bomba(tester, store: loja);
+      await tester.tap(find.byKey(const Key('tab-Compra')));
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('lote-busca-0')), 'Brin');
+      await tester.pump();
+      expect(find.byKey(const Key('lote-opcao-0-brincos')), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('lote-unitario-0')), '4,00');
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('compra-qtd-0-dourado')), '1');
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
+      await tester.tap(find.byKey(const Key('salvar-compra')));
+      await tester.pump();
+      await tester.pump();
+      expect(loja.compras, hasLength(1));
+      expect(loja.compras.single.linhas.single.categoriaId, 'brincos');
+    },
+  );
+
+  testWidgets(
+    'prefixo ambíguo do tipo não grava a compra',
+    (tester) async {
+      final loja = MemoriaLivro(jaHouveDescarga: true);
+      await bomba(tester, store: loja);
+      await tester.tap(find.byKey(const Key('tab-Compra')));
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('lote-busca-0')), 'e');
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('lote-unitario-0')), '4,00');
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('compra-qtd-0-dourado')), '1');
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
+      await tester.tap(find.byKey(const Key('salvar-compra')));
+      await tester.pump();
+      expect(loja.compras, isEmpty);
+    },
+  );
 }
