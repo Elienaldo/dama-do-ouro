@@ -1,6 +1,6 @@
 # Novo modelo de dados
 
-**Approved**:
+**Approved**: 2026-12-23 - user: "A + Os testes relacionados as telas que serão alteradas, devem ser recriados pois os existentes não devem ser efetivos."
 **Settled mid-build:** none
 **Review:**
 **Fix pass:**
@@ -250,6 +250,10 @@ Custos não muda de tela. Tipos, descarga, versão, acesso e preservação do qu
 79. WHEN o servidor recusa uma venda que já estava na cópia local THEN the system SHALL manter essa cópia visível, mostrar Esta venda não ficou no servidor. e SHALL NOT tratar a recusa como cancelamento.
 80. WHEN os dois celulares, sem rede, acrescentam tipos diferentes em `config/catalogo` e depois sincronizam THEN the system SHALL ficar com o documento inteiro da última escrita, como no catálogo atual.
 
+**Orientação de testes**
+
+Os testes relacionados às telas que serão alteradas devem ser recriados para refletir o novo modelo e as telas novas, pois os existentes não serão efetivos. Isso vale para Compra, Venda, Movimentação e Lucro, e para os testes de regra, store e sincronização que ainda afirmam o modelo de `lancamentos`, o valor total por categoria ou o valor total digitado na venda. A tela de Custos permanece intacta: os testes dessa tela continuam, e só mudam se a troca de persistência para `custos/{id}` quebrar a afirmação.
+
 ## Out of scope
 
 | Excluded | Why |
@@ -276,9 +280,10 @@ Custos não muda de tela. Tipos, descarga, versão, acesso e preservação do qu
 | Frase de pouca saída | Pouca saída neste período, com a regra atual `vendas * 5 < compras` | Wireframe e protótipo; a regra numérica já existe em `LedgerRules` | y |
 | Dados de amostra | O aplicativo entregue não leva a semente do protótipo | Mesma regra da entrega anterior; o protótipo é descartável | y |
 | Coleção `lancamentos` depois da troca | A escrita nova não usa essa coleção. Sem migração | OBJ-14 e documento de decisão | y |
-| O que nunca pode acontecer | A lista de Must never segue as decisões já fechadas e AD-031 | A entrevista de research não fez essa pergunta com essas palavras. A fase só reporta ao Arquiteto | n |
+| O que nunca pode acontecer | A lista de Must never segue as decisões já fechadas e AD-031 | O humano aprovou o plano em 2026-12-23 com "A + Os testes relacionados as telas que serão alteradas, devem ser recriados pois os existentes não devem ser efetivos." | y |
+| Testes das telas alteradas | Recriar os testes de Compra, Venda, Movimentação e Lucro para o novo modelo e as telas novas | O humano: "Os testes relacionados as telas que serão alteradas, devem ser recriados pois os existentes não devem ser efetivos." | y |
 
-**Open questions:** blocks - O que nunca pode acontecer nesta feature, além da lista já tirada das decisões fechadas? Recomendação: aceitar a tabela `## Must never` como está. Enquanto isso não for dito, a lista fica proposta, não aprovada.
+**Open questions:** none - all resolved or logged above.
 
 ## Answers
 
@@ -298,6 +303,7 @@ Custos não muda de tela. Tipos, descarga, versão, acesso e preservação do qu
 - Q10: "Continua na lista, marcada, com o motivo, fora dos totais ativos." - criteria 50, 55
 - Q11: "Pode apagar. Não corrige e não descancela. Para mudar, lança de novo." - AD-029, criteria 55
 - Q aprovação visual: "Cenários visuais e protótipo clicável aprovados separadamente pelo humano em 23/12/2026." - AD-026, Sources
+- Q nunca / aprovação: "A + Os testes relacionados as telas que serão alteradas, devem ser recriados pois os existentes não devem ser efetivos." - Assumptions, Must never, Orientação de testes
 
 ## Differences from the source
 
