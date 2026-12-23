@@ -38,6 +38,33 @@ void main() {
     expect(find.byKey(const Key('lote-criar-0')), findsOneWidget);
   });
 
+  testWidgets('critério 71: a quantidade da compra é campo digitável ao lado do − / +', (tester) async {
+    await bomba(tester, store: MemoriaLivro(jaHouveDescarga: true));
+    await tester.tap(find.byKey(const Key('tab-Compra')));
+    await tester.pump();
+    expect(find.byKey(const Key('compra-menos-0-dourado')), findsOneWidget);
+    expect(find.byKey(const Key('compra-mais-0-dourado')), findsOneWidget);
+    final campo = tester.widget<TextField>(find.byKey(const Key('compra-qtd-0-dourado')));
+    expect(campo.controller!.text, '0');
+    expect(campo.keyboardType, TextInputType.number);
+    await tester.enterText(find.byKey(const Key('lote-busca-0')), 'Brincos');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('lote-opcao-0-brincos')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('lote-unitario-0')), '3,00');
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('compra-qtd-0-dourado')), '70');
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('compra-qtd-0-prateado')), '50');
+    await tester.pump();
+    expect(find.text('Total do lote: 120 peças · R\$ 360,00'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('compra-mais-0-dourado')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('compra-mais-0-dourado')));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byKey(const Key('compra-qtd-0-dourado'))).controller!.text, '71');
+  });
+
   testWidgets('critério 6: 120 peças a R\$ 3,00 mostram o total do lote', (tester) async {
     await bomba(tester, store: MemoriaLivro(jaHouveDescarga: true));
     await tester.tap(find.byKey(const Key('tab-Compra')));

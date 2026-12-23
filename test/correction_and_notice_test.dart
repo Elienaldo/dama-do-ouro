@@ -120,7 +120,7 @@ void main() {
     await tester.pump();
     expect(find.text('Não foi possível salvar neste celular.'), findsOneWidget);
     expect(tester.widget<TextField>(find.byKey(const Key('venda-unitario-0'))).controller!.text, '90,00');
-    expect(tester.widget<Text>(find.byKey(const Key('qtd-0-dourado'))).data, '1');
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '1');
     expect(loja.vendas, isEmpty);
   });
 
@@ -134,7 +134,7 @@ void main() {
     await tester.tap(find.byKey(const Key('corrigir-lote')));
     await tester.pump();
     expect(find.byKey(const Key('lote-unitario-0')), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const Key('compra-qtd-0-dourado'))).data, '2');
+    expect(tester.widget<TextField>(find.byKey(const Key('compra-qtd-0-dourado'))).controller!.text, '2');
     await tester.tap(find.byKey(const Key('compra-mais-0-dourado')));
     await tester.pump();
     await tester.ensureVisible(find.byKey(const Key('salvar-compra')));

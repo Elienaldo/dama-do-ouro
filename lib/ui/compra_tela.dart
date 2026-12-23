@@ -355,6 +355,9 @@ class CompraTelaState extends State<CompraTela> {
                     lote.dourado = lote.dourado > 0 ? lote.dourado - 1 : 0;
                   }),
                   aoMais: () => setState(() => lote.dourado += 1),
+                  aoDigitar: (valor) => setState(() {
+                    lote.dourado = valor < 0 ? 0 : valor;
+                  }),
                 ),
               ),
               const SizedBox(width: 10),
@@ -370,6 +373,9 @@ class CompraTelaState extends State<CompraTela> {
                     lote.prateado = lote.prateado > 0 ? lote.prateado - 1 : 0;
                   }),
                   aoMais: () => setState(() => lote.prateado += 1),
+                  aoDigitar: (valor) => setState(() {
+                    lote.prateado = valor < 0 ? 0 : valor;
+                  }),
                 ),
               ),
             ],

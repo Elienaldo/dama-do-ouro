@@ -182,17 +182,42 @@ class VendaTelaState extends State<VendaTela> {
       delta: delta,
       houveDescarga: widget.deps.store.jaHouveDescarga,
     );
+    _gravarQuantidade(indice, acabamento, passo.quantidade, passo.aviso);
+  }
+
+  void _definirQuantidade(int indice, String acabamento, int pedido) {
+    final peca = _pecas[indice];
+    final estoque = _saldoLivre(peca.chave, acabamento, indice);
+    final teto = estoque < 0 ? 0 : estoque;
+    final houveDescarga = widget.deps.store.jaHouveDescarga;
+    var quantidade = pedido < 0 ? 0 : pedido;
+    String? aviso;
+    if (quantidade > teto) {
+      quantidade = teto;
+      if (!houveDescarga && teto <= 0) {
+        aviso = null;
+      } else if (teto <= 0) {
+        aviso = LedgerRules.fraseEstoqueZerado;
+      } else if (teto == 1) {
+        aviso = LedgerRules.fraseSoTemUm;
+      }
+    }
+    _gravarQuantidade(indice, acabamento, quantidade, aviso);
+  }
+
+  void _gravarQuantidade(int indice, String acabamento, int quantidade, String? aviso) {
+    final peca = _pecas[indice];
     setState(() {
       if (acabamento == acabamentoDourado) {
-        peca.dourado = passo.quantidade;
+        peca.dourado = quantidade;
       } else {
-        peca.prateado = passo.quantidade;
+        peca.prateado = quantidade;
       }
       final chave = '$indice|$acabamento';
-      if (passo.aviso == null) {
+      if (aviso == null) {
         _avisosPasso.remove(chave);
       } else {
-        _avisosPasso[chave] = passo.aviso!;
+        _avisosPasso[chave] = aviso;
       }
     });
   }
@@ -707,6 +732,7 @@ class VendaTelaState extends State<VendaTela> {
       quantidadeKey: Key('qtd-$indice-$acabamento'),
       aoMenos: () => _ajustar(indice, acabamento, -1),
       aoMais: () => _ajustar(indice, acabamento, 1),
+      aoDigitar: (valor) => _definirQuantidade(indice, acabamento, valor),
       maisLigado: ligado,
       detalhe: _pecas[indice].chave.isEmpty
           ? null

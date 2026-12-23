@@ -81,14 +81,14 @@ void main() {
     await escolherGrupo(tester);
     await tester.tap(find.byKey(const Key('mais-0-dourado')));
     await tester.pump();
-    expect(tester.widget<Text>(find.byKey(const Key('qtd-0-dourado'))).data, '1');
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '1');
     await tester.tap(find.byKey(const Key('mais-0-dourado')));
     await tester.pump();
-    expect(tester.widget<Text>(find.byKey(const Key('qtd-0-dourado'))).data, '1');
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '1');
     expect(find.text('Só tem 1 em estoque. Dá para vender até 1.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('mais-0-prateado')));
     await tester.pump();
-    expect(tester.widget<Text>(find.byKey(const Key('qtd-0-prateado'))).data, '1');
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-prateado'))).controller!.text, '1');
   });
 
   testWidgets('critério 20: estoque 0 mantém 0 e avisa', (tester) async {
@@ -97,7 +97,7 @@ void main() {
     await escolherGrupo(tester);
     await tester.tap(find.byKey(const Key('mais-0-dourado')));
     await tester.pump();
-    expect(tester.widget<Text>(find.byKey(const Key('qtd-0-dourado'))).data, '0');
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '0');
     expect(find.text('Estoque zerado'), findsWidgets);
   });
 
@@ -110,7 +110,7 @@ void main() {
     await escolherGrupo(tester);
     await tester.tap(find.byKey(const Key('mais-0-dourado')));
     await tester.pump();
-    expect(tester.widget<Text>(find.byKey(const Key('qtd-0-dourado'))).data, '0');
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '0');
     expect(find.text('Estoque zerado'), findsWidgets);
   });
 
@@ -164,7 +164,7 @@ void main() {
     await tester.tap(find.byKey(const Key('salvar-venda')));
     await tester.pump();
     expect(find.text('Venda salva. Próxima venda aberta.'), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const Key('qtd-0-dourado'))).data, '0');
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '0');
     expect(tester.widget<TextField>(find.byKey(const Key('data-venda'))).controller!.text, '2026-12-20');
     expect(tester.widget<DropdownButton<String>>(find.byKey(const Key('forma'))).value, 'Crédito à vista');
   });
@@ -210,6 +210,36 @@ void main() {
     await tester.pump();
     expect(find.text('Dourado: tinha 10 · vendendo 2 · Restam 8'), findsOneWidget);
     expect(find.text('Margem por peça: R\$ 5,00'), findsOneWidget);
+  });
+
+  testWidgets('critério 71: a quantidade da venda é campo digitável ao lado do − / +', (tester) async {
+    final loja = await lojaComGrupo(dourado: 10, prateado: 4);
+    await bomba(tester, store: loja);
+    await escolherGrupo(tester);
+    expect(find.byKey(const Key('menos-0-dourado')), findsOneWidget);
+    expect(find.byKey(const Key('mais-0-dourado')), findsOneWidget);
+    final campo = tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado')));
+    expect(campo.controller!.text, '0');
+    expect(campo.keyboardType, TextInputType.number);
+    await tester.enterText(find.byKey(const Key('qtd-0-dourado')), '2');
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('venda-unitario-0')), '8,00');
+    await tester.pump();
+    expect(find.text('Subtotal do item: 2 × R\$ 8,00 = R\$ 16,00'), findsOneWidget);
+    expect(find.text('Dourado: tinha 10 · vendendo 2 · Restam 8'), findsOneWidget);
+  });
+
+  testWidgets('critério 29: digitar acima do saldo da venda respeita o teto', (tester) async {
+    final loja = await lojaComGrupo(dourado: 5, prateado: 1);
+    await bomba(tester, store: loja);
+    await escolherGrupo(tester);
+    await tester.enterText(find.byKey(const Key('qtd-0-dourado')), '9');
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '5');
+    await tester.enterText(find.byKey(const Key('qtd-0-prateado')), '3');
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-prateado'))).controller!.text, '1');
+    expect(find.text('Só tem 1 em estoque. Dá para vender até 1.'), findsOneWidget);
   });
 
   testWidgets('antes de escolher a peça a venda não diz Estoque zerado', (tester) async {
