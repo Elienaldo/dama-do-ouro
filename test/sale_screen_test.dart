@@ -19,9 +19,8 @@ void main() {
     expect(find.text('Resumo do dia'), findsOneWidget);
     expect(find.text('Data da venda'), findsOneWidget);
     expect(find.text('Peça (tipo + valor de compra)'), findsOneWidget);
-    expect(find.text('Qtd Dourado'), findsNothing);
-    expect(find.text('Dourado'), findsWidgets);
-    expect(find.text('Prateado'), findsWidgets);
+    expect(find.text('Qtd Dourado'), findsWidgets);
+    expect(find.text('Qtd Prateado'), findsWidgets);
     expect(find.text('Valor de venda unitário (R\$)'), findsOneWidget);
     expect(find.text('+ Adicionar peça'), findsOneWidget);
     expect(find.text('Fechamento'), findsOneWidget);
@@ -211,6 +210,13 @@ void main() {
     await tester.pump();
     expect(find.text('Dourado: tinha 10 · vendendo 2 · Restam 8'), findsOneWidget);
     expect(find.text('Margem por peça: R\$ 5,00'), findsOneWidget);
+  });
+
+  testWidgets('antes de escolher a peça a venda não diz Estoque zerado', (tester) async {
+    final loja = await lojaComGrupo(dourado: 10, prateado: 4);
+    await bomba(tester, store: loja);
+    expect(find.text('Estoque zerado'), findsNothing);
+    expect(find.text('Escolher'), findsWidgets);
   });
 
   testWidgets('critério 64: sem descarga não chama o livro vazio de estoque zerado', (tester) async {

@@ -339,6 +339,40 @@ void main() {
     expect(reparte.investirCentavos, 5000);
   });
 
+  test('o salvar soma duas peças do mesmo grupo antes de conferir o saldo', () {
+    final recusa = LedgerRules.recusaSaldoVenda(
+      lancamentos: [
+        compraDe(id: 'c', dourado: 5, unitario: 300),
+      ],
+      itens: const [
+        ItemVenda(
+          categoriaId: 'brincos',
+          valorCompraUnitarioCentavos: 300,
+          acabamento: 'dourado',
+          quantidade: 3,
+          valorVendaUnitarioCentavos: 800,
+        ),
+        ItemVenda(
+          categoriaId: 'brincos',
+          valorCompraUnitarioCentavos: 300,
+          acabamento: 'dourado',
+          quantidade: 3,
+          valorVendaUnitarioCentavos: 800,
+        ),
+      ],
+    );
+    expect(recusa, isNotNull);
+  });
+
+  test('apagar a última compra deixa o grupo visível com saldo negativo', () async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(compraDe(id: 'c', dourado: 2, unitario: 300));
+    await loja.salvar(vendaDe(id: 'v', quantidade: 2, compraUnitario: 300));
+    await loja.apagar('c');
+    expect(LedgerRules.gruposDisponiveis(loja.lancamentos), isNotEmpty);
+    expect(LedgerRules.saldoGrupo(loja.lancamentos, 'brincos', 300, 'dourado'), -2);
+  });
+
   test('critério 53: cancelar sem motivo é recusado', () {
     final venda = vendaDe(id: 'v');
     expect(LedgerRules.recusaCancelamento(venda: venda, motivo: '  '), 'Informe o motivo e a observação.');

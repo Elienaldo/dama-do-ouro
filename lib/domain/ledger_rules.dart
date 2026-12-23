@@ -326,15 +326,22 @@ class LedgerRules {
   static List<GrupoDisponivel> gruposDisponiveis(Iterable<Lancamento> lancamentos) {
     final vistos = <String, GrupoDisponivel>{};
     for (final lancamento in lancamentos) {
-      if (lancamento.tipo != 'compra') {
-        continue;
-      }
-      for (final linha in lancamento.linhas) {
-        final grupo = GrupoDisponivel(
-          categoriaId: linha.categoriaId,
-          valorCompraUnitarioCentavos: linha.valorUnitarioCentavos,
-        );
-        vistos.putIfAbsent(grupo.chave, () => grupo);
+      if (lancamento.tipo == 'compra') {
+        for (final linha in lancamento.linhas) {
+          final grupo = GrupoDisponivel(
+            categoriaId: linha.categoriaId,
+            valorCompraUnitarioCentavos: linha.valorUnitarioCentavos,
+          );
+          vistos.putIfAbsent(grupo.chave, () => grupo);
+        }
+      } else if (lancamento.tipo == 'venda') {
+        for (final item in lancamento.itens) {
+          final grupo = GrupoDisponivel(
+            categoriaId: item.categoriaId,
+            valorCompraUnitarioCentavos: item.valorCompraUnitarioCentavos,
+          );
+          vistos.putIfAbsent(grupo.chave, () => grupo);
+        }
       }
     }
     final lista = vistos.values.toList()
@@ -343,7 +350,7 @@ class LedgerRules {
         if (porTipo != 0) {
           return porTipo;
         }
-        return a.valorCompraUnitarioCentavos.compareTo(b.valorCompraUnitarioCentavos);
+        return b.valorCompraUnitarioCentavos.compareTo(a.valorCompraUnitarioCentavos);
       });
     return lista;
   }
@@ -375,19 +382,26 @@ class LedgerRules {
     required List<ItemVenda> itens,
     String? ignorarVendaId,
   }) {
+    final pedido = <String, int>{};
     for (final item in itens) {
       if (item.quantidade <= 0) {
         continue;
       }
+      final chave =
+          '${item.categoriaId}|${item.valorCompraUnitarioCentavos}|${item.acabamento}';
+      pedido[chave] = (pedido[chave] ?? 0) + item.quantidade;
+    }
+    for (final entrada in pedido.entries) {
+      final partes = entrada.key.split('|');
       final saldo = saldoGrupo(
         lancamentos,
-        item.categoriaId,
-        item.valorCompraUnitarioCentavos,
-        item.acabamento,
+        partes[0],
+        int.parse(partes[1]),
+        partes[2],
         ignorarVendaId: ignorarVendaId,
       );
       final teto = saldo < 0 ? 0 : saldo;
-      if (item.quantidade > teto) {
+      if (entrada.value > teto) {
         return fraseConferirVenda;
       }
     }

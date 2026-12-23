@@ -413,9 +413,16 @@ class VendaTelaState extends State<VendaTela> {
               for (var i = 0; i < _pecas.length; i++) _cartaoPeca(i, grupos),
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton(
+                child: OutlinedButton(
                   key: const Key('adicionar-peca'),
                   onPressed: () => setState(() => _pecas.add(_PecaEdicao())),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: vinho,
+                    side: const BorderSide(color: vinho),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   child: const Text('+ Adicionar peça'),
                 ),
               ),
@@ -542,6 +549,7 @@ class VendaTelaState extends State<VendaTela> {
             ),
           ),
         ),
+        const Text('Depois de salva, a venda pode ser cancelada com motivo e observação.'),
         if (_aviso != null)
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
       ],
@@ -692,6 +700,7 @@ class VendaTelaState extends State<VendaTela> {
     ).maisLigado;
     return VarianteProduto(
       acabamento: acabamento,
+      rotulo: acabamento == acabamentoDourado ? 'Qtd Dourado' : 'Qtd Prateado',
       quantidade: quantidade,
       menosKey: Key('menos-$indice-$acabamento'),
       maisKey: Key('mais-$indice-$acabamento'),
@@ -699,12 +708,14 @@ class VendaTelaState extends State<VendaTela> {
       aoMenos: () => _ajustar(indice, acabamento, -1),
       aoMais: () => _ajustar(indice, acabamento, 1),
       maisLigado: ligado,
-      detalhe: LedgerRules.mostrarEstoqueZerado(
-            houveDescarga: widget.deps.store.jaHouveDescarga,
-            estoque: saldoBruto,
-          )
-          ? LedgerRules.fraseEstoqueZerado
-          : '${estoque - quantidade} rest.',
+      detalhe: _pecas[indice].chave.isEmpty
+          ? null
+          : LedgerRules.mostrarEstoqueZerado(
+                houveDescarga: widget.deps.store.jaHouveDescarga,
+                estoque: saldoBruto,
+              )
+              ? LedgerRules.fraseEstoqueZerado
+              : '${estoque - quantidade} rest.',
       aviso: _avisosPasso['$indice|$acabamento'],
     );
   }

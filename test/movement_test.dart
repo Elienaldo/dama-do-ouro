@@ -56,6 +56,7 @@ void main() {
     await _abrir(tester, loja);
     expect(find.textContaining('Brincos ·'), findsOneWidget);
     expect(find.textContaining('Braceletes ·'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('chip-brincos')));
     await tester.tap(find.byKey(const Key('chip-brincos')));
     await tester.pump();
     expect(find.textContaining('Brincos ·'), findsOneWidget);
@@ -109,13 +110,13 @@ void main() {
     await pouca.salvar(compraDe(id: 'c', dourado: 10, unitario: 300));
     await pouca.salvar(vendaDe(id: 'v', quantidade: 1, compraUnitario: 300));
     await _abrir(tester, pouca);
-    expect(find.text('Pouca saída neste período.'), findsOneWidget);
+    expect(find.textContaining('Pouca saída neste período'), findsOneWidget);
 
     final bastante = MemoriaLivro(jaHouveDescarga: true);
     await bastante.salvar(compraDe(id: 'c', dourado: 10, unitario: 300));
     await bastante.salvar(vendaDe(id: 'v', quantidade: 2, compraUnitario: 300));
     await _abrir(tester, bastante);
-    expect(find.text('Pouca saída neste período.'), findsNothing);
+    expect(find.textContaining('Pouca saída neste período'), findsNothing);
   });
 
   testWidgets('critério 47: venda cancelada não entra em Vendas', (tester) async {

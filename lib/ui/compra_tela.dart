@@ -209,12 +209,22 @@ class CompraTelaState extends State<CompraTela> {
           data: true,
         ),
         for (var i = 0; i < _lotes.length; i++) _cartaoLote(i, store.catalogo),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            key: const Key('adicionar-lote'),
-            onPressed: () => setState(() => _lotes.add(_LoteEdicao())),
-            child: const Text('+ Adicionar lote'),
+        OutlinedButton(
+          key: const Key('adicionar-lote'),
+          onPressed: () => setState(() => _lotes.add(_LoteEdicao())),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: vinho,
+            side: const BorderSide(color: vinho, style: BorderStyle.solid),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: const Text('+ Adicionar lote'),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: 8, bottom: 8),
+          child: Text(
+            'Várias linhas na mesma compra, inclusive do mesmo tipo com valores diferentes. Tipo novo só nasce se a busca não encontrar.',
           ),
         ),
         Cartao(
@@ -256,6 +266,7 @@ class CompraTelaState extends State<CompraTela> {
             ],
           ),
         ),
+        const Text('Compra editável e excluível depois, sem bloqueio.'),
         if (_aviso != null)
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
       ],
@@ -280,13 +291,21 @@ class CompraTelaState extends State<CompraTela> {
                   style: const TextStyle(fontFamily: 'Georgia', fontSize: 25),
                 ),
               ),
-              if (_lotes.length > 1)
-                TextButton(
-                  onPressed: () => setState(() {
+              TextButton(
+                onPressed: () => setState(() {
+                  if (_lotes.length == 1) {
+                    _lotes.first.categoriaId = '';
+                    _lotes.first.busca.clear();
+                    _lotes.first.valor.clear();
+                    _lotes.first.dourado = 0;
+                    _lotes.first.prateado = 0;
+                    _lotes.first.aberto = false;
+                  } else {
                     _lotes.removeAt(indice).dispose();
-                  }),
-                  child: const Text('remover'),
-                ),
+                  }
+                }),
+                child: const Text('remover'),
+              ),
             ],
           ),
           CampoTexto(
@@ -327,6 +346,7 @@ class CompraTelaState extends State<CompraTela> {
               Expanded(
                 child: VarianteProduto(
                   acabamento: acabamentoDourado,
+                  rotulo: 'Qtd Dourado',
                   quantidade: lote.dourado,
                   menosKey: Key('compra-menos-$indice-dourado'),
                   maisKey: Key('compra-mais-$indice-dourado'),
@@ -341,6 +361,7 @@ class CompraTelaState extends State<CompraTela> {
               Expanded(
                 child: VarianteProduto(
                   acabamento: acabamentoPrateado,
+                  rotulo: 'Qtd Prateado',
                   quantidade: lote.prateado,
                   menosKey: Key('compra-menos-$indice-prateado'),
                   maisKey: Key('compra-mais-$indice-prateado'),

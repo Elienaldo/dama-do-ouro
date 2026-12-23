@@ -70,6 +70,7 @@ class VarianteProduto extends StatelessWidget {
     this.maisLigado = true,
     this.detalhe,
     this.aviso,
+    this.rotulo,
   });
 
   final String acabamento;
@@ -77,7 +78,7 @@ class VarianteProduto extends StatelessWidget {
   final Key menosKey, maisKey, quantidadeKey;
   final VoidCallback aoMenos, aoMais;
   final bool maisLigado;
-  final String? detalhe, aviso;
+  final String? detalhe, aviso, rotulo;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +117,7 @@ class VarianteProduto extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  rotuloAcabamento[acabamento]!,
+                  rotulo ?? rotuloAcabamento[acabamento]!,
                   style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF5C5357),

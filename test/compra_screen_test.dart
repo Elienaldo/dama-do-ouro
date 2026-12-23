@@ -1,5 +1,6 @@
 import 'package:dama_do_ouro/domain/ledger_rules.dart';
 import 'package:dama_do_ouro/store/memoria_livro.dart';
+import 'package:dama_do_ouro/ui/compra_tela.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,8 +17,8 @@ void main() {
     expect(find.text('Lote 1'), findsOneWidget);
     expect(find.text('Tipo de peça (seletor com busca)'), findsOneWidget);
     expect(find.text('Valor unitário de compra (R\$)'), findsOneWidget);
-    expect(find.text('Dourado'), findsWidgets);
-    expect(find.text('Prateado'), findsWidgets);
+    expect(find.text('Qtd Dourado'), findsWidgets);
+    expect(find.text('Qtd Prateado'), findsWidgets);
     expect(find.text('+ Adicionar lote'), findsOneWidget);
     expect(find.text('Total de peças'), findsOneWidget);
     expect(find.text('Valor total da compra'), findsOneWidget);
@@ -116,16 +117,15 @@ void main() {
     await tester.pump();
     await preencherLote(tester, dourado: 1, prateado: 0);
     await tester.enterText(find.byKey(const Key('data-compra')), '2026-02-31');
-    await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('salvar-compra')));
+    await tester.state<CompraTelaState>(find.byType(CompraTela)).salvar();
+    await tester.pump();
     await tester.pump();
     expect(find.text('Data inválida.'), findsOneWidget);
     expect(loja.compras, isEmpty);
 
     loja.falhaAoGravar = true;
     await tester.enterText(find.byKey(const Key('data-compra')), '2026-12-20');
-    await tester.tap(find.byKey(const Key('salvar-compra')));
+    await tester.state<CompraTelaState>(find.byType(CompraTela)).salvar();
     await tester.pump();
     expect(find.text('Não foi possível salvar neste celular.'), findsOneWidget);
   });

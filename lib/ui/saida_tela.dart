@@ -135,13 +135,14 @@ class SaidaTelaState extends State<SaidaTela> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Movimentação', style: tituloDama(context)),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: () => setState(() => _editando = !_editando),
-            child: const Text('Editar lista'),
-          ),
+        Row(
+          children: [
+            Expanded(child: Text('Movimentação', style: tituloDama(context))),
+            OutlinedButton(
+              onPressed: () => setState(() => _editando = !_editando),
+              child: const Text('Editar lista'),
+            ),
+          ],
         ),
         if (_editando)
           Cartao(
@@ -209,6 +210,10 @@ class SaidaTelaState extends State<SaidaTela> {
                 aoAlterar: _datas,
               ),
               if (_avisoDatas != null) Text(_avisoDatas!),
+              Text(
+                'Período livre: de ${_intervalo.de.iso} a ${_intervalo.ate.iso}. Vale qualquer intervalo, inclusive maior que a quinzena ou o mês.',
+                style: const TextStyle(color: muted, fontSize: 13),
+              ),
             ],
           ),
         ),
@@ -220,8 +225,18 @@ class SaidaTelaState extends State<SaidaTela> {
           children: [
             _chipTipo('Todos', 'todos'),
             for (final categoria in store.catalogo.categorias)
-              _chipTipo(categoria.nome, categoria.id),
+              _chipTipo(
+                '${categoria.nome} (${LedgerRules.gruposDisponiveis(store.lancamentos).where((grupo) => grupo.categoriaId == categoria.id).length})',
+                categoria.id,
+              ),
           ],
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text(
+            'Toque num tipo para filtrar ou pular direto aos grupos dele.',
+            style: TextStyle(color: muted, fontSize: 13),
+          ),
         ),
         const SizedBox(height: 12),
         Cartao(
@@ -369,7 +384,9 @@ class _GrupoMovimento extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${movimento.vendas} vendidas · ${movimento.compras} compradas',
+                        aberto
+                            ? '${movimento.vendas} vendidas · ${movimento.compras} compradas'
+                            : '${movimento.vendas} vendidas · ${movimento.compras} compradas · Saldo hoje: ${movimento.dourado.saldoHoje + movimento.prateado.saldoHoje}',
                         style: const TextStyle(color: muted, fontSize: 13),
                       ),
                     ],
@@ -463,9 +480,18 @@ class _GrupoMovimento extends StatelessWidget {
               ],
             ),
             if (movimento.poucaSaida)
-              const Text(
-                LedgerRules.frasePoucaSaida,
-                style: TextStyle(color: Color(0xFF934E22), fontSize: 13),
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF4E8),
+                  border: Border.all(color: const Color(0xFF934E22)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  '⚠ Pouca saída neste período',
+                  style: TextStyle(color: Color(0xFF934E22), fontSize: 13),
+                ),
               ),
           ],
         ],
