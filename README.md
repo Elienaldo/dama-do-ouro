@@ -29,3 +29,7 @@ https://github.com/Elienaldo/dama-do-ouro/releases/latest/download/dama-do-ouro.
 ### Observação
 
 O repositório é público: qualquer pessoa com o link consegue baixar o APK.
+
+## Limpar a base de produção
+
+A limpeza das coleções `compras`, `vendas` e `custos` fica fora do aplicativo, para evitar toque acidental na feira. No PC, use o script [`scripts/limpar-base-producao.ps1`](scripts/limpar-base-producao.ps1). As instruções estão em [`scripts/README.md`](scripts/README.md).

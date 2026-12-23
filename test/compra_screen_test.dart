@@ -93,7 +93,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
     await tester.tap(find.byKey(const Key('salvar-compra')));
     await tester.pump();
-    expect(find.text('Preencha tipo, valor unitário e quantidades em cada lote.'), findsOneWidget);
+    expect(find.text('Preencha tipo, valor unitário e quantidades em cada lote.'), findsWidgets);
     expect(loja.compras, isEmpty);
   });
 
@@ -109,7 +109,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
     await tester.tap(find.byKey(const Key('salvar-compra')));
     await tester.pump();
-    expect(find.text('Compra registrada.'), findsOneWidget);
+    expect(find.text('Compra salva com sucesso.'), findsWidgets);
     expect(loja.compras, hasLength(1));
     expect(loja.compras.single.linhas, hasLength(2));
     expect(loja.compras.single.linhas.map((linha) => linha.valorUnitarioCentavos), [300, 200]);
@@ -147,13 +147,13 @@ void main() {
     await tester.state<CompraTelaState>(find.byType(CompraTela)).salvar();
     await tester.pump();
     await tester.pump();
-    expect(find.text('Data inválida.'), findsOneWidget);
+    expect(find.text('Data inválida.'), findsWidgets);
     expect(loja.compras, isEmpty);
 
     loja.falhaAoGravar = true;
     await tester.enterText(find.byKey(const Key('data-compra')), '2026-12-20');
     await tester.state<CompraTelaState>(find.byType(CompraTela)).salvar();
     await tester.pump();
-    expect(find.text('Não foi possível salvar neste celular.'), findsOneWidget);
+    expect(find.text('Não foi possível salvar neste celular.'), findsWidgets);
   });
 }

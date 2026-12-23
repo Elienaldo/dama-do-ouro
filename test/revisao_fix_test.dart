@@ -96,7 +96,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-custo')));
     await tester.tap(find.byKey(const Key('salvar-custo')));
     await tester.pump();
-    expect(find.text('Data inválida.'), findsOneWidget);
+    expect(find.text('Data inválida.'), findsWidgets);
     expect(loja.lancamentos.where((item) => item.tipo == 'custo'), isEmpty);
   });
 
@@ -110,7 +110,7 @@ void main() {
     await tester.state<CompraTelaState>(find.byType(CompraTela)).salvar();
     await tester.pump();
     await tester.pump();
-    expect(find.text('Data inválida.'), findsOneWidget);
+    expect(find.text('Data inválida.'), findsWidgets);
     expect(loja.lancamentos.where((item) => item.tipo == 'compra'), isEmpty);
   });
 
@@ -128,7 +128,7 @@ void main() {
     await tester.state<VendaTelaState>(find.byType(VendaTela)).salvar();
     await tester.pump();
     await tester.pump();
-    expect(find.text('Data inválida.'), findsOneWidget);
+    expect(find.text('Data inválida.'), findsWidgets);
     expect(loja.lancamentos.singleWhere((item) => item.id == 'venda').data, const DataCivil(2026, 12, 20));
   });
 

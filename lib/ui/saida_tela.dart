@@ -85,6 +85,7 @@ class SaidaTelaState extends State<SaidaTela> {
   void _acrescentar() {
     final nome = _nova.text.trim();
     if (nome.isEmpty) {
+      avisar(context, LedgerRules.fraseNomeVazio);
       return;
     }
     final usados = widget.deps.store.catalogo.categorias
@@ -100,6 +101,7 @@ class SaidaTelaState extends State<SaidaTela> {
     _nomes[categoria.id] = TextEditingController(text: nome);
     _nova.clear();
     setState(() {});
+    avisar(context, LedgerRules.fraseCatalogoSalvo);
   }
 
   void _apagar(Categoria categoria) {
@@ -159,6 +161,7 @@ class SaidaTelaState extends State<SaidaTela> {
                             categoria.id,
                             () => TextEditingController(text: categoria.nome),
                           ),
+                          teclado: TextInputType.text,
                           onChanged: (nome) => _renomear(categoria, nome),
                           campoKey: Key('nome-${categoria.id}'),
                         ),
@@ -174,6 +177,7 @@ class SaidaTelaState extends State<SaidaTela> {
                 CampoTexto(
                   rotulo: 'Nova categoria',
                   controller: _nova,
+                  teclado: TextInputType.text,
                   onChanged: (_) {},
                   campoKey: const Key('nova-categoria'),
                 ),
@@ -264,7 +268,8 @@ class SaidaTelaState extends State<SaidaTela> {
                   movimento: LedgerRules.movimento(
                     lancamentos: store.lancamentos,
                     categoriaId: grupo.categoriaId,
-                    valorCompraUnitarioCentavos: grupo.valorCompraUnitarioCentavos,
+                    valorCompraUnitarioCentavos:
+                        grupo.valorCompraUnitarioCentavos,
                     intervalo: _intervalo,
                     hoje: widget.deps.hoje,
                   ),

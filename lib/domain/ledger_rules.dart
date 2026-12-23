@@ -138,10 +138,12 @@ class LedgerRules {
   static const fraseEstoqueZerado = 'Estoque zerado';
   static const fraseSoTemUm = 'Só tem 1 em estoque. Dá para vender até 1.';
   static const fraseConferirVenda = 'Confira as peças, o valor e os descontos.';
+  static const fraseVendaIncompleta =
+      'Informe a peça, a quantidade e o valor de venda.';
   static const fraseVendaSalva = 'Venda salva. Próxima venda aberta.';
   static const fraseCompraIncompleta =
       'Preencha tipo, valor unitário e quantidades em cada lote.';
-  static const fraseCompraSalva = 'Compra registrada.';
+  static const fraseCompraSalva = 'Compra salva com sucesso.';
   static const fraseCustoInvalido = 'Informe o valor da despesa.';
   static const fraseCustoSalvo = 'Custo registrado.';
   static const fraseDatas = 'Confira a ordem das datas.';
@@ -158,7 +160,10 @@ class LedgerRules {
   static const fraseCustoNaData = 'O valor integral entra na quinzena desta data.';
   static const fraseData = 'Data inválida.';
   static const frasePoucaSaida = 'Pouca saída neste período.';
-  static const fraseMotivoCancelamento = 'Informe o motivo e a observação.';
+  static const fraseMotivoCancelamento = 'Informe o motivo do cancelamento.';
+  static const fraseNomeVazio = 'Informe o nome.';
+  static const fraseReparticaoSalva = 'Repartição gravada.';
+  static const fraseCatalogoSalvo = 'Lista atualizada.';
   static const fraseLucroReal =
       'Investir, reservar e tirar usam o lucro real. Esse número não é o dinheiro que sobrou depois de pagar o lote.';
 

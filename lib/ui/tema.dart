@@ -232,6 +232,18 @@ Widget grade({
   );
 }
 
+void avisar(BuildContext context, String texto) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) {
+    return;
+  }
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(texto), behavior: SnackBarBehavior.floating),
+    );
+}
+
 class CampoTexto extends StatelessWidget {
   const CampoTexto({
     super.key,

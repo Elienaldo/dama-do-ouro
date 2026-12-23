@@ -6,6 +6,7 @@ import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import '../store/memoria_livro.dart';
+import 'acoes_lancamento.dart';
 import 'produto_visual.dart';
 import 'tema.dart';
 import 'venda_tela.dart';
@@ -35,12 +36,16 @@ class CompraTela extends StatefulWidget {
     required this.larga,
     this.edicao,
     this.aoSalvarEdicao,
+    this.aoCorrigir,
+    this.aoApagar,
   });
 
   final FeiraDeps deps;
   final bool larga;
   final Lancamento? edicao;
   final VoidCallback? aoSalvarEdicao;
+  final void Function(Lancamento lancamento)? aoCorrigir;
+  final Future<void> Function(Lancamento lancamento)? aoApagar;
 
   @override
   State<CompraTela> createState() => CompraTelaState();
@@ -135,18 +140,52 @@ class CompraTelaState extends State<CompraTela> {
     _escolherTipo(indice, categoria);
   }
 
+  void _resolverTipos() {
+    for (final lote in _lotes) {
+      if (lote.categoriaId.isNotEmpty) {
+        continue;
+      }
+      final busca = lote.busca.text.trim().toLowerCase();
+      if (busca.isEmpty) {
+        continue;
+      }
+      final achados = LedgerRules.buscarTipos(
+        widget.deps.store.catalogo,
+        lote.busca.text,
+      );
+      if (achados.length == 1) {
+        lote.categoriaId = achados.single.id;
+        lote.busca.text = achados.single.nome;
+        lote.aberto = false;
+      }
+    }
+  }
+
+  void _mostrar(String texto) {
+    setState(() => _aviso = texto);
+    if (mounted) {
+      avisar(context, texto);
+    }
+  }
+
   Future<void> salvar() async {
     if (_ocupado) {
       return;
     }
+    _resolverTipos();
+    final edicao = widget.edicao;
+    if (edicao != null && !widget.deps.store.contemId(edicao.id)) {
+      _mostrar(LedgerRules.fraseFalhaLocal);
+      return;
+    }
     final recusa = LedgerRules.recusaCompra(_linhas);
     if (recusa != null) {
-      setState(() => _aviso = recusa);
+      _mostrar(recusa);
       return;
     }
     final data = DataCivil.analisar(_data.text);
     if (data == null) {
-      setState(() => _aviso = LedgerRules.fraseData);
+      _mostrar(LedgerRules.fraseData);
       return;
     }
     _ocupado = true;
@@ -171,15 +210,20 @@ class CompraTelaState extends State<CompraTela> {
           ..add(_LoteEdicao());
         _data.text = widget.deps.hoje.iso;
       });
+      avisar(context, LedgerRules.fraseCompraSalva);
       widget.aoSalvarEdicao?.call();
     } on FalhaLocal {
       if (!mounted) {
         return;
       }
-      setState(() {
-        _ocupado = false;
-        _aviso = LedgerRules.fraseFalhaLocal;
-      });
+      setState(() => _ocupado = false);
+      _mostrar(LedgerRules.fraseFalhaLocal);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _ocupado = false);
+      _mostrar(LedgerRules.fraseFalhaLocal);
     }
   }
 
@@ -221,12 +265,7 @@ class CompraTelaState extends State<CompraTela> {
           ),
           child: const Text('+ Adicionar lote'),
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 8, bottom: 8),
-          child: Text(
-            'Várias linhas na mesma compra, inclusive do mesmo tipo com valores diferentes. Tipo novo só nasce se a busca não encontrar.',
-          ),
-        ),
+        const SizedBox(height: 12),
         Cartao(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -266,9 +305,33 @@ class CompraTelaState extends State<CompraTela> {
             ],
           ),
         ),
-        const Text('Compra editável e excluível depois, sem bloqueio.'),
         if (_aviso != null)
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
+        const SizedBox(height: 16),
+        Cartao(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Compras salvas',
+                style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+              ),
+              if (store.compras.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text('Nenhuma compra salva ainda.'),
+                ),
+              for (final compra in store.compras)
+                AcoesLancamento(
+                  chaveCartao: Key('compra-salva-${compra.id}'),
+                  lancamento: compra.lancamento,
+                  prefixo: 'compra-',
+                  aoCorrigir: () => widget.aoCorrigir?.call(compra.lancamento),
+                  aoApagar: () => widget.aoApagar?.call(compra.lancamento),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }
