@@ -116,7 +116,7 @@ class PeriodoTelaState extends State<PeriodoTela> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Período', style: tituloDama(context)),
+        Text('Lucro por período', style: tituloDama(context)),
         const SizedBox(height: 14),
         Heroi(
           rotulo: 'LUCRO DO PERÍODO',

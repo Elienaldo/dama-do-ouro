@@ -13,10 +13,10 @@ import 'tema.dart';
 import 'icones_prototipo.dart';
 import 'venda_tela.dart';
 
-const abas = ['Venda', 'Período', 'Saída', 'Compra', 'Custo'];
+const abas = ['Venda', 'Lucro', 'Movimentação', 'Compra', 'Custo'];
 const titulos = [
   'Nova venda',
-  'Período',
+  'Lucro por período',
   'Saída por categoria',
   'Compra do lote',
   'Novo custo',
