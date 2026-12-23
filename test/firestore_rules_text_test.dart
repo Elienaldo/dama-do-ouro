@@ -38,6 +38,13 @@ void main() {
     expect(fonte.contains('.set('), isTrue);
     expect(fonte.contains('confirmarNoServidor'), isTrue);
     expect(fonte.contains("snapshots(includeMetadataChanges: true)"), isTrue);
+    expect(fonte.contains("_ouvirColecao('compras')"), isTrue);
+    expect(fonte.contains("_ouvirColecao('vendas')"), isTrue);
+    expect(fonte.contains("_ouvirColecao('custos')"), isTrue);
+    expect(fonte.contains("collection('lancamentos')"), isFalse);
+    expect(fonte.contains("'compras'"), isTrue);
+    expect(fonte.contains("'vendas'"), isTrue);
+    expect(fonte.contains("'custos'"), isTrue);
     expect('onError'.allMatches(fonte).length, greaterThanOrEqualTo(4));
     final acesso = File('lib/auth/firebase_acesso.dart').readAsStringSync();
     expect(acesso.contains('signInWithEmailAndPassword'), isTrue);

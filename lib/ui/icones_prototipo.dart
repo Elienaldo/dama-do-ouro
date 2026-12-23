@@ -14,13 +14,24 @@ class IconePrototipo extends StatelessWidget {
     super.key,
     this.cor,
     this.tamanho = 28,
-  }) : _indice = switch (categoria.toLowerCase()) {
-         'brincos' => 5,
-         'braceletes' => 6,
-         'correntes' => 7,
-         'anéis' || 'aneis' => 8,
-         _ => 8,
-       };
+  }) : _indice = _indiceDaCategoria(categoria);
+
+  static int _indiceDaCategoria(String categoria) {
+    final nome = categoria.toLowerCase();
+    if (nome.contains('pulseira') || nome.contains('bracelete')) {
+      return 6;
+    }
+    if (nome.contains('brinco')) {
+      return 5;
+    }
+    if (nome.contains('corrente')) {
+      return 7;
+    }
+    if (nome.contains('anel') || nome.contains('anéis') || nome.contains('aneis')) {
+      return 8;
+    }
+    return 8;
+  }
 
   final int _indice;
   final Color? cor;

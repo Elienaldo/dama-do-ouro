@@ -4,9 +4,9 @@ import '../domain/catalogo.dart';
 import '../domain/data_civil.dart';
 import '../domain/dinheiro.dart';
 import '../domain/ledger_rules.dart';
-import 'tema.dart';
 import 'campos_intervalo.dart';
 import 'icones_prototipo.dart';
+import 'tema.dart';
 import 'venda_tela.dart';
 
 class SaidaTela extends StatefulWidget {
@@ -22,8 +22,9 @@ class SaidaTelaState extends State<SaidaTela> {
   late Intervalo _intervalo;
   late final TextEditingController _de;
   late final TextEditingController _ate;
-  late final Set<String> _abertas;
+  final Set<String> _fechadas = {};
   bool _editando = false;
+  String _filtroTipo = 'todos';
   final _nova = TextEditingController();
   final Map<String, TextEditingController> _nomes = {};
   String? _avisoDatas;
@@ -38,9 +39,7 @@ class SaidaTelaState extends State<SaidaTela> {
     );
     _de = TextEditingController(text: _intervalo.de.iso);
     _ate = TextEditingController(text: _intervalo.ate.iso);
-    final categorias = widget.deps.store.catalogo.categorias;
-    _abertas = {if (categorias.isNotEmpty) categorias.first.id};
-    for (final categoria in categorias) {
+    for (final categoria in widget.deps.store.catalogo.categorias) {
       _nomes[categoria.id] = TextEditingController(text: categoria.nome);
     }
   }
@@ -116,14 +115,27 @@ class SaidaTelaState extends State<SaidaTela> {
     setState(() {});
   }
 
+  String _nomeDe(String categoriaId) {
+    for (final categoria in widget.deps.store.catalogo.categorias) {
+      if (categoria.id == categoriaId) {
+        return categoria.nome;
+      }
+    }
+    return categoriaId;
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = widget.deps.store;
     final refs = store.lancamentos.map((lancamento) => lancamento.ref);
+    final grupos = [
+      for (final grupo in LedgerRules.gruposDisponiveis(store.lancamentos))
+        if (_filtroTipo == 'todos' || grupo.categoriaId == _filtroTipo) grupo,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Saída por categoria', style: tituloDama(context)),
+        Text('Movimentação', style: tituloDama(context)),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
@@ -171,69 +183,104 @@ class SaidaTelaState extends State<SaidaTela> {
               ],
             ),
           ),
-        grade(
-          larga: MediaQuery.sizeOf(context).width > quebraLargura,
-          esquerda: Cartao(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Movimento das peças',
-                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
-                ),
-                const SizedBox(height: 18),
-                for (final categoria in store.catalogo.categorias)
-                  _CategoriaSaida(
-                    categoria: categoria,
-                    movimento: LedgerRules.movimento(
-                      lancamentos: store.lancamentos,
-                      categoriaId: categoria.id,
-                      intervalo: _intervalo,
-                      hoje: widget.deps.hoje,
-                    ),
-                    aberta: _abertas.contains(categoria.id),
-                    aoAlternar: () => setState(() {
-                      if (_abertas.contains(categoria.id)) {
-                        _abertas.remove(categoria.id);
-                      } else {
-                        _abertas.add(categoria.id);
-                      }
-                    }),
-                  ),
-              ],
-            ),
+        Cartao(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Intervalo',
+                style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+              ),
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 7,
+                runSpacing: 7,
+                children: [
+                  _pill('1ª quinzena', PresetPeriodo.primeira),
+                  _pill('2ª quinzena', PresetPeriodo.segunda),
+                  _pill('Mês inteiro', PresetPeriodo.mes),
+                ],
+              ),
+              CamposIntervalo(
+                de: _de,
+                ate: _ate,
+                chaveDe: const Key('saida-de'),
+                chaveAte: const Key('saida-ate'),
+                aoAlterar: _datas,
+              ),
+              if (_avisoDatas != null) Text(_avisoDatas!),
+            ],
           ),
-          direita: Cartao(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Intervalo',
-                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+        ),
+        const Text('Ir para o tipo', style: TextStyle(color: muted)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 7,
+          runSpacing: 7,
+          children: [
+            _chipTipo('Todos', 'todos'),
+            for (final categoria in store.catalogo.categorias)
+              _chipTipo(categoria.nome, categoria.id),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Cartao(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Movimento das peças',
+                style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Agrupado por tipo de peça + valor de compra',
+                style: TextStyle(color: muted, fontSize: 13),
+              ),
+              if (grupos.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Text('Nenhum grupo neste filtro.'),
                 ),
-                const SizedBox(height: 18),
-                Wrap(
-                  spacing: 7,
-                  runSpacing: 7,
-                  children: [
-                    _pill('1ª quinzena', PresetPeriodo.primeira),
-                    _pill('2ª quinzena', PresetPeriodo.segunda),
-                    _pill('Mês inteiro', PresetPeriodo.mes),
-                  ],
+              for (final grupo in grupos)
+                _GrupoMovimento(
+                  nome: _nomeDe(grupo.categoriaId),
+                  grupo: grupo,
+                  movimento: LedgerRules.movimento(
+                    lancamentos: store.lancamentos,
+                    categoriaId: grupo.categoriaId,
+                    valorCompraUnitarioCentavos: grupo.valorCompraUnitarioCentavos,
+                    intervalo: _intervalo,
+                    hoje: widget.deps.hoje,
+                  ),
+                  aberto: !_fechadas.contains(grupo.chave),
+                  aoAlternar: () => setState(() {
+                    if (_fechadas.contains(grupo.chave)) {
+                      _fechadas.remove(grupo.chave);
+                    } else {
+                      _fechadas.add(grupo.chave);
+                    }
+                  }),
                 ),
-                CamposIntervalo(
-                  de: _de,
-                  ate: _ate,
-                  chaveDe: const Key('saida-de'),
-                  chaveAte: const Key('saida-ate'),
-                  aoAlterar: _datas,
-                ),
-                if (_avisoDatas != null) Text(_avisoDatas!),
-              ],
-            ),
+            ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _chipTipo(String rotulo, String id) {
+    final ativo = _filtroTipo == id;
+    return OutlinedButton(
+      key: Key('chip-$id'),
+      onPressed: () => setState(() => _filtroTipo = id),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: ativo ? vinho : Colors.white,
+        foregroundColor: ativo ? Colors.white : tinta,
+        side: BorderSide(color: ativo ? vinho : fio),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: Text(rotulo),
     );
   }
 
@@ -259,21 +306,24 @@ class SaidaTelaState extends State<SaidaTela> {
   }
 }
 
-class _CategoriaSaida extends StatelessWidget {
-  const _CategoriaSaida({
-    required this.categoria,
+class _GrupoMovimento extends StatelessWidget {
+  const _GrupoMovimento({
+    required this.nome,
+    required this.grupo,
     required this.movimento,
-    required this.aberta,
+    required this.aberto,
     required this.aoAlternar,
   });
 
-  final Categoria categoria;
-  final MovimentoCategoria movimento;
-  final bool aberta;
+  final String nome;
+  final GrupoDisponivel grupo;
+  final MovimentoGrupo movimento;
+  final bool aberto;
   final VoidCallback aoAlternar;
 
   @override
   Widget build(BuildContext context) {
+    final chave = grupo.chave;
     return Container(
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: fio)),
@@ -283,7 +333,7 @@ class _CategoriaSaida extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextButton(
-            key: Key('saida-${categoria.id}'),
+            key: Key('grupo-$chave'),
             onPressed: aoAlternar,
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
@@ -300,7 +350,7 @@ class _CategoriaSaida extends StatelessWidget {
                   ),
                   child: Center(
                     child: IconePrototipo.categoria(
-                      categoria.id,
+                      grupo.categoriaId,
                       cor: const Color(0xFF886125),
                       tamanho: 28,
                     ),
@@ -312,7 +362,7 @@ class _CategoriaSaida extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        categoria.nome,
+                        '$nome · ${reais(grupo.valorCompraUnitarioCentavos)}',
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
@@ -326,13 +376,13 @@ class _CategoriaSaida extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  aberta ? '−' : '+',
+                  aberto ? '−' : '+',
                   style: const TextStyle(color: vinho, fontSize: 22),
                 ),
               ],
             ),
           ),
-          if (aberta) ...[
+          if (aberto) ...[
             const SizedBox(height: 12),
             const Row(
               children: [
@@ -369,28 +419,28 @@ class _CategoriaSaida extends StatelessWidget {
               'Vendas',
               movimento.dourado.vendas,
               movimento.prateado.vendas,
-              categoria.id,
+              chave,
               'vendas',
             ),
             _linha(
               'Compras',
               movimento.dourado.compras,
               movimento.prateado.compras,
-              categoria.id,
+              chave,
               'compras',
             ),
             _linha(
               'Saldo final',
               movimento.dourado.saldoFinal,
               movimento.prateado.saldoFinal,
-              categoria.id,
+              chave,
               'saldo-final',
             ),
             _linha(
               'Saldo hoje',
               movimento.dourado.saldoHoje,
               movimento.prateado.saldoHoje,
-              categoria.id,
+              chave,
               'saldo-hoje',
             ),
             const SizedBox(height: 12),
@@ -404,6 +454,7 @@ class _CategoriaSaida extends StatelessWidget {
                 ),
                 Text(
                   reais(movimento.valorComprasCentavos),
+                  key: Key('valor-compras-$chave'),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -426,8 +477,8 @@ class _CategoriaSaida extends StatelessWidget {
     String rotulo,
     int dourado,
     int prateado,
-    String categoriaId,
     String chave,
+    String prefixo,
   ) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 7),
@@ -445,7 +496,7 @@ class _CategoriaSaida extends StatelessWidget {
           Expanded(
             child: Text(
               '$dourado',
-              key: Key('$chave-$categoriaId-dourado'),
+              key: Key('$prefixo-$chave-dourado'),
               textAlign: TextAlign.right,
               style: const TextStyle(fontSize: 14),
             ),
@@ -453,7 +504,7 @@ class _CategoriaSaida extends StatelessWidget {
           Expanded(
             child: Text(
               '$prateado',
-              key: Key('$chave-$categoriaId-prateado'),
+              key: Key('$prefixo-$chave-prateado'),
               textAlign: TextAlign.right,
               style: const TextStyle(fontSize: 14),
             ),
@@ -461,7 +512,7 @@ class _CategoriaSaida extends StatelessWidget {
           Expanded(
             child: Text(
               '${dourado + prateado}',
-              key: Key('$chave-$categoriaId-total'),
+              key: Key('$prefixo-$chave-total'),
               textAlign: TextAlign.right,
               style: const TextStyle(fontSize: 14),
             ),

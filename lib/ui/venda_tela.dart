@@ -7,8 +7,8 @@ import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import '../store/memoria_livro.dart';
-import 'tema.dart';
 import 'produto_visual.dart';
+import 'tema.dart';
 
 class FeiraDeps {
   FeiraDeps({
@@ -33,6 +33,17 @@ class FeiraDeps {
   DataCivil get hoje => DataCivil.doRelogio(agora());
 }
 
+class _PecaEdicao {
+  _PecaEdicao();
+
+  String chave = '';
+  int dourado = 0;
+  int prateado = 0;
+  final unitario = TextEditingController();
+
+  void dispose() => unitario.dispose();
+}
+
 class VendaTela extends StatefulWidget {
   const VendaTela({
     super.key,
@@ -54,12 +65,11 @@ class VendaTela extends StatefulWidget {
 }
 
 class VendaTelaState extends State<VendaTela> {
-  final _bruto = TextEditingController();
   final _percentual = TextEditingController(text: '0');
   final _fixo = TextEditingController(text: '0,00');
   final _taxa = TextEditingController(text: '3,36');
-  final _data = TextEditingController();
-  final Map<String, int> _qtd = {};
+  late final TextEditingController _data;
+  final List<_PecaEdicao> _pecas = [];
   String _forma = formaInicial;
   int _taxaBps = taxaInicialBps;
   int _descontoCentavos = 0;
@@ -71,81 +81,119 @@ class VendaTelaState extends State<VendaTela> {
   @override
   void initState() {
     super.initState();
+    _data = TextEditingController(text: widget.deps.hoje.iso);
     final edicao = widget.edicao;
     if (edicao != null && edicao.tipo == 'venda') {
       _id = edicao.id;
-      _bruto.text = centavosParaCampo(edicao.brutoCentavos ?? 0);
       _descontoCentavos = edicao.descontoCentavos ?? 0;
       _fixo.text = centavosParaCampo(_descontoCentavos);
       _taxaBps = edicao.taxaBps ?? taxaInicialBps;
       _taxa.text = campoPercentual(_taxaBps);
       _forma = edicao.forma ?? formaInicial;
       _data.text = edicao.data.iso;
+      final porGrupo = <String, _PecaEdicao>{};
       for (final item in edicao.itens) {
-        _qtd['${item.categoriaId}|${item.acabamento}'] = item.quantidade;
+        final chave = '${item.categoriaId}|${item.valorCompraUnitarioCentavos}';
+        final peca = porGrupo.putIfAbsent(chave, () {
+          final nova = _PecaEdicao();
+          nova.chave = chave;
+          nova.unitario.text = centavosParaCampo(item.valorVendaUnitarioCentavos);
+          return nova;
+        });
+        if (item.acabamento == acabamentoDourado) {
+          peca.dourado = item.quantidade;
+        } else {
+          peca.prateado = item.quantidade;
+        }
       }
+      _pecas.addAll(porGrupo.values);
       final bruto = edicao.brutoCentavos ?? 0;
       _percentual.text = campoPercentual(
         bruto == 0 ? 0 : ((_descontoCentavos * 10000 + bruto ~/ 2) ~/ bruto),
       );
     }
+    if (_pecas.isEmpty) {
+      _pecas.add(_PecaEdicao());
+    }
   }
 
   @override
   void dispose() {
-    _bruto.dispose();
     _percentual.dispose();
     _fixo.dispose();
     _taxa.dispose();
     _data.dispose();
+    for (final peca in _pecas) {
+      peca.dispose();
+    }
     super.dispose();
   }
 
-  int _quantidade(String categoriaId, String acabamento) =>
-      _qtd['$categoriaId|$acabamento'] ?? 0;
+  int get _quantidadePecas =>
+      _pecas.fold(0, (soma, peca) => soma + peca.dourado + peca.prateado);
 
-  int get _pecas => _qtd.values.fold(0, (soma, valor) => soma + valor);
-
-  int get _brutoCentavos => centavosDeTexto(_bruto.text) ?? 0;
+  int get _brutoCentavos {
+    var bruto = 0;
+    for (final peca in _pecas) {
+      final unitario = centavosDeTexto(peca.unitario.text) ?? 0;
+      bruto += unitario * (peca.dourado + peca.prateado);
+    }
+    return bruto;
+  }
 
   ContaVenda get _conta => LedgerRules.contaVenda(
     brutoCentavos: _brutoCentavos,
     descontoCentavos: _descontoCentavos,
     taxaBps: _taxaBps,
-    pecas: _pecas,
+    pecas: _quantidadePecas,
     forma: _forma,
   );
 
-  void _ajustar(String categoriaId, String acabamento, int delta) {
-    final estoque = LedgerRules.saldoAcabamento(
+  int _saldoLivre(String chave, String acabamento, int indice) {
+    if (chave.isEmpty) {
+      return 0;
+    }
+    final partes = chave.split('|');
+    final categoriaId = partes[0];
+    final unitario = int.parse(partes[1]);
+    var saldo = LedgerRules.saldoGrupo(
       widget.deps.store.lancamentos,
       categoriaId,
+      unitario,
       acabamento,
+      ignorarVendaId: widget.edicao?.id,
     );
+    for (var i = 0; i < _pecas.length; i++) {
+      if (i == indice || _pecas[i].chave != chave) {
+        continue;
+      }
+      saldo -= acabamento == acabamentoDourado ? _pecas[i].dourado : _pecas[i].prateado;
+    }
+    return saldo;
+  }
+
+  void _ajustar(int indice, String acabamento, int delta) {
+    final peca = _pecas[indice];
+    final estoque = _saldoLivre(peca.chave, acabamento, indice);
+    final atual = acabamento == acabamentoDourado ? peca.dourado : peca.prateado;
     final passo = LedgerRules.passo(
       estoque: estoque,
-      quantidade: _quantidade(categoriaId, acabamento),
+      quantidade: atual,
       delta: delta,
       houveDescarga: widget.deps.store.jaHouveDescarga,
     );
     setState(() {
-      _qtd['$categoriaId|$acabamento'] = passo.quantidade;
-      final chave = '$categoriaId|$acabamento';
+      if (acabamento == acabamentoDourado) {
+        peca.dourado = passo.quantidade;
+      } else {
+        peca.prateado = passo.quantidade;
+      }
+      final chave = '$indice|$acabamento';
       if (passo.aviso == null) {
         _avisosPasso.remove(chave);
       } else {
         _avisosPasso[chave] = passo.aviso!;
       }
-    });
-  }
-
-  void _aoBruto(String texto) {
-    setState(() {
-      _descontoCentavos = taxaSobreBruto(
-        centavosDeTexto(texto) ?? 0,
-        bpsDeTexto(_percentual.text),
-      );
-      _fixo.text = centavosParaCampo(_descontoCentavos);
     });
   }
 
@@ -172,54 +220,95 @@ class VendaTelaState extends State<VendaTela> {
   }
 
   void _limpar() {
-    _qtd.clear();
+    for (final peca in _pecas) {
+      peca.dispose();
+    }
+    _pecas
+      ..clear()
+      ..add(_PecaEdicao());
     _avisosPasso.clear();
-    _bruto.text = '';
     _percentual.text = '0';
     _fixo.text = '0,00';
     _descontoCentavos = 0;
     _forma = formaInicial;
     _taxaBps = taxaInicialBps;
     _taxa.text = '3,36';
-    _data.clear();
+    _data.text = widget.deps.hoje.iso;
     _id = null;
     _ocupado = false;
+  }
+
+  List<ItemVenda> _itens() {
+    final itens = <ItemVenda>[];
+    for (final peca in _pecas) {
+      if (peca.chave.isEmpty) {
+        continue;
+      }
+      final partes = peca.chave.split('|');
+      final unitarioVenda = centavosDeTexto(peca.unitario.text) ?? 0;
+      if (peca.dourado > 0) {
+        itens.add(
+          ItemVenda(
+            categoriaId: partes[0],
+            valorCompraUnitarioCentavos: int.parse(partes[1]),
+            acabamento: acabamentoDourado,
+            quantidade: peca.dourado,
+            valorVendaUnitarioCentavos: unitarioVenda,
+          ),
+        );
+      }
+      if (peca.prateado > 0) {
+        itens.add(
+          ItemVenda(
+            categoriaId: partes[0],
+            valorCompraUnitarioCentavos: int.parse(partes[1]),
+            acabamento: acabamentoPrateado,
+            quantidade: peca.prateado,
+            valorVendaUnitarioCentavos: unitarioVenda,
+          ),
+        );
+      }
+    }
+    return itens;
   }
 
   Future<void> salvar() async {
     if (_ocupado) {
       return;
     }
+    for (final peca in _pecas) {
+      final unitario = centavosDeTexto(peca.unitario.text) ?? 0;
+      if (peca.chave.isEmpty ||
+          (peca.dourado <= 0 && peca.prateado <= 0) ||
+          unitario <= 0) {
+        setState(() => _aviso = LedgerRules.fraseConferirVenda);
+        return;
+      }
+    }
     final conta = _conta;
     if (!conta.podeGravar) {
       setState(() => _aviso = conta.recusa);
       return;
     }
-    final DataCivil data;
-    if (widget.edicao == null) {
-      data = widget.deps.hoje;
-    } else {
-      final lida = DataCivil.analisar(_data.text);
-      if (lida == null) {
-        setState(() => _aviso = LedgerRules.fraseData);
-        return;
-      }
-      data = lida;
+    final itens = _itens();
+    final recusaSaldo = LedgerRules.recusaSaldoVenda(
+      lancamentos: widget.deps.store.lancamentos,
+      itens: itens,
+      ignorarVendaId: widget.edicao?.id,
+    );
+    if (recusaSaldo != null) {
+      setState(() => _aviso = recusaSaldo);
+      return;
+    }
+    final data = DataCivil.analisar(_data.text);
+    if (data == null) {
+      setState(() => _aviso = LedgerRules.fraseData);
+      return;
     }
     _ocupado = true;
     _id ??= widget.deps.novoId();
     final id = _id!;
     setState(() {});
-    final itens = [
-      for (final categoria in widget.deps.store.catalogo.categorias)
-        for (final acabamento in acabamentos)
-          if (_quantidade(categoria.id, acabamento) > 0)
-            ItemVenda(
-              categoriaId: categoria.id,
-              acabamento: acabamento,
-              quantidade: _quantidade(categoria.id, acabamento),
-            ),
-    ];
     final lancamento = Lancamento.venda(
       id: id,
       data: data,
@@ -252,6 +341,16 @@ class VendaTelaState extends State<VendaTela> {
     }
   }
 
+  String _nomeGrupo(GrupoDisponivel grupo) {
+    var nome = grupo.categoriaId;
+    for (final categoria in widget.deps.store.catalogo.categorias) {
+      if (categoria.id == grupo.categoriaId) {
+        nome = categoria.nome;
+      }
+    }
+    return '$nome · ${reais(grupo.valorCompraUnitarioCentavos)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = widget.deps.store;
@@ -263,6 +362,7 @@ class VendaTelaState extends State<VendaTela> {
       versionCodeApp: widget.deps.versionCode,
       dispensadas: widget.deps.versoesDispensadas,
     );
+    final grupos = LedgerRules.gruposDisponiveis(store.lancamentos);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -296,64 +396,30 @@ class VendaTelaState extends State<VendaTela> {
         Heroi(
           rotulo: 'Valor da venda',
           valor: reais(_brutoCentavos),
-          sub: '$_pecas peças selecionadas',
+          sub: '$_quantidadePecas peças selecionadas',
+        ),
+        CampoTexto(
+          rotulo: 'Data da venda',
+          controller: _data,
+          onChanged: (_) => setState(() {}),
+          campoKey: const Key('data-venda'),
+          data: true,
         ),
         grade(
           larga: widget.larga,
-          esquerda: Cartao(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Peças da venda',
-                        style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1ECF0),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        '$_pecas peças',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF6B5762),
-                        ),
-                      ),
-                    ),
-                  ],
+          esquerda: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < _pecas.length; i++) _cartaoPeca(i, grupos),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: const Key('adicionar-peca'),
+                  onPressed: () => setState(() => _pecas.add(_PecaEdicao())),
+                  child: const Text('+ Adicionar peça'),
                 ),
-                for (final categoria in store.catalogo.categorias)
-                  _ProdutoVenda(
-                    categoria: categoria,
-                    quantidadeDe: (acabamento) =>
-                        _quantidade(categoria.id, acabamento),
-                    estoqueDe: (acabamento) => LedgerRules.saldoAcabamento(
-                      store.lancamentos,
-                      categoria.id,
-                      acabamento,
-                    ),
-                    houveDescarga: store.jaHouveDescarga,
-                    avisoDe: (acabamento) =>
-                        _avisosPasso['${categoria.id}|$acabamento'],
-                    aoPasso: (acabamento, delta) =>
-                        _ajustar(categoria.id, acabamento, delta),
-                    restantes: LedgerRules.restantesDepoisDaVenda(
-                      store.lancamentos,
-                      categoria.id,
-                      _qtd,
-                    ),
-                  ),
-              ],
-            ),
+              ),
+            ],
           ),
           direita: Cartao(
             child: Column(
@@ -362,12 +428,6 @@ class VendaTelaState extends State<VendaTela> {
                 const Text(
                   'Fechamento',
                   style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
-                ),
-                CampoTexto(
-                  rotulo: 'Valor desta cliente (R\$)',
-                  controller: _bruto,
-                  onChanged: _aoBruto,
-                  campoKey: const Key('valor-cliente'),
                 ),
                 const Text(
                   'Pagamento',
@@ -411,14 +471,6 @@ class VendaTelaState extends State<VendaTela> {
                     ),
                   ),
                 ),
-                if (widget.edicao != null)
-                  CampoTexto(
-                    rotulo: 'Data da venda',
-                    controller: _data,
-                    onChanged: (_) => setState(() {}),
-                    campoKey: const Key('data-venda'),
-                    data: true,
-                  ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -493,6 +545,167 @@ class VendaTelaState extends State<VendaTela> {
         if (_aviso != null)
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
       ],
+    );
+  }
+
+  Widget _cartaoPeca(int indice, List<GrupoDisponivel> grupos) {
+    final peca = _pecas[indice];
+    final unitario = centavosDeTexto(peca.unitario.text) ?? 0;
+    final qtd = peca.dourado + peca.prateado;
+    final saldoD = _saldoLivre(peca.chave, acabamentoDourado, indice);
+    final saldoP = _saldoLivre(peca.chave, acabamentoPrateado, indice);
+    final tetoD = saldoD < 0 ? 0 : saldoD;
+    final tetoP = saldoP < 0 ? 0 : saldoP;
+    int? compraUnit;
+    if (peca.chave.isNotEmpty) {
+      compraUnit = int.parse(peca.chave.split('|')[1]);
+    }
+    return Cartao(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Peça ${indice + 1}',
+                  style: const TextStyle(fontFamily: 'Georgia', fontSize: 25),
+                ),
+              ),
+              if (_pecas.length > 1)
+                TextButton(
+                  onPressed: () => setState(() {
+                    _pecas.removeAt(indice).dispose();
+                  }),
+                  child: const Text('remover'),
+                ),
+            ],
+          ),
+          const Text(
+            'Peça (tipo + valor de compra)',
+            style: TextStyle(fontSize: 14, color: Color(0xFF554B51)),
+          ),
+          const SizedBox(height: 5),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFCFAFB),
+              border: Border.all(color: const Color(0xFFD7CED2)),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                key: Key('peca-grupo-$indice'),
+                isExpanded: true,
+                value: peca.chave.isEmpty ? '' : peca.chave,
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('Escolher')),
+                  for (final grupo in grupos)
+                    DropdownMenuItem(
+                      value: grupo.chave,
+                      child: Text(_nomeGrupo(grupo)),
+                    ),
+                ],
+                onChanged: (valor) {
+                  setState(() {
+                    peca.chave = valor ?? '';
+                    peca.dourado = 0;
+                    peca.prateado = 0;
+                  });
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _acabamento(
+                  indice,
+                  acabamentoDourado,
+                  peca.dourado,
+                  tetoD,
+                  saldoD,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _acabamento(
+                  indice,
+                  acabamentoPrateado,
+                  peca.prateado,
+                  tetoP,
+                  saldoP,
+                ),
+              ),
+            ],
+          ),
+          if (peca.chave.isNotEmpty) ...[
+            Text(
+              'Dourado: tinha $tetoD · vendendo ${peca.dourado} · Restam ${tetoD - peca.dourado < 0 ? 0 : tetoD - peca.dourado}',
+              key: Key('saldo-dourado-$indice'),
+            ),
+            Text(
+              'Prateado: tinha $tetoP · vendendo ${peca.prateado} · Restam ${tetoP - peca.prateado < 0 ? 0 : tetoP - peca.prateado}',
+              key: Key('saldo-prateado-$indice'),
+            ),
+          ] else
+            const Text('Escolha a peça para ver o saldo.'),
+          CampoTexto(
+            rotulo: 'Valor de venda unitário (R\$)',
+            controller: peca.unitario,
+            onChanged: (_) => setState(() {
+              _descontoCentavos = taxaSobreBruto(
+                _brutoCentavos,
+                bpsDeTexto(_percentual.text),
+              );
+              _fixo.text = centavosParaCampo(_descontoCentavos);
+            }),
+            campoKey: Key('venda-unitario-$indice'),
+          ),
+          Text(
+            'Subtotal do item: $qtd × ${reais(unitario)} = ${reais(qtd * unitario)}',
+            key: Key('subtotal-$indice'),
+          ),
+          if (compraUnit != null && unitario > 0)
+            Text(
+              'Margem por peça: ${reais(LedgerRules.margemPeca(valorVendaUnitarioCentavos: unitario, valorCompraUnitarioCentavos: compraUnit))}',
+              key: Key('margem-$indice'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _acabamento(
+    int indice,
+    String acabamento,
+    int quantidade,
+    int estoque,
+    int saldoBruto,
+  ) {
+    final ligado = LedgerRules.passo(
+      estoque: estoque,
+      quantidade: quantidade,
+      delta: 0,
+      houveDescarga: widget.deps.store.jaHouveDescarga,
+    ).maisLigado;
+    return VarianteProduto(
+      acabamento: acabamento,
+      quantidade: quantidade,
+      menosKey: Key('menos-$indice-$acabamento'),
+      maisKey: Key('mais-$indice-$acabamento'),
+      quantidadeKey: Key('qtd-$indice-$acabamento'),
+      aoMenos: () => _ajustar(indice, acabamento, -1),
+      aoMais: () => _ajustar(indice, acabamento, 1),
+      maisLigado: ligado,
+      detalhe: LedgerRules.mostrarEstoqueZerado(
+            houveDescarga: widget.deps.store.jaHouveDescarga,
+            estoque: saldoBruto,
+          )
+          ? LedgerRules.fraseEstoqueZerado
+          : '${estoque - quantidade} rest.',
+      aviso: _avisosPasso['$indice|$acabamento'],
     );
   }
 }
@@ -585,113 +798,6 @@ class _AvisoVersao extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ProdutoVenda extends StatelessWidget {
-  const _ProdutoVenda({
-    required this.categoria,
-    required this.quantidadeDe,
-    required this.estoqueDe,
-    required this.houveDescarga,
-    required this.avisoDe,
-    required this.aoPasso,
-    required this.restantes,
-  });
-
-  final Categoria categoria;
-  final int Function(String acabamento) quantidadeDe;
-  final int Function(String acabamento) estoqueDe;
-  final bool houveDescarga;
-  final String? Function(String acabamento) avisoDe;
-  final void Function(String acabamento, int delta) aoPasso;
-  final int restantes;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: fio)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          IdentidadeProduto(
-            categoriaId: categoria.id,
-            nome: categoria.nome,
-            detalhe: '$restantes restantes após a venda',
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var i = 0; i < acabamentos.length; i++) ...[
-                if (i > 0) const SizedBox(width: 10),
-                Expanded(
-                  child: _Acabamento(
-                    categoriaId: categoria.id,
-                    acabamento: acabamentos[i],
-                    quantidade: quantidadeDe(acabamentos[i]),
-                    estoque: estoqueDe(acabamentos[i]),
-                    houveDescarga: houveDescarga,
-                    aviso: avisoDe(acabamentos[i]),
-                    aoPasso: (delta) => aoPasso(acabamentos[i], delta),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Acabamento extends StatelessWidget {
-  const _Acabamento({
-    required this.categoriaId,
-    required this.acabamento,
-    required this.quantidade,
-    required this.estoque,
-    required this.houveDescarga,
-    required this.aviso,
-    required this.aoPasso,
-  });
-
-  final String categoriaId;
-  final String acabamento;
-  final int quantidade;
-  final int estoque;
-  final bool houveDescarga;
-  final String? aviso;
-  final ValueChanged<int> aoPasso;
-
-  @override
-  Widget build(BuildContext context) {
-    final ligado = LedgerRules.passo(
-      estoque: estoque,
-      quantidade: quantidade,
-      delta: 0,
-      houveDescarga: houveDescarga,
-    ).maisLigado;
-    return VarianteProduto(
-      acabamento: acabamento,
-      quantidade: quantidade,
-      menosKey: Key('menos-$categoriaId-$acabamento'),
-      maisKey: Key('mais-$categoriaId-$acabamento'),
-      quantidadeKey: Key('qtd-$categoriaId-$acabamento'),
-      aoMenos: () => aoPasso(-1),
-      aoMais: () => aoPasso(1),
-      maisLigado: ligado,
-      detalhe:
-          LedgerRules.mostrarEstoqueZerado(
-            houveDescarga: houveDescarga,
-            estoque: estoque,
-          )
-          ? LedgerRules.fraseEstoqueZerado
-          : '${estoque - quantidade} rest.',
-      aviso: aviso,
     );
   }
 }

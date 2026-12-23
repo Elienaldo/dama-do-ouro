@@ -6,9 +6,27 @@ import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import '../store/memoria_livro.dart';
-import 'tema.dart';
 import 'produto_visual.dart';
+import 'tema.dart';
 import 'venda_tela.dart';
+
+class _LoteEdicao {
+  _LoteEdicao()
+    : busca = TextEditingController(),
+      valor = TextEditingController();
+
+  String categoriaId = '';
+  final TextEditingController busca;
+  final TextEditingController valor;
+  int dourado = 0;
+  int prateado = 0;
+  bool aberto = false;
+
+  void dispose() {
+    busca.dispose();
+    valor.dispose();
+  }
+}
 
 class CompraTela extends StatefulWidget {
   const CompraTela({
@@ -29,9 +47,8 @@ class CompraTela extends StatefulWidget {
 }
 
 class CompraTelaState extends State<CompraTela> {
-  final Map<String, TextEditingController> _valores = {};
-  final Map<String, int> _qtd = {};
   late final TextEditingController _data;
+  final List<_LoteEdicao> _lotes = [];
   String? _aviso;
   bool _ocupado = false;
   String? _id;
@@ -40,51 +57,83 @@ class CompraTelaState extends State<CompraTela> {
   void initState() {
     super.initState();
     _data = TextEditingController(text: widget.deps.hoje.iso);
-    for (final categoria in widget.deps.store.catalogo.categorias) {
-      _valores[categoria.id] = TextEditingController(text: '0,00');
-    }
     final edicao = widget.edicao;
     if (edicao != null && edicao.tipo == 'compra') {
       _id = edicao.id;
       _data.text = edicao.data.iso;
       for (final linha in edicao.linhas) {
-        _valores[linha.categoriaId]?.text = centavosParaCampo(
-          linha.valorCentavos,
-        );
-        _qtd['${linha.categoriaId}|$acabamentoDourado'] = linha.dourado;
-        _qtd['${linha.categoriaId}|$acabamentoPrateado'] = linha.prateado;
+        final lote = _LoteEdicao();
+        lote.categoriaId = linha.categoriaId;
+        lote.busca.text = _nomeDe(linha.categoriaId);
+        lote.valor.text = centavosParaCampo(linha.valorUnitarioCentavos);
+        lote.dourado = linha.qtdDourado;
+        lote.prateado = linha.qtdPrateado;
+        _lotes.add(lote);
       }
+    }
+    if (_lotes.isEmpty) {
+      _lotes.add(_LoteEdicao());
     }
   }
 
   @override
   void dispose() {
-    for (final controller in _valores.values) {
-      controller.dispose();
-    }
     _data.dispose();
+    for (final lote in _lotes) {
+      lote.dispose();
+    }
     super.dispose();
   }
 
-  int _quantidade(String categoriaId, String acabamento) =>
-      _qtd['$categoriaId|$acabamento'] ?? 0;
-
-  int get _totalCentavos => _valores.values.fold(
-    0,
-    (soma, controller) => soma + (centavosDeTexto(controller.text) ?? 0),
-  );
-
-  int get _pecas => _qtd.values.fold(0, (soma, valor) => soma + valor);
+  String _nomeDe(String categoriaId) {
+    for (final categoria in widget.deps.store.catalogo.categorias) {
+      if (categoria.id == categoriaId) {
+        return categoria.nome;
+      }
+    }
+    return categoriaId;
+  }
 
   List<LinhaCompra> get _linhas => [
-    for (final categoria in widget.deps.store.catalogo.categorias)
+    for (final lote in _lotes)
       LinhaCompra(
-        categoriaId: categoria.id,
-        valorCentavos: centavosDeTexto(_valores[categoria.id]!.text) ?? 0,
-        dourado: _quantidade(categoria.id, acabamentoDourado),
-        prateado: _quantidade(categoria.id, acabamentoPrateado),
+        categoriaId: lote.categoriaId,
+        valorUnitarioCentavos: centavosDeTexto(lote.valor.text) ?? 0,
+        qtdDourado: lote.dourado,
+        qtdPrateado: lote.prateado,
       ),
   ];
+
+  int get _pecas => _linhas.fold(0, (soma, linha) => soma + linha.quantidade);
+
+  int get _totalCentavos =>
+      _linhas.fold(0, (soma, linha) => soma + linha.valorTotalCentavos);
+
+  void _escolherTipo(int indice, Categoria categoria) {
+    setState(() {
+      _lotes[indice].categoriaId = categoria.id;
+      _lotes[indice].busca.text = categoria.nome;
+      _lotes[indice].aberto = false;
+    });
+  }
+
+  void _criarTipo(int indice) {
+    final nome = _lotes[indice].busca.text.trim();
+    if (nome.isEmpty) {
+      return;
+    }
+    final usados = widget.deps.store.catalogo.categorias
+        .map((categoria) => categoria.id)
+        .toSet();
+    final categoria = Categoria(idEstavel(nome, usados), nome);
+    widget.deps.store.salvarCatalogo(
+      Catalogo(
+        categorias: [...widget.deps.store.catalogo.categorias, categoria],
+        tipos: widget.deps.store.catalogo.tipos,
+      ),
+    );
+    _escolherTipo(indice, categoria);
+  }
 
   Future<void> salvar() async {
     if (_ocupado) {
@@ -114,10 +163,12 @@ class CompraTelaState extends State<CompraTela> {
         _ocupado = false;
         _id = null;
         _aviso = LedgerRules.fraseCompraSalva;
-        _qtd.clear();
-        for (final controller in _valores.values) {
-          controller.text = '0,00';
+        for (final lote in _lotes) {
+          lote.dispose();
         }
+        _lotes
+          ..clear()
+          ..add(_LoteEdicao());
         _data.text = widget.deps.hoje.iso;
       });
       widget.aoSalvarEdicao?.call();
@@ -150,91 +201,59 @@ class CompraTelaState extends State<CompraTela> {
           valor: reais(_totalCentavos),
           sub: '$_pecas peças no lote',
         ),
-        grade(
-          larga: widget.larga,
-          esquerda: Cartao(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Peças do lote',
-                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
-                ),
-                for (final categoria in store.catalogo.categorias)
-                  _CategoriaCompra(
-                    categoria: categoria,
-                    valor: _valores[categoria.id]!,
-                    dourado: _quantidade(categoria.id, acabamentoDourado),
-                    prateado: _quantidade(categoria.id, acabamentoPrateado),
-                    aoValor: () => setState(() {}),
-                    aoPasso: (acabamento, delta) {
-                      final chave = '${categoria.id}|$acabamento';
-                      final atual = _qtd[chave] ?? 0;
-                      setState(
-                        () =>
-                            _qtd[chave] = atual + delta < 0 ? 0 : atual + delta,
-                      );
-                    },
-                  ),
-              ],
-            ),
+        CampoTexto(
+          rotulo: 'Data da compra',
+          controller: _data,
+          onChanged: (_) => setState(() {}),
+          campoKey: const Key('data-compra'),
+          data: true,
+        ),
+        for (var i = 0; i < _lotes.length; i++) _cartaoLote(i, store.catalogo),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: const Key('adicionar-lote'),
+            onPressed: () => setState(() => _lotes.add(_LoteEdicao())),
+            child: const Text('+ Adicionar lote'),
           ),
-          direita: Cartao(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Pagamento do lote',
-                  style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
-                ),
-                CampoTexto(
-                  rotulo: 'Data do pagamento',
-                  controller: _data,
-                  onChanged: (_) => setState(() {}),
-                  campoKey: const Key('data-compra'),
-                  data: true,
-                ),
-                const Text(
-                  'Informe o valor total de cada categoria e distribua as peças entre os acabamentos.',
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.only(top: 14),
-                  decoration: const BoxDecoration(
-                    border: Border(top: BorderSide(color: fio)),
+        ),
+        Cartao(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Expanded(child: Text('Total de peças')),
+                  Text('$_pecas', key: const Key('compra-total-pecas')),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Expanded(child: Text('Valor total da compra')),
+                  Text(
+                    reais(_totalCentavos),
+                    key: const Key('compra-valor-total'),
+                    style: const TextStyle(
+                      fontFamily: 'Georgia',
+                      fontSize: 26,
+                      color: vinho,
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Total',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      Text(
-                        reais(_totalCentavos),
-                        style: const TextStyle(
-                          fontFamily: 'Georgia',
-                          fontSize: 26,
-                          color: vinho,
-                        ),
-                      ),
-                    ],
-                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                key: const Key('salvar-compra'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: vinho,
+                  foregroundColor: const Color(0xFFFFFFFF),
+                  minimumSize: const Size.fromHeight(48),
                 ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  key: const Key('salvar-compra'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: vinho,
-                    foregroundColor: const Color(0xFFFFFFFF),
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  onPressed: _ocupado ? null : salvar,
-                  child: const Text('Salvar compra'),
-                ),
-              ],
-            ),
+                onPressed: _ocupado ? null : salvar,
+                child: const Text('Salvar compra'),
+              ),
+            ],
           ),
         ),
         if (_aviso != null)
@@ -242,88 +261,105 @@ class CompraTelaState extends State<CompraTela> {
       ],
     );
   }
-}
 
-class _CategoriaCompra extends StatelessWidget {
-  const _CategoriaCompra({
-    required this.categoria,
-    required this.valor,
-    required this.dourado,
-    required this.prateado,
-    required this.aoValor,
-    required this.aoPasso,
-  });
-
-  final Categoria categoria;
-  final TextEditingController valor;
-  final int dourado;
-  final int prateado;
-  final VoidCallback aoValor;
-  final void Function(String acabamento, int delta) aoPasso;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: fio)),
-      ),
+  Widget _cartaoLote(int indice, Catalogo catalogo) {
+    final lote = _lotes[indice];
+    final achados = LedgerRules.buscarTipos(catalogo, lote.busca.text);
+    final criar = LedgerRules.oferecerCriarTipo(catalogo, lote.busca.text);
+    final unitario = centavosDeTexto(lote.valor.text) ?? 0;
+    final qtd = lote.dourado + lote.prateado;
+    return Cartao(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(
-                child: IdentidadeProduto(
-                  categoriaId: categoria.id,
-                  nome: categoria.nome,
-                  detalhe: 'Valor da categoria',
+                child: Text(
+                  'Lote ${indice + 1}',
+                  style: const TextStyle(fontFamily: 'Georgia', fontSize: 25),
                 ),
               ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 96,
-                child: Semantics(
-                  label: 'Valor em reais de ${categoria.nome}',
-                  child: TextField(
-                    key: Key('valor-${categoria.id}'),
-                    controller: valor,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => aoValor(),
-                    decoration: const InputDecoration(
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 11,
-                      ),
-                    ),
-                  ),
+              if (_lotes.length > 1)
+                TextButton(
+                  onPressed: () => setState(() {
+                    _lotes.removeAt(indice).dispose();
+                  }),
+                  child: const Text('remover'),
+                ),
+            ],
+          ),
+          CampoTexto(
+            rotulo: 'Tipo de peça (seletor com busca)',
+            controller: lote.busca,
+            teclado: TextInputType.text,
+            onChanged: (_) => setState(() => lote.aberto = true),
+            campoKey: Key('lote-busca-$indice'),
+          ),
+          if (lote.aberto) ...[
+            for (final categoria in achados)
+              TextButton(
+                key: Key('lote-opcao-$indice-${categoria.id}'),
+                onPressed: () => _escolherTipo(indice, categoria),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(categoria.nome),
+                ),
+              ),
+            if (criar)
+              TextButton(
+                key: Key('lote-criar-$indice'),
+                onPressed: () => _criarTipo(indice),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Criar “${lote.busca.text.trim()}”'),
+                ),
+              ),
+          ],
+          CampoTexto(
+            rotulo: 'Valor unitário de compra (R\$)',
+            controller: lote.valor,
+            onChanged: (_) => setState(() {}),
+            campoKey: Key('lote-unitario-$indice'),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: VarianteProduto(
+                  acabamento: acabamentoDourado,
+                  quantidade: lote.dourado,
+                  menosKey: Key('compra-menos-$indice-dourado'),
+                  maisKey: Key('compra-mais-$indice-dourado'),
+                  quantidadeKey: Key('compra-qtd-$indice-dourado'),
+                  aoMenos: () => setState(() {
+                    lote.dourado = lote.dourado > 0 ? lote.dourado - 1 : 0;
+                  }),
+                  aoMais: () => setState(() => lote.dourado += 1),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: VarianteProduto(
+                  acabamento: acabamentoPrateado,
+                  quantidade: lote.prateado,
+                  menosKey: Key('compra-menos-$indice-prateado'),
+                  maisKey: Key('compra-mais-$indice-prateado'),
+                  quantidadeKey: Key('compra-qtd-$indice-prateado'),
+                  aoMenos: () => setState(() {
+                    lote.prateado = lote.prateado > 0 ? lote.prateado - 1 : 0;
+                  }),
+                  aoMais: () => setState(() => lote.prateado += 1),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _passo(acabamentoDourado, dourado)),
-              const SizedBox(width: 10),
-              Expanded(child: _passo(acabamentoPrateado, prateado)),
-            ],
+          const SizedBox(height: 8),
+          Text(
+            'Total do lote: $qtd peças · ${reais(qtd * unitario)}',
+            key: Key('lote-total-$indice'),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _passo(String acabamento, int quantidade) {
-    return VarianteProduto(
-      acabamento: acabamento,
-      quantidade: quantidade,
-      menosKey: Key('compra-menos-${categoria.id}-$acabamento'),
-      maisKey: Key('compra-mais-${categoria.id}-$acabamento'),
-      quantidadeKey: Key('compra-qtd-${categoria.id}-$acabamento'),
-      aoMenos: () => aoPasso(acabamento, -1),
-      aoMais: () => aoPasso(acabamento, 1),
     );
   }
 }

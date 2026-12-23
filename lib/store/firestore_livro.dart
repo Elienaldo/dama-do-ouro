@@ -28,13 +28,9 @@ class FirestoreLivro extends MemoriaLivro {
   }
 
   void _ouvir() {
-    _db.collection('lancamentos').snapshots(includeMetadataChanges: true).listen((snap) {
-      final remotos = <String, Lancamento>{};
-      for (final doc in snap.docs) {
-        remotos[doc.id] = Lancamento.fromMap(doc.id, Map<String, Object?>.from(doc.data()));
-      }
-      aplicarSnapshotRemoto(remotos, vindoDoServidor: !snap.metadata.isFromCache);
-    }, onError: (_) {});
+    _ouvirColecao('compras');
+    _ouvirColecao('vendas');
+    _ouvirColecao('custos');
     _db.doc('config/reparticao').snapshots().listen((snap) {
       if (!snap.exists || snap.data() == null) {
         reparticao = null;
@@ -58,12 +54,28 @@ class FirestoreLivro extends MemoriaLivro {
     }, onError: (_) {});
   }
 
+  void _ouvirColecao(String colecao) {
+    _db.collection(colecao).snapshots(includeMetadataChanges: true).listen((snap) {
+      final remotos = <String, Lancamento>{};
+      for (final doc in snap.docs) {
+        remotos[doc.id] = Lancamento.fromColecao(
+          colecao,
+          doc.id,
+          Map<String, Object?>.from(doc.data()),
+        );
+      }
+      aplicarSnapshotColecao(colecao, remotos, vindoDoServidor: !snap.metadata.isFromCache);
+    }, onError: (_) {});
+  }
+
   @override
   Future<void> salvar(Lancamento lancamento) async {
     await super.salvar(lancamento);
     await _persistirSombra();
     unawaited(
-      _db.collection('lancamentos').doc(lancamento.id).set(Map<String, dynamic>.from(lancamento.toMap())).then(
+      _db.collection(_colecaoDe(lancamento.tipo)).doc(lancamento.id).set(
+        Map<String, dynamic>.from(lancamento.toMap()),
+      ).then(
         (_) => confirmarNoServidor(lancamento.id, lancamento),
         onError: (Object _) => aplicarRecusa(lancamento.id),
       ),
@@ -72,9 +84,13 @@ class FirestoreLivro extends MemoriaLivro {
 
   @override
   Future<void> apagar(String id) async {
+    final atual = lancamentos.where((item) => item.id == id);
+    final tipo = atual.isEmpty ? null : atual.first.tipo;
     await super.apagar(id);
     await _persistirSombra();
-    unawaited(_db.collection('lancamentos').doc(id).delete());
+    if (tipo != null) {
+      unawaited(_db.collection(_colecaoDe(tipo)).doc(id).delete());
+    }
   }
 
   @override
@@ -96,6 +112,19 @@ class FirestoreLivro extends MemoriaLivro {
   void aplicarRecusa(String id) {
     super.aplicarRecusa(id);
     unawaited(_persistirSombra());
+  }
+
+  String _colecaoDe(String tipo) {
+    switch (tipo) {
+      case 'compra':
+        return 'compras';
+      case 'venda':
+        return 'vendas';
+      case 'custo':
+        return 'custos';
+      default:
+        throw StateError('tipo desconhecido: $tipo');
+    }
   }
 
   Future<void> _persistirSombra() async {
