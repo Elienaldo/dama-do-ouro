@@ -169,18 +169,23 @@ void main() {
     expect(tester.widget<DropdownButton<String>>(find.byKey(const Key('forma'))).value, 'Crédito à vista');
   });
 
-  testWidgets('critério 32: o resumo do dia lista ações e fecha', (tester) async {
+  testWidgets('critério 32: o resumo do dia é só informativo e fecha', (tester) async {
     final loja = await lojaComGrupo(dourado: 5, prateado: 0);
     await loja.salvar(vendaDe(id: 'v1', quantidade: 2, bruto: 1600, vendaUnitario: 800, liquido: 1600));
     await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
     await tester.tap(find.text('Resumo do dia'));
     await tester.pumpAndSettle();
+    final dialogo = find.byType(AlertDialog);
     expect(find.text('Vendas registradas'), findsOneWidget);
     expect(find.text('Peças vendidas'), findsOneWidget);
     expect(find.text('Vendas líquidas'), findsOneWidget);
-    expect(find.text('Corrigir'), findsWidgets);
-    expect(find.text('Cancelar'), findsWidgets);
-    expect(find.text('Apagar'), findsWidgets);
+    expect(find.descendant(of: dialogo, matching: find.textContaining('venda')), findsWidgets);
+    expect(find.descendant(of: dialogo, matching: find.text('Corrigir')), findsNothing);
+    expect(find.descendant(of: dialogo, matching: find.text('Cancelar')), findsNothing);
+    expect(find.descendant(of: dialogo, matching: find.text('Apagar')), findsNothing);
+    expect(find.byKey(const Key('resumo-corrigir-v1')), findsNothing);
+    expect(find.byKey(const Key('resumo-cancelar-v1')), findsNothing);
+    expect(find.byKey(const Key('resumo-apagar-v1')), findsNothing);
     await tester.tap(find.bySemanticsLabel('Fechar'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);

@@ -84,6 +84,8 @@ class VendaTelaState extends State<VendaTela> {
   bool _ocupado = false;
   String? _aviso;
   final Map<String, String> _avisosPasso = {};
+  final _listaPecas = GlobalKey();
+  final _focoPecas = FocusNode();
 
   @override
   void initState() {
@@ -132,6 +134,7 @@ class VendaTelaState extends State<VendaTela> {
     _fixo.dispose();
     _taxa.dispose();
     _data.dispose();
+    _focoPecas.dispose();
     for (final peca in _pecas) {
       peca.dispose();
     }
@@ -395,6 +398,7 @@ class VendaTelaState extends State<VendaTela> {
       });
       avisar(context, LedgerRules.fraseVendaSalva);
       widget.aoSalvarEdicao?.call();
+      prepararProximoLancamento(chavePecas: _listaPecas, focoPecas: _focoPecas);
     } on FalhaLocal {
       if (!mounted) {
         return;
@@ -704,33 +708,37 @@ class VendaTelaState extends State<VendaTela> {
             style: TextStyle(fontSize: 14, color: Color(0xFF554B51)),
           ),
           const SizedBox(height: 5),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFCFAFB),
-              border: Border.all(color: const Color(0xFFD7CED2)),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                key: Key('peca-grupo-$indice'),
-                isExpanded: true,
-                value: peca.chave.isEmpty ? '' : peca.chave,
-                items: [
-                  const DropdownMenuItem(value: '', child: Text('Escolher')),
-                  for (final grupo in grupos)
-                    DropdownMenuItem(
-                      value: grupo.chave,
-                      child: Text(_nomeGrupo(grupo)),
-                    ),
-                ],
-                onChanged: (valor) {
-                  setState(() {
-                    peca.chave = valor ?? '';
-                    peca.dourado = 0;
-                    peca.prateado = 0;
-                  });
-                },
+          Focus(
+            key: indice == 0 ? _listaPecas : null,
+            focusNode: indice == 0 ? _focoPecas : null,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFCFAFB),
+                border: Border.all(color: const Color(0xFFD7CED2)),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  key: Key('peca-grupo-$indice'),
+                  isExpanded: true,
+                  value: peca.chave.isEmpty ? '' : peca.chave,
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('Escolher')),
+                    for (final grupo in grupos)
+                      DropdownMenuItem(
+                        value: grupo.chave,
+                        child: Text(_nomeGrupo(grupo)),
+                      ),
+                  ],
+                  onChanged: (valor) {
+                    setState(() {
+                      peca.chave = valor ?? '';
+                      peca.dourado = 0;
+                      peca.prateado = 0;
+                    });
+                  },
+                ),
               ),
             ),
           ),

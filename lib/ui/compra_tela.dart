@@ -57,6 +57,7 @@ class CompraTelaState extends State<CompraTela> {
   String? _aviso;
   bool _ocupado = false;
   String? _id;
+  final _listaPecas = GlobalKey();
 
   @override
   void initState() {
@@ -212,6 +213,7 @@ class CompraTelaState extends State<CompraTela> {
       });
       avisar(context, LedgerRules.fraseCompraSalva);
       widget.aoSalvarEdicao?.call();
+      prepararProximoLancamento(chavePecas: _listaPecas);
     } on FalhaLocal {
       if (!mounted) {
         return;
@@ -371,12 +373,15 @@ class CompraTelaState extends State<CompraTela> {
               ),
             ],
           ),
-          CampoTexto(
-            rotulo: 'Tipo de peça (seletor com busca)',
-            controller: lote.busca,
-            teclado: TextInputType.text,
-            onChanged: (_) => setState(() => lote.aberto = true),
-            campoKey: Key('lote-busca-$indice'),
+          KeyedSubtree(
+            key: indice == 0 ? _listaPecas : null,
+            child: CampoTexto(
+              rotulo: 'Tipo de peça (seletor com busca)',
+              controller: lote.busca,
+              teclado: TextInputType.text,
+              onChanged: (_) => setState(() => lote.aberto = true),
+              campoKey: Key('lote-busca-$indice'),
+            ),
           ),
           if (lote.aberto) ...[
             for (final categoria in achados)

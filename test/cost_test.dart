@@ -1,4 +1,6 @@
+import 'package:dama_do_ouro/domain/data_civil.dart';
 import 'package:dama_do_ouro/domain/dinheiro.dart';
+import 'package:dama_do_ouro/domain/lancamento.dart';
 import 'package:dama_do_ouro/domain/ledger_rules.dart';
 import 'package:dama_do_ouro/store/memoria_livro.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,11 +59,112 @@ void main() {
     await tester.pump();
     expect(find.text('Informe o valor da despesa.'), findsWidgets);
     expect(loja.lancamentos.where((item) => item.tipo == 'custo'), isEmpty);
+    await tester.ensureVisible(find.byKey(const Key('tipo-material')));
     await tester.tap(find.byKey(const Key('tipo-material')));
     await tester.enterText(find.byKey(const Key('custo-valor')), '0');
     await tester.tap(find.byKey(const Key('salvar-custo')));
     await tester.pump();
     expect(loja.lancamentos.where((item) => item.tipo == 'custo'), isEmpty);
+  });
+
+  testWidgets('a tela de custo lista os custos com Corrigir e Apagar', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(
+      Lancamento.custo(
+        id: 'frete-1',
+        data: const DataCivil(2026, 12, 20),
+        tipoDespesaId: 'frete',
+        valorCentavos: 18000,
+      ),
+    );
+    await _abrir(tester, loja);
+    expect(find.byKey(const Key('custo-salvo-frete-1')), findsOneWidget);
+    expect(find.byKey(const Key('custo-corrigir-frete-1')), findsOneWidget);
+    expect(find.byKey(const Key('custo-apagar-frete-1')), findsOneWidget);
+    expect(find.byKey(const Key('custo-cancelar-frete-1')), findsNothing);
+    expect(find.textContaining('custo'), findsWidgets);
+  });
+
+  testWidgets('corrigir custo carrega o formulário e grava o mesmo id', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(
+      Lancamento.custo(
+        id: 'frete-1',
+        data: const DataCivil(2026, 12, 20),
+        tipoDespesaId: 'frete',
+        valorCentavos: 18000,
+      ),
+    );
+    await _abrir(tester, loja);
+    await tester.ensureVisible(find.byKey(const Key('custo-corrigir-frete-1')));
+    await tester.tap(find.byKey(const Key('custo-corrigir-frete-1')));
+    await tester.pump();
+    expect(tester.widget<ChoiceChip>(find.byKey(const Key('tipo-frete'))).selected, isTrue);
+    expect(tester.widget<TextField>(find.byKey(const Key('custo-valor'))).controller!.text, '180,00');
+    await tester.enterText(find.byKey(const Key('custo-valor')), '200,00');
+    await tester.ensureVisible(find.byKey(const Key('salvar-custo')));
+    await tester.tap(find.byKey(const Key('salvar-custo')));
+    await tester.pump();
+    await tester.pump();
+    expect(loja.custos, hasLength(1));
+    expect(loja.custos.single.id, 'frete-1');
+    expect(loja.custos.single.valorCentavos, 20000);
+  });
+
+  testWidgets('apagar custo pede confirmação e remove da lista', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(
+      Lancamento.custo(
+        id: 'frete-1',
+        data: const DataCivil(2026, 12, 20),
+        tipoDespesaId: 'frete',
+        valorCentavos: 18000,
+      ),
+    );
+    await _abrir(tester, loja);
+    await tester.ensureVisible(find.byKey(const Key('custo-apagar-frete-1')));
+    await tester.tap(find.byKey(const Key('custo-apagar-frete-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Apagar este lançamento? Não tem como desfazer.'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancelar').last);
+    await tester.pumpAndSettle();
+    expect(loja.contemId('frete-1'), isTrue);
+    await tester.tap(find.byKey(const Key('custo-apagar-frete-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Apagar').last);
+    await tester.pumpAndSettle();
+    expect(loja.contemId('frete-1'), isFalse);
+    expect(find.byKey(const Key('custo-salvo-frete-1')), findsNothing);
+  });
+
+  testWidgets('apagar o custo em edição limpa o formulário e não recria o documento', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(
+      Lancamento.custo(
+        id: 'frete-1',
+        data: const DataCivil(2026, 12, 20),
+        tipoDespesaId: 'frete',
+        valorCentavos: 18000,
+      ),
+    );
+    await _abrir(tester, loja);
+    await tester.ensureVisible(find.byKey(const Key('custo-corrigir-frete-1')));
+    await tester.tap(find.byKey(const Key('custo-corrigir-frete-1')));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byKey(const Key('custo-valor'))).controller!.text, '180,00');
+    await tester.ensureVisible(find.byKey(const Key('custo-apagar-frete-1')));
+    await tester.tap(find.byKey(const Key('custo-apagar-frete-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Apagar').last);
+    await tester.pumpAndSettle();
+    expect(loja.contemId('frete-1'), isFalse);
+    expect(tester.widget<TextField>(find.byKey(const Key('custo-valor'))).controller!.text, isEmpty);
+    expect(tester.widget<ChoiceChip>(find.byKey(const Key('tipo-frete'))).selected, isFalse);
+    await tester.ensureVisible(find.byKey(const Key('salvar-custo')));
+    await tester.tap(find.byKey(const Key('salvar-custo')));
+    await tester.pump();
+    expect(loja.contemId('frete-1'), isFalse);
+    expect(loja.custos, isEmpty);
   });
 }
 

@@ -6,6 +6,7 @@ import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import '../store/memoria_livro.dart';
+import 'acoes_lancamento.dart';
 import 'tema.dart';
 import 'venda_tela.dart';
 
@@ -15,11 +16,15 @@ class CustoTela extends StatefulWidget {
     required this.deps,
     this.edicao,
     this.aoSalvarEdicao,
+    this.aoCorrigir,
+    this.aoApagar,
   });
 
   final FeiraDeps deps;
   final Lancamento? edicao;
   final VoidCallback? aoSalvarEdicao;
+  final void Function(Lancamento lancamento)? aoCorrigir;
+  final Future<void> Function(Lancamento lancamento)? aoApagar;
 
   @override
   State<CustoTela> createState() => CustoTelaState();
@@ -162,10 +167,9 @@ class CustoTelaState extends State<CustoTela> {
 
   @override
   Widget build(BuildContext context) {
-    final tipos = widget.deps.store.catalogo.tipos;
-    final refs = widget.deps.store.lancamentos.map(
-      (lancamento) => lancamento.ref,
-    );
+    final store = widget.deps.store;
+    final tipos = store.catalogo.tipos;
+    final refs = store.lancamentos.map((lancamento) => lancamento.ref);
     var subtitulo = '';
     for (final tipo in tipos) {
       if (tipo.id == _tipoId) {
@@ -337,6 +341,31 @@ class CustoTelaState extends State<CustoTela> {
                   ),
               ],
             ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Cartao(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Custos salvos',
+                style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+              ),
+              if (store.custos.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text('Nenhum custo salvo ainda.'),
+                ),
+              for (final custo in store.custos)
+                AcoesLancamento(
+                  chaveCartao: Key('custo-salvo-${custo.id}'),
+                  lancamento: custo.lancamento,
+                  prefixo: 'custo-',
+                  aoCorrigir: () => widget.aoCorrigir?.call(custo.lancamento),
+                  aoApagar: () => widget.aoApagar?.call(custo.lancamento),
+                ),
+            ],
           ),
         ),
       ],

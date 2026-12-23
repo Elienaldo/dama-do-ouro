@@ -306,9 +306,12 @@ class FeiraShellState extends State<FeiraShell> {
         );
       case 4:
         return CustoTela(
+          key: ValueKey(edicao?.tipo == 'custo' ? edicao!.id : 'novo-custo'),
           deps: deps,
           edicao: edicao?.tipo == 'custo' ? edicao : null,
           aoSalvarEdicao: () => setState(() => _edicao = null),
+          aoCorrigir: corrigir,
+          aoApagar: pedirApagar,
         );
       default:
         return const SizedBox.shrink();
@@ -335,23 +338,7 @@ class FeiraShellState extends State<FeiraShell> {
                     _par('Peças vendidas', '${resumo.pecas}'),
                     _par('Vendas líquidas', reais(resumo.liquidasCentavos)),
                     for (final lancamento in resumo.lancamentos)
-                      AcoesLancamento(
-                        chaveCartao: Key('resumo-venda-${lancamento.id}'),
-                        lancamento: lancamento,
-                        prefixo: 'resumo-',
-                        aoCorrigir: () {
-                          Navigator.pop(context);
-                          corrigir(lancamento);
-                        },
-                        aoCancelar: () async {
-                          Navigator.pop(context);
-                          await pedirCancelar(lancamento);
-                        },
-                        aoApagar: () async {
-                          Navigator.pop(context);
-                          await pedirApagar(lancamento);
-                        },
-                      ),
+                      _itemResumo(lancamento),
                   ],
                 ),
               ),
@@ -503,6 +490,31 @@ class _Barra extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _itemResumo(Lancamento lancamento) {
+  final cancelada = lancamento.tipo == 'venda' && lancamento.cancelada;
+  return Padding(
+    key: Key('resumo-venda-${lancamento.id}'),
+    padding: const EdgeInsets.only(top: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          detalheLancamento(lancamento),
+          style: TextStyle(
+            color: cancelada ? muted : tinta,
+            decoration: cancelada ? TextDecoration.lineThrough : null,
+          ),
+        ),
+        if (cancelada)
+          Text(
+            'Cancelada · ${lancamento.motivoCancelamento}',
+            style: const TextStyle(color: muted),
+          ),
+      ],
+    ),
+  );
 }
 
 Widget _par(String rotulo, String valor) {

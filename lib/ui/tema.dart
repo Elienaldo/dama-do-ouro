@@ -244,6 +244,23 @@ void avisar(BuildContext context, String texto) {
     );
 }
 
+void prepararProximoLancamento({
+  required GlobalKey chavePecas,
+  FocusNode? focoPecas,
+}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final contexto = chavePecas.currentContext;
+    if (contexto != null && contexto.mounted) {
+      Scrollable.ensureVisible(contexto, alignment: 0);
+    }
+    if (focoPecas != null && focoPecas.canRequestFocus) {
+      focoPecas.requestFocus();
+    }
+  });
+}
+
 class CampoTexto extends StatelessWidget {
   const CampoTexto({
     super.key,
