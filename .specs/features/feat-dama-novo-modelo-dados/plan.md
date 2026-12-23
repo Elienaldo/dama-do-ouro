@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-23 - user: "A + Os testes relacionados as telas que serão alteradas, devem ser recriados pois os existentes não devem ser efetivos."
 **Settled mid-build:** none
-**Review:**
+**Review:** sent at 31c82e1
 **Fix pass:**
 **Break the plan:** round 1 - critical: 4 - repartição passa a usar lucro real (critério 52); correção devolve o saldo da própria venda e o salvar revalida o grupo (critérios 29 e 39); compras do período multiplicam unitário pela quantidade (critério 50); sombra e descarga cobrem as três coleções (critérios 64 e 77). High: venda recusada continua na cópia local com o aviso, como hoje; catálogo inteiro segue última escrita; `lancamentos` antigo não é apagado nem lido.
 
