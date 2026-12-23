@@ -197,7 +197,7 @@ void main() {
   });
 
   testWidgets(
-    'venda salva aparece no resumo do dia e no lucro com Corrigir, Cancelar e Apagar',
+    'venda salva aparece na lista e no lucro com Corrigir, Cancelar e Apagar',
     (tester) async {
       final loja = await lojaComGrupo(dourado: 5, prateado: 0);
       await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
@@ -220,9 +220,13 @@ void main() {
       await tester.ensureVisible(find.text('Resumo do dia'));
       await tester.tap(find.text('Resumo do dia'));
       await tester.pumpAndSettle();
-      expect(find.byKey(Key('resumo-corrigir-$id')), findsOneWidget);
-      expect(find.byKey(Key('resumo-cancelar-$id')), findsOneWidget);
-      expect(find.byKey(Key('resumo-apagar-$id')), findsOneWidget);
+      final dialogo = find.byType(AlertDialog);
+      expect(find.descendant(of: dialogo, matching: find.text('Corrigir')), findsNothing);
+      expect(find.descendant(of: dialogo, matching: find.text('Cancelar')), findsNothing);
+      expect(find.descendant(of: dialogo, matching: find.text('Apagar')), findsNothing);
+      expect(find.byKey(Key('resumo-corrigir-$id')), findsNothing);
+      expect(find.byKey(Key('resumo-cancelar-$id')), findsNothing);
+      expect(find.byKey(Key('resumo-apagar-$id')), findsNothing);
       await tester.tap(find.bySemanticsLabel('Fechar'));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 5));
@@ -387,6 +391,7 @@ void main() {
       expect(find.text('Informe o valor da despesa.'), findsWidgets);
       expect(find.byType(SnackBar), findsOneWidget);
 
+      await tester.ensureVisible(find.byKey(const Key('tipo-frete')));
       await tester.tap(find.byKey(const Key('tipo-frete')));
       await tester.enterText(find.byKey(const Key('custo-valor')), '180,00');
       await tester.ensureVisible(find.byKey(const Key('salvar-custo')));
@@ -634,4 +639,89 @@ void main() {
       expect(loja.compras, isEmpty);
     },
   );
+
+  testWidgets(
+    'salvar venda tira o foco, fecha o teclado e volta à lista de peças',
+    (tester) async {
+      final loja = await lojaComGrupo(dourado: 5, prateado: 5);
+      await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+      await escolherGrupo(tester);
+      await tester.enterText(find.byKey(const Key('qtd-0-prateado')), '1');
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('venda-unitario-0')), '8,00');
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
+      await tester.tap(find.byKey(const Key('salvar-venda')));
+      await tester.pump();
+      await tester.pump();
+      expect(loja.vendas, hasLength(1));
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(_algumCampoComFoco(tester), isFalse);
+      expect(_campoComFoco(tester, const Key('qtd-0-prateado')), isFalse);
+      expect(_campoComFoco(tester, const Key('qtd-0-dourado')), isFalse);
+      expect(_campoComFoco(tester, const Key('venda-unitario-0')), isFalse);
+      final peca = tester.getRect(find.byKey(const Key('peca-grupo-0')));
+      expect(peca.top, greaterThanOrEqualTo(0));
+      expect(peca.bottom, lessThanOrEqualTo(844));
+    },
+  );
+
+  testWidgets(
+    'salvar compra tira o foco, fecha o teclado e volta à lista de peças',
+    (tester) async {
+      final loja = MemoriaLivro(jaHouveDescarga: true);
+      await bomba(tester, store: loja);
+      await tester.tap(find.byKey(const Key('tab-Compra')));
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('lote-busca-0')), 'Brincos');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('lote-opcao-0-brincos')));
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('lote-unitario-0')), '4,00');
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('compra-qtd-0-prateado')), '2');
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.ensureVisible(find.byKey(const Key('salvar-compra')));
+      await tester.tap(find.byKey(const Key('salvar-compra')));
+      await tester.pump();
+      await tester.pump();
+      expect(loja.compras, hasLength(1));
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(_algumCampoComFoco(tester), isFalse);
+      expect(_campoComFoco(tester, const Key('compra-qtd-0-prateado')), isFalse);
+      expect(_campoComFoco(tester, const Key('lote-busca-0')), isFalse);
+      final pecas = tester.getRect(find.byKey(const Key('lote-busca-0')));
+      expect(pecas.top, greaterThanOrEqualTo(0));
+      expect(pecas.bottom, lessThanOrEqualTo(844));
+    },
+  );
+
+  testWidgets('resumo do dia lista a venda sem botões de ação', (tester) async {
+    final loja = await lojaComGrupo(dourado: 5, prateado: 0);
+    await loja.salvar(vendaDe(id: 'v1', quantidade: 2, bruto: 1600, liquido: 1600));
+    await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+    await tester.tap(find.text('Resumo do dia'));
+    await tester.pumpAndSettle();
+    final dialogo = find.byType(AlertDialog);
+    expect(find.text('Resumo do dia'), findsWidgets);
+    expect(find.byKey(const Key('resumo-venda-v1')), findsOneWidget);
+    expect(find.descendant(of: dialogo, matching: find.text('Fechar')), findsOneWidget);
+    expect(find.descendant(of: dialogo, matching: find.text('Corrigir')), findsNothing);
+    expect(find.descendant(of: dialogo, matching: find.text('Cancelar')), findsNothing);
+    expect(find.descendant(of: dialogo, matching: find.text('Apagar')), findsNothing);
+    expect(find.byKey(const Key('corrigir-v1')), findsOneWidget);
+  });
+}
+
+bool _campoComFoco(WidgetTester tester, Key chave) {
+  final estado = tester.state<EditableTextState>(
+    find.descendant(of: find.byKey(chave), matching: find.byType(EditableText)),
+  );
+  return estado.widget.focusNode.hasFocus;
+}
+
+bool _algumCampoComFoco(WidgetTester tester) {
+  return tester.widgetList<EditableText>(find.byType(EditableText)).any((campo) => campo.focusNode.hasFocus);
 }
