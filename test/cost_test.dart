@@ -55,7 +55,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-custo')));
     await tester.tap(find.byKey(const Key('salvar-custo')));
     await tester.pump();
-    expect(find.text('Informe o valor da despesa.'), findsOneWidget);
+    expect(find.text('Informe o valor da despesa.'), findsWidgets);
     expect(loja.lancamentos.where((item) => item.tipo == 'custo'), isEmpty);
     await tester.tap(find.byKey(const Key('tipo-material')));
     await tester.enterText(find.byKey(const Key('custo-valor')), '0');

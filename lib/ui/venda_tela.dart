@@ -7,6 +7,7 @@ import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
 import '../store/memoria_livro.dart';
+import 'acoes_lancamento.dart';
 import 'produto_visual.dart';
 import 'tema.dart';
 
@@ -52,6 +53,9 @@ class VendaTela extends StatefulWidget {
     required this.aoAbrirResumo,
     this.edicao,
     this.aoSalvarEdicao,
+    this.aoCorrigir,
+    this.aoCancelar,
+    this.aoApagar,
   });
 
   final FeiraDeps deps;
@@ -59,6 +63,9 @@ class VendaTela extends StatefulWidget {
   final VoidCallback aoAbrirResumo;
   final Lancamento? edicao;
   final VoidCallback? aoSalvarEdicao;
+  final void Function(Lancamento lancamento)? aoCorrigir;
+  final Future<void> Function(Lancamento lancamento)? aoCancelar;
+  final Future<void> Function(Lancamento lancamento)? aoApagar;
 
   @override
   State<VendaTela> createState() => VendaTelaState();
@@ -97,7 +104,9 @@ class VendaTelaState extends State<VendaTela> {
         final peca = porGrupo.putIfAbsent(chave, () {
           final nova = _PecaEdicao();
           nova.chave = chave;
-          nova.unitario.text = centavosParaCampo(item.valorVendaUnitarioCentavos);
+          nova.unitario.text = centavosParaCampo(
+            item.valorVendaUnitarioCentavos,
+          );
           return nova;
         });
         if (item.acabamento == acabamentoDourado) {
@@ -167,7 +176,9 @@ class VendaTelaState extends State<VendaTela> {
       if (i == indice || _pecas[i].chave != chave) {
         continue;
       }
-      saldo -= acabamento == acabamentoDourado ? _pecas[i].dourado : _pecas[i].prateado;
+      saldo -= acabamento == acabamentoDourado
+          ? _pecas[i].dourado
+          : _pecas[i].prateado;
     }
     return saldo;
   }
@@ -175,7 +186,9 @@ class VendaTelaState extends State<VendaTela> {
   void _ajustar(int indice, String acabamento, int delta) {
     final peca = _pecas[indice];
     final estoque = _saldoLivre(peca.chave, acabamento, indice);
-    final atual = acabamento == acabamentoDourado ? peca.dourado : peca.prateado;
+    final atual = acabamento == acabamentoDourado
+        ? peca.dourado
+        : peca.prateado;
     final passo = LedgerRules.passo(
       estoque: estoque,
       quantidade: atual,
@@ -205,7 +218,12 @@ class VendaTelaState extends State<VendaTela> {
     _gravarQuantidade(indice, acabamento, quantidade, aviso);
   }
 
-  void _gravarQuantidade(int indice, String acabamento, int quantidade, String? aviso) {
+  void _gravarQuantidade(
+    int indice,
+    String acabamento,
+    int quantidade,
+    String? aviso,
+  ) {
     final peca = _pecas[indice];
     setState(() {
       if (acabamento == acabamentoDourado) {
@@ -297,6 +315,13 @@ class VendaTelaState extends State<VendaTela> {
     return itens;
   }
 
+  void _mostrar(String texto) {
+    setState(() => _aviso = texto);
+    if (mounted) {
+      avisar(context, texto);
+    }
+  }
+
   Future<void> salvar() async {
     if (_ocupado) {
       return;
@@ -306,13 +331,13 @@ class VendaTelaState extends State<VendaTela> {
       if (peca.chave.isEmpty ||
           (peca.dourado <= 0 && peca.prateado <= 0) ||
           unitario <= 0) {
-        setState(() => _aviso = LedgerRules.fraseConferirVenda);
+        _mostrar(LedgerRules.fraseVendaIncompleta);
         return;
       }
     }
     final conta = _conta;
     if (!conta.podeGravar) {
-      setState(() => _aviso = conta.recusa);
+      _mostrar(conta.recusa ?? LedgerRules.fraseVendaIncompleta);
       return;
     }
     final itens = _itens();
@@ -322,12 +347,12 @@ class VendaTelaState extends State<VendaTela> {
       ignorarVendaId: widget.edicao?.id,
     );
     if (recusaSaldo != null) {
-      setState(() => _aviso = recusaSaldo);
+      _mostrar(recusaSaldo);
       return;
     }
     final data = DataCivil.analisar(_data.text);
     if (data == null) {
-      setState(() => _aviso = LedgerRules.fraseData);
+      _mostrar(LedgerRules.fraseData);
       return;
     }
     _ocupado = true;
@@ -354,15 +379,20 @@ class VendaTelaState extends State<VendaTela> {
         _limpar();
         _aviso = LedgerRules.fraseVendaSalva;
       });
+      avisar(context, LedgerRules.fraseVendaSalva);
       widget.aoSalvarEdicao?.call();
     } on FalhaLocal {
       if (!mounted) {
         return;
       }
-      setState(() {
-        _ocupado = false;
-        _aviso = LedgerRules.fraseFalhaLocal;
-      });
+      setState(() => _ocupado = false);
+      _mostrar(LedgerRules.fraseFalhaLocal);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _ocupado = false);
+      _mostrar(LedgerRules.fraseFalhaLocal);
     }
   }
 
@@ -574,11 +604,43 @@ class VendaTelaState extends State<VendaTela> {
             ),
           ),
         ),
-        const Text('Depois de salva, a venda pode ser cancelada com motivo e observação.'),
         if (_aviso != null)
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(_aviso!)),
+        const SizedBox(height: 16),
+        Cartao(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Vendas de hoje',
+                style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
+              ),
+              if (_vendasDeHoje(store).isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text('Nenhuma venda salva hoje.'),
+                ),
+              for (final venda in _vendasDeHoje(store))
+                AcoesLancamento(
+                  chaveCartao: Key('venda-salva-${venda.id}'),
+                  lancamento: venda,
+                  aoCorrigir: () => widget.aoCorrigir?.call(venda),
+                  aoCancelar: () => widget.aoCancelar?.call(venda),
+                  aoApagar: () => widget.aoApagar?.call(venda),
+                ),
+            ],
+          ),
+        ),
       ],
     );
+  }
+
+  List<Lancamento> _vendasDeHoje(MemoriaLivro store) {
+    return [
+      for (final lancamento in store.lancamentos)
+        if (lancamento.tipo == 'venda' && lancamento.data == widget.deps.hoje)
+          lancamento,
+    ];
   }
 
   Widget _cartaoPeca(int indice, List<GrupoDisponivel> grupos) {
@@ -737,11 +799,11 @@ class VendaTelaState extends State<VendaTela> {
       detalhe: _pecas[indice].chave.isEmpty
           ? null
           : LedgerRules.mostrarEstoqueZerado(
-                houveDescarga: widget.deps.store.jaHouveDescarga,
-                estoque: saldoBruto,
-              )
-              ? LedgerRules.fraseEstoqueZerado
-              : '${estoque - quantidade} rest.',
+              houveDescarga: widget.deps.store.jaHouveDescarga,
+              estoque: saldoBruto,
+            )
+          ? LedgerRules.fraseEstoqueZerado
+          : '${estoque - quantidade} rest.',
       aviso: _avisosPasso['$indice|$acabamento'],
     );
   }

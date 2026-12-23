@@ -160,10 +160,10 @@ void main() {
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(find.text('Cancelar venda'), findsOneWidget);
-    expect(find.text('Motivo e observação'), findsOneWidget);
+    expect(find.text('Motivo'), findsOneWidget);
     await tester.tap(find.byKey(const Key('confirmar-cancelamento')));
     await tester.pump();
-    expect(find.text('Informe o motivo e a observação.'), findsOneWidget);
+    expect(find.text('Informe o motivo do cancelamento.'), findsWidgets);
     expect(loja.vendas.single.cancelada, isFalse);
     await tester.enterText(find.byKey(const Key('motivo-cancelamento')), 'Cliente desistiu');
     await tester.tap(find.byKey(const Key('confirmar-cancelamento')));
@@ -171,7 +171,8 @@ void main() {
     expect(loja.vendas.single.cancelada, isTrue);
     expect(loja.vendas.single.motivoCancelamento, 'Cliente desistiu');
     expect(loja.vendas.single.observacaoCancelamento, '');
-    expect(find.textContaining('cancelada'), findsWidgets);
+    expect(find.textContaining('Cancelada'), findsWidgets);
+    expect(find.textContaining('Cliente desistiu'), findsWidgets);
     expect(find.byKey(const Key('corrigir-venda')), findsNothing);
     expect(find.byKey(const Key('cancelar-venda')), findsNothing);
     expect(find.byKey(const Key('apagar-venda')), findsOneWidget);
@@ -215,7 +216,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('gravar-reparticao')));
     await tester.tap(find.byKey(const Key('gravar-reparticao')));
     await tester.pump();
-    expect(find.text('Os três percentuais precisam somar 100.'), findsOneWidget);
+    expect(find.text('Os três percentuais precisam somar 100.'), findsWidgets);
     expect(loja.reparticao!.investir, 50);
   });
 

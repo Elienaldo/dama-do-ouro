@@ -148,7 +148,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
     await tester.tap(find.byKey(const Key('salvar-venda')));
     await tester.pump();
-    expect(find.text('Confira as peças, o valor e os descontos.'), findsOneWidget);
+    expect(find.text('Informe a peça, a quantidade e o valor de venda.'), findsWidgets);
     expect(loja.vendas, isEmpty);
   });
 
@@ -163,7 +163,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
     await tester.tap(find.byKey(const Key('salvar-venda')));
     await tester.pump();
-    expect(find.text('Venda salva. Próxima venda aberta.'), findsOneWidget);
+    expect(find.text('Venda salva. Próxima venda aberta.'), findsWidgets);
     expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '0');
     expect(tester.widget<TextField>(find.byKey(const Key('data-venda'))).controller!.text, '2026-12-20');
     expect(tester.widget<DropdownButton<String>>(find.byKey(const Key('forma'))).value, 'Crédito à vista');

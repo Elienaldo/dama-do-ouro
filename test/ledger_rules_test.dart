@@ -375,7 +375,7 @@ void main() {
 
   test('critério 53: cancelar sem motivo é recusado', () {
     final venda = vendaDe(id: 'v');
-    expect(LedgerRules.recusaCancelamento(venda: venda, motivo: '  '), 'Informe o motivo e a observação.');
+    expect(LedgerRules.recusaCancelamento(venda: venda, motivo: '  '), 'Informe o motivo do cancelamento.');
     expect(LedgerRules.recusaCancelamento(venda: venda, motivo: 'Cliente desistiu'), isNull);
   });
 

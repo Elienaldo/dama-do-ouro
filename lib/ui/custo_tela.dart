@@ -73,11 +73,13 @@ class CustoTelaState extends State<CustoTela> {
     );
     if (recusa != null) {
       setState(() => _aviso = recusa);
+      avisar(context, recusa);
       return;
     }
     final data = DataCivil.analisar(_data.text);
     if (data == null) {
       setState(() => _aviso = LedgerRules.fraseData);
+      avisar(context, LedgerRules.fraseData);
       return;
     }
     _ocupado = true;
@@ -103,6 +105,7 @@ class CustoTelaState extends State<CustoTela> {
         _data.text = widget.deps.hoje.iso;
         _aviso = LedgerRules.fraseCustoSalvo;
       });
+      avisar(context, LedgerRules.fraseCustoSalvo);
       widget.aoSalvarEdicao?.call();
     } on FalhaLocal {
       if (!mounted) {
@@ -112,6 +115,16 @@ class CustoTelaState extends State<CustoTela> {
         _ocupado = false;
         _aviso = LedgerRules.fraseFalhaLocal;
       });
+      avisar(context, LedgerRules.fraseFalhaLocal);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _ocupado = false;
+        _aviso = LedgerRules.fraseFalhaLocal;
+      });
+      avisar(context, LedgerRules.fraseFalhaLocal);
     }
   }
 
@@ -128,6 +141,7 @@ class CustoTelaState extends State<CustoTela> {
   void _acrescentar() {
     final nome = _nova.text.trim();
     if (nome.isEmpty) {
+      avisar(context, LedgerRules.fraseNomeVazio);
       return;
     }
     final usados = widget.deps.store.catalogo.tipos
@@ -143,6 +157,7 @@ class CustoTelaState extends State<CustoTela> {
     _nomes[tipo.id] = TextEditingController(text: nome);
     _nova.clear();
     setState(() {});
+    avisar(context, LedgerRules.fraseCatalogoSalvo);
   }
 
   @override
@@ -235,6 +250,7 @@ class CustoTelaState extends State<CustoTela> {
                               tipo.id,
                               () => TextEditingController(text: tipo.nome),
                             ),
+                            teclado: TextInputType.text,
                             onChanged: (nome) => _renomear(tipo, nome),
                             campoKey: Key('nome-tipo-${tipo.id}'),
                           ),
@@ -262,6 +278,7 @@ class CustoTelaState extends State<CustoTela> {
                   CampoTexto(
                     rotulo: 'Novo tipo',
                     controller: _nova,
+                    teclado: TextInputType.text,
                     onChanged: (_) {},
                     campoKey: const Key('novo-tipo'),
                   ),

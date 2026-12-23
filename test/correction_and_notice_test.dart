@@ -21,7 +21,7 @@ void main() {
     await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
     await tester.tap(find.text('Resumo do dia'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apagar'));
+    await tester.tap(find.byKey(const Key('resumo-apagar-venda')));
     await tester.pumpAndSettle();
     expect(find.text('Apagar este lançamento? Não tem como desfazer.'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Cancelar').last);
@@ -29,7 +29,7 @@ void main() {
     expect(loja.contemId('venda'), isTrue);
     await tester.tap(find.text('Resumo do dia'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apagar'));
+    await tester.tap(find.byKey(const Key('resumo-apagar-venda')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Apagar').last);
     await tester.pumpAndSettle();
@@ -118,7 +118,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-venda')));
     await tester.tap(find.byKey(const Key('salvar-venda')));
     await tester.pump();
-    expect(find.text('Não foi possível salvar neste celular.'), findsOneWidget);
+    expect(find.text('Não foi possível salvar neste celular.'), findsWidgets);
     expect(tester.widget<TextField>(find.byKey(const Key('venda-unitario-0'))).controller!.text, '90,00');
     expect(tester.widget<TextField>(find.byKey(const Key('qtd-0-dourado'))).controller!.text, '1');
     expect(loja.vendas, isEmpty);

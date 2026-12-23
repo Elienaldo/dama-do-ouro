@@ -4,6 +4,7 @@ import '../domain/data_civil.dart';
 import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
+import 'acoes_lancamento.dart';
 import 'campos_intervalo.dart';
 import 'tema.dart';
 import 'venda_tela.dart';
@@ -91,17 +92,27 @@ class PeriodoTelaState extends State<PeriodoTela> {
     final retirar = int.tryParse(_retirar.text.trim());
     if (investir == null || reservar == null || retirar == null) {
       setState(() => _avisoReparticao = LedgerRules.frasePercentuais);
+      avisar(context, LedgerRules.frasePercentuais);
       return;
     }
-    final erro = await widget.deps.store.salvarReparticao(
-      investir,
-      reservar,
-      retirar,
-    );
-    if (!mounted) {
-      return;
+    try {
+      final erro = await widget.deps.store.salvarReparticao(
+        investir,
+        reservar,
+        retirar,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() => _avisoReparticao = erro);
+      avisar(context, erro ?? LedgerRules.fraseReparticaoSalva);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _avisoReparticao = LedgerRules.fraseFalhaLocal);
+      avisar(context, LedgerRules.fraseFalhaLocal);
     }
-    setState(() => _avisoReparticao = erro);
   }
 
   @override
@@ -318,8 +329,13 @@ class PeriodoTelaState extends State<PeriodoTela> {
                 'Lançamentos do período',
                 style: TextStyle(fontFamily: 'Georgia', fontSize: 25),
               ),
+              if (lista.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text('Nenhum lançamento neste período.'),
+                ),
               for (final lancamento in lista)
-                _LinhaPeriodo(
+                AcoesLancamento(
                   lancamento: lancamento,
                   aoCorrigir: () => widget.aoCorrigir(lancamento),
                   aoApagar: () => widget.aoApagar(lancamento),
@@ -350,67 +366,6 @@ class PeriodoTelaState extends State<PeriodoTela> {
 
   String _curta(DataCivil data) =>
       '${data.dia.toString().padLeft(2, '0')}/${data.mes.toString().padLeft(2, '0')}';
-}
-
-class _LinhaPeriodo extends StatelessWidget {
-  const _LinhaPeriodo({
-    required this.lancamento,
-    required this.aoCorrigir,
-    required this.aoApagar,
-    required this.aoCancelar,
-  });
-
-  final Lancamento lancamento;
-  final VoidCallback aoCorrigir;
-  final VoidCallback aoApagar;
-  final VoidCallback aoCancelar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cancelada = lancamento.tipo == 'venda' && lancamento.cancelada;
-    final detalhe = switch (lancamento.tipo) {
-      'venda' =>
-        '${lancamento.data.iso} · venda · ${reais(lancamento.liquidoCentavos ?? 0)}${cancelada ? ' · cancelada · ${lancamento.motivoCancelamento}' : ''}',
-      'compra' => '${lancamento.data.iso} · compra',
-      _ => '${lancamento.data.iso} · custo · ${reais(lancamento.valorCentavos ?? 0)}',
-    };
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            detalhe,
-            style: TextStyle(
-              color: cancelada ? muted : tinta,
-              decoration: cancelada ? TextDecoration.lineThrough : null,
-            ),
-          ),
-          Wrap(
-            children: [
-              if (!cancelada && lancamento.tipo == 'venda')
-                TextButton(
-                  key: Key('cancelar-${lancamento.id}'),
-                  onPressed: aoCancelar,
-                  child: const Text('Cancelar'),
-                ),
-              if (!cancelada)
-                TextButton(
-                  key: Key('corrigir-${lancamento.id}'),
-                  onPressed: aoCorrigir,
-                  child: const Text('Corrigir'),
-                ),
-              TextButton(
-                key: Key('apagar-${lancamento.id}'),
-                onPressed: aoApagar,
-                child: const Text('Apagar'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 Widget _par(String rotulo, String valor, Key chave, {bool destaque = false}) {

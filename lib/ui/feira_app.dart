@@ -5,6 +5,7 @@ import '../domain/data_civil.dart';
 import '../domain/dinheiro.dart';
 import '../domain/lancamento.dart';
 import '../domain/ledger_rules.dart';
+import 'acoes_lancamento.dart';
 import 'compra_tela.dart';
 import 'custo_tela.dart';
 import 'periodo_tela.dart';
@@ -120,11 +121,12 @@ class FeiraShellState extends State<FeiraShell> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Motivo e observação'),
+                    const Text('Motivo'),
                     TextField(
                       key: const Key('motivo-cancelamento'),
                       controller: motivo,
-                      maxLines: 3,
+                      keyboardType: TextInputType.text,
+                      maxLines: 1,
                     ),
                     if (aviso != null) Text(aviso!),
                   ],
@@ -158,7 +160,18 @@ class FeiraShellState extends State<FeiraShell> {
     );
     final texto = motivo.text.trim();
     if (confirmar == true) {
-      await deps.store.salvar(lancamento.comoVenda.cancelar(texto).lancamento);
+      try {
+        await deps.store.salvar(
+          lancamento.comoVenda.cancelar(texto).lancamento,
+        );
+        if (mounted) {
+          avisar(context, 'Venda cancelada.');
+        }
+      } catch (_) {
+        if (mounted) {
+          avisar(context, LedgerRules.fraseFalhaLocal);
+        }
+      }
     }
   }
 
@@ -182,7 +195,16 @@ class FeiraShellState extends State<FeiraShell> {
       },
     );
     if (confirmar == true) {
-      await deps.store.apagar(lancamento.id);
+      try {
+        await deps.store.apagar(lancamento.id);
+        if (mounted) {
+          avisar(context, 'Lançamento apagado.');
+        }
+      } catch (_) {
+        if (mounted) {
+          avisar(context, LedgerRules.fraseFalhaLocal);
+        }
+      }
     }
   }
 
@@ -253,6 +275,9 @@ class FeiraShellState extends State<FeiraShell> {
           edicao: edicao?.tipo == 'venda' ? edicao : null,
           aoAbrirResumo: _abrirResumo,
           aoSalvarEdicao: () => setState(() => _edicao = null),
+          aoCorrigir: corrigir,
+          aoCancelar: pedirCancelar,
+          aoApagar: pedirApagar,
         );
       case 1:
         return PeriodoTela(
@@ -270,6 +295,8 @@ class FeiraShellState extends State<FeiraShell> {
           larga: larga,
           edicao: edicao?.tipo == 'compra' ? edicao : null,
           aoSalvarEdicao: () => setState(() => _edicao = null),
+          aoCorrigir: corrigir,
+          aoApagar: pedirApagar,
         );
       case 4:
         return CustoTela(
@@ -302,8 +329,10 @@ class FeiraShellState extends State<FeiraShell> {
                     _par('Peças vendidas', '${resumo.pecas}'),
                     _par('Vendas líquidas', reais(resumo.liquidasCentavos)),
                     for (final lancamento in resumo.lancamentos)
-                      _LinhaLancamento(
+                      AcoesLancamento(
+                        chaveCartao: Key('resumo-venda-${lancamento.id}'),
                         lancamento: lancamento,
+                        prefixo: 'resumo-',
                         aoCorrigir: () {
                           Navigator.pop(context);
                           corrigir(lancamento);
@@ -465,55 +494,6 @@ class _Barra extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _LinhaLancamento extends StatelessWidget {
-  const _LinhaLancamento({
-    required this.lancamento,
-    required this.aoCorrigir,
-    required this.aoCancelar,
-    required this.aoApagar,
-  });
-
-  final Lancamento lancamento;
-  final VoidCallback aoCorrigir;
-  final VoidCallback aoCancelar;
-  final VoidCallback aoApagar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cancelada = lancamento.tipo == 'venda' && lancamento.cancelada;
-    final detalhe = switch (lancamento.tipo) {
-      'venda' =>
-        '${lancamento.data.iso} · ${reais(lancamento.liquidoCentavos ?? 0)}${cancelada ? ' · cancelada · ${lancamento.motivoCancelamento}' : ''}',
-      'compra' => '${lancamento.data.iso} · compra',
-      _ => '${lancamento.data.iso} · ${reais(lancamento.valorCentavos ?? 0)}',
-    };
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            detalhe,
-            style: TextStyle(
-              color: cancelada ? muted : tinta,
-              decoration: cancelada ? TextDecoration.lineThrough : null,
-            ),
-          ),
-          Wrap(
-            children: [
-              if (!cancelada)
-                TextButton(onPressed: aoCorrigir, child: const Text('Corrigir')),
-              if (!cancelada && lancamento.tipo == 'venda')
-                TextButton(onPressed: aoCancelar, child: const Text('Cancelar')),
-              TextButton(onPressed: aoApagar, child: const Text('Apagar')),
-            ],
-          ),
-        ],
       ),
     );
   }
