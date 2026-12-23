@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="__GRILL_THEME__">
+<html lang="pt-BR" data-theme="__GRILL_THEME__">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>grill</title>
+<title>entrevista</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -102,7 +102,7 @@
   .item .mark { font-size: 11px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 4px; }
   .item .mark svg { width: 12px; height: 12px; }
   .mark.answered { color: var(--ok); } .mark.open, .mark.reopened { color: var(--accent); } .mark.staged { color: var(--stage); font-weight: 600; } .mark.pending { color: var(--stage); }
-  .item.updated .t::after { content: "updated"; font-size: 10px; color: var(--stage); margin-left: 6px; letter-spacing: .06em; text-transform: uppercase; }
+  .item.updated .t::after { content: "atualizada"; font-size: 10px; color: var(--stage); margin-left: 6px; letter-spacing: .06em; text-transform: uppercase; }
   nav .empty { padding: 20px; font-size: 13px; color: var(--ink-3); }
 
   /* Visualize view: the list and card columns give way to the visual; the right panel becomes its feedback. */
@@ -276,21 +276,21 @@
 <body>
 <div id="banner"></div>
 <header>
-  <h1 id="topic">grill</h1>
+  <h1 id="topic">entrevista</h1>
   <span class="path" id="doc-path"></span>
   <span id="intent"></span>
-  <button id="levels-toggle" type="button" hidden>Levels</button>
-  <div id="levels"><h4>Importance levels</h4>
-    <div class="lv-row"><span class="sdot careful lvc-careful"></span><b>Decide carefully</b><span class="d">High stakes and a close call: your judgement changes the outcome.</span></div>
-    <div class="lv-row"><span class="sdot yours lvc-yours"></span><b>Your call</b><span class="d">Taste or preference; the agent only has a lean.</span></div>
-    <div class="lv-row"><span class="sdot check lvc-check"></span><b>Check</b><span class="d">Stakes are real but the answer is clear: read the why and confirm.</span></div>
-    <div class="lv-row"><span class="sdot skim lvc-skim"></span><b>Skim</b><span class="d">Low stakes: accept unless something jumps out.</span></div>
+  <button id="levels-toggle" type="button" hidden>Níveis</button>
+  <div id="levels"><h4>Níveis de importância</h4>
+    <div class="lv-row"><span class="sdot careful lvc-careful"></span><b>Decida com cuidado</b><span class="d">Alto impacto e escolha apertada: o seu julgamento muda o resultado.</span></div>
+    <div class="lv-row"><span class="sdot yours lvc-yours"></span><b>Sua escolha</b><span class="d">Gosto ou preferência; o agente só tem uma inclinação.</span></div>
+    <div class="lv-row"><span class="sdot check lvc-check"></span><b>Confira</b><span class="d">O impacto é real, mas a resposta é clara: leia o porquê e confirme.</span></div>
+    <div class="lv-row"><span class="sdot skim lvc-skim"></span><b>Passe o olho</b><span class="d">Baixo impacto: aceite, a menos que algo chame atenção.</span></div>
   </div>
-  <button id="terms-toggle" type="button">Terms</button>
+  <button id="terms-toggle" type="button">Termos</button>
   <div id="terms"></div>
-  <button id="visualize" type="button" hidden>Visualize</button>
-  <span id="subagent-opt" hidden><input type="checkbox" id="use-subagent" checked><label for="use-subagent">Use subagent</label><span id="subagent-info" class="info" tabindex="0" role="img" aria-label="Using subagents frees up your main context for grilling. You can switch this off once you are done grilling to make the visualization build faster." data-tip="Using subagents frees up your main context for grilling. You can switch this off once you are done grilling to make the visualization build faster.">i</span></span>
-  <span class="status"><span class="dot" id="agent-dot"></span><span id="agent-status">connecting…</span></span>
+  <button id="visualize" type="button" hidden>Visualizar</button>
+  <span id="subagent-opt" hidden><input type="checkbox" id="use-subagent" checked><label for="use-subagent">Usar subagente</label><span id="subagent-info" class="info" tabindex="0" role="img" aria-label="Usar subagente libera o contexto principal para a entrevista. Você pode desligar isso depois da entrevista para o visual sair mais rápido." data-tip="Usar subagente libera o contexto principal para a entrevista. Você pode desligar isso depois da entrevista para o visual sair mais rápido.">i</span></span>
+  <span class="status"><span class="dot" id="agent-dot"></span><span id="agent-status">conectando…</span></span>
   <button id="theme-toggle" type="button" data-mode="system">
     <svg class="i-system" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg>
     <svg class="i-light" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13"/></g></svg>
@@ -298,16 +298,16 @@
   </button>
   <div id="progress"></div>
 </header>
-<nav id="nav"><div class="empty">Connecting…</div></nav>
+<nav id="nav"><div class="empty">Conectando…</div></nav>
 <main id="main"></main>
-<section id="visual"><div id="visual-strip"></div><div id="visual-wait" hidden><span class="spin"></span>Drawing the first version…</div><iframe id="visual-frame" title="Visual" sandbox="allow-scripts"></iframe></section>
+<section id="visual"><div id="visual-strip"></div><div id="visual-wait" hidden><span class="spin"></span>Desenhando a primeira versão…</div><iframe id="visual-frame" title="Visual" sandbox="allow-scripts"></iframe></section>
 <aside id="aside"></aside>
 <footer>
   <span class="staged-list" id="staged-list"></span>
   <span class="warn" id="send-why"></span>
-  <span class="hint">⌘↩ send</span>
+  <span class="hint">⌘↩ enviar</span>
   <span id="finish-area"></span>
-  <button class="primary" id="send" type="button" disabled>Send to Agent</button>
+  <button class="primary" id="send" type="button" disabled>Enviar ao agente</button>
 </footer>
 <script>
 "use strict";
@@ -341,7 +341,7 @@ const md = (s) => {
 // ---- markdown END ----
 const WORKING_GRACE_MS = 5 * 60 * 1000;
 const DRAW_GRACE_MS = 10 * 60 * 1000; // a background draw older than this is treated as stuck: Regenerate comes back
-const DRAW_STUCK_NOTE = "The draw has run over 10 minutes; regenerate to try again.";
+const DRAW_STUCK_NOTE = "O desenho passou de 10 minutos; gere de novo para tentar outra vez.";
 const GONE_AFTER_MS = 3000;
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M6 10.4l2.6 2.6L14 7.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // LAN mode mints a per-serve token and puts it in the page URL (?t=...). The
@@ -373,21 +373,22 @@ const firstOpen = () => {
 // Importance levels: how much attention a question deserves. Within a round the list sorts where
 // your judgment matters first; a question with no level sorts with Check, and a round with no
 // levels at all keeps its order, so an older session looks exactly as it did.
-const LEVEL_NAMES = { careful: "Decide carefully", yours: "Your call", check: "Check", skim: "Skim" };
+const LEVEL_NAMES = { careful: "Decida com cuidado", yours: "Sua escolha", check: "Confira", skim: "Passe o olho" };
 const LEVEL_RANK = { careful: 0, yours: 1, check: 2, skim: 3 };
 const levelOf = (q) => (q && typeof q.level === "string" && Object.hasOwn(LEVEL_NAMES, q.level) ? q.level : null);
 const byLevel = (list) => (!list.some(levelOf) ? list
   : list.slice().sort((a, b) => LEVEL_RANK[levelOf(a) || "check"] - LEVEL_RANK[levelOf(b) || "check"] || String(a.id).localeCompare(String(b.id), undefined, { numeric: true })));
 // Ratings: each option scored good|mixed|poor|na on the grill's axes (these four unless the agent
 // replaced them at the start). One chip per rated axis, in axis order; "na" and unrated axes show none.
-const DEFAULT_AXES = [{ key: "ux", name: "User experience" }, { key: "correct", name: "Technical correctness" }, { key: "risk", name: "Risk" }, { key: "cost", name: "Cost" }];
+const DEFAULT_AXES = [{ key: "ux", name: "Experiência" }, { key: "correct", name: "Correção" }, { key: "risk", name: "Risco" }, { key: "cost", name: "Custo de uso" }];
 const axes = () => (S && Array.isArray(S.axes) && S.axes.length ? S.axes.filter((a) => a && typeof a.key === "string") : DEFAULT_AXES);
 const RATING_CLASS = { good: "g", mixed: "x", poor: "p" };
+const RATING_NOME = { good: "bom", mixed: "misto", poor: "fraco" };
 function chipRow(o) {
   const r = o && o.ratings && typeof o.ratings === "object" ? o.ratings : null;
   if (!r) return "";
   const chips = axes().filter((a) => typeof r[a.key] === "string" && Object.hasOwn(RATING_CLASS, r[a.key]))
-    .map((a) => `<span class="chip ${RATING_CLASS[r[a.key]]}" title="${esc(a.name)}: ${esc(r[a.key])}">${esc(a.name)}</span>`).join("");
+    .map((a) => `<span class="chip ${RATING_CLASS[r[a.key]]}" title="${esc(a.name)}: ${esc(RATING_NOME[r[a.key]] || r[a.key])}">${esc(a.name)}</span>`).join("");
   return chips ? `<div class="chips">${chips}</div>` : "";
 }
 const locked = () => !!(S && S.finished);
@@ -511,25 +512,25 @@ function buildActions() {
 function sendState(needStaged = true) {
   const a = (S && S.agent) || {};
   if (locked()) return { disabled: true, why: "" };
-  if (gone) return { disabled: true, why: "server gone" };
+  if (gone) return { disabled: true, why: "servidor fora do ar" };
   if (needStaged && !stagedCount()) return { disabled: true, why: "" };
   if (a.status === "working") {
     const ms = Date.now() - Date.parse(a.since || 0);
     if (!(ms > WORKING_GRACE_MS)) return { disabled: true, why: "" };
-    return { disabled: false, why: `The agent has been working for ${fmtMs(ms)}; it may not be listening.` };
+    return { disabled: false, why: `O agente está trabalhando há ${fmtMs(ms)}; pode não estar ouvindo.` };
   }
   const lp = lastPending();
   if (lp) { // sent, but the agent has not even picked it up yet: one event in flight at a time
     const ms = Date.now() - Date.parse(lp.at || 0);
     if (!(ms > WORKING_GRACE_MS)) return { disabled: true, why: "" };
-    return { disabled: false, why: `Send #${lp.seq} has waited ${fmtMs(ms)} for the agent; it may not be listening.` };
+    return { disabled: false, why: `O envio #${lp.seq} espera o agente há ${fmtMs(ms)}; ele pode não estar ouvindo.` };
   }
   return { disabled: false, why: "" };
 }
 async function post(actions) {
   let r, j = {};
   try { r = await fetch(withToken("/send"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ actions }) }); j = await r.json().catch(() => ({})); } catch { r = null; }
-  if (!j.ok) $("send-why").textContent = "Send failed: " + (j.error || (r && r.status) || "no server");
+  if (!j.ok) $("send-why").textContent = "Falha no envio: " + (j.error || (r && r.status) || "sem servidor");
   return j.ok ? j : null;
 }
 async function send() {
@@ -593,15 +594,15 @@ function withThreadScroll(fn) {
 }
 function renderBanner() {
   const b = $("banner");
-  if (S && S.finished) { b.className = "show done"; b.textContent = `Finished · the design doc was written to ${S.finished.doc || S.doc || "the doc path"}${S.finished.visual ? ", the visual to " + S.finished.visual : ""}${S.finished.at ? " at " + timeOf(S.finished.at) : ""}.`; }
-  else if (gone) { b.className = "show"; b.textContent = "Server gone. Resume the grill from the terminal; this tab reconnects by itself."; }
+  if (S && S.finished) { b.className = "show done"; b.textContent = `Encerrada · o documento de desenho foi gravado em ${S.finished.doc || S.doc || "o caminho do documento"}${S.finished.visual ? ", o visual em " + S.finished.visual : ""}${S.finished.at ? " às " + timeOf(S.finished.at) : ""}.`; }
+  else if (gone) { b.className = "show"; b.textContent = "O servidor caiu. Retome a entrevista no terminal; esta aba reconecta sozinha."; }
   else { b.className = ""; b.textContent = ""; }
 }
 function renderHeader() {
   if (!S) return;
   const intent = typeof S.intent === "string" ? S.intent.trim() : "";
-  document.title = intent ? "grill · " + (S.topic || "") + " — " + intent.slice(0, 80) : "grill · " + (S.topic || "");
-  $("topic").textContent = S.topic || "grill";
+  document.title = intent ? "entrevista · " + (S.topic || "") + " — " + intent.slice(0, 80) : "entrevista · " + (S.topic || "");
+  $("topic").textContent = S.topic || "entrevista";
   $("doc-path").textContent = S.doc || "";
   const intentEl = $("intent");
   if (intent) {
@@ -611,10 +612,10 @@ function renderHeader() {
   }
   else { intentEl.textContent = ""; intentEl.title = ""; intentEl.classList.remove("show", "open", "clamped"); intentOpen = false; }
   const terms = Array.isArray(S.terms) ? S.terms : [];
-  $("terms-toggle").textContent = `Terms${terms.length ? " · " + terms.length : ""}`;
+  $("terms-toggle").textContent = `Termos${terms.length ? " · " + terms.length : ""}`;
   $("terms").innerHTML = terms.length
-    ? terms.map((t) => `<div class="term"><b>${esc(t.term)}</b> — ${md(t.def)}${t.avoid && t.avoid.length ? `<div class="avoid">Avoid: ${t.avoid.map(esc).join(", ")}</div>` : ""}</div>`).join("")
-    : `<div class="term" style="color:var(--ink-3)">No terms yet. The agent adds vocabulary here as it settles.</div>`;
+    ? terms.map((t) => `<div class="term"><b>${esc(t.term)}</b> — ${md(t.def)}${t.avoid && t.avoid.length ? `<div class="avoid">Evitar: ${t.avoid.map(esc).join(", ")}</div>` : ""}</div>`).join("")
+    : `<div class="term" style="color:var(--ink-3)">Ainda não há termos. O agente acrescenta o vocabulário aqui conforme ele se fecha.</div>`;
   const levelled = qs().some(levelOf);
   $("levels-toggle").hidden = !levelled; if (!levelled) $("levels").classList.remove("show");
   renderVisualizeButton();
@@ -623,12 +624,12 @@ function renderHeader() {
 function renderVisualizeButton() {
   const b = $("visualize"); const v = visual(); const lk = locked();
   $("subagent-opt").hidden = lk; $("use-subagent").checked = useSubagent();
-  if (hasVisual()) { b.hidden = false; b.disabled = false; b.title = ""; b.textContent = activeView() === "visualize" ? "Questions" : `Visual · v${esc(v.version)}`; return; }
+  if (hasVisual()) { b.hidden = false; b.disabled = false; b.title = ""; b.textContent = activeView() === "visualize" ? "Perguntas" : `Visual · v${esc(v.version)}`; return; }
   if (lk) { b.hidden = true; return; }
   b.hidden = false;
-  if (isVisualizing()) { b.disabled = true; b.title = ""; b.innerHTML = `<span class="spin"></span>Visualizing…`; return; }
-  const gate = sendState(false); b.disabled = gate.disabled; b.textContent = "Visualize";
-  b.title = gate.disabled && gate.why ? gate.why : drawStuck() ? DRAW_STUCK_NOTE : "Draw a prototype or diagram of the design so far";
+  if (isVisualizing()) { b.disabled = true; b.title = ""; b.innerHTML = `<span class="spin"></span>Visualizando…`; return; }
+  const gate = sendState(false); b.disabled = gate.disabled; b.textContent = "Visualizar";
+  b.title = gate.disabled && gate.why ? gate.why : drawStuck() ? DRAW_STUCK_NOTE : "Desenhar um protótipo ou diagrama do desenho até aqui";
 }
 function renderVisual() {
   const v = visual(); const strip = $("visual-strip"); const frame = $("visual-frame");
@@ -637,43 +638,43 @@ function renderVisual() {
   if (!hasVisual()) { // first draw still running: no file to show yet, never request v0
     if (frame.dataset.v) { frame.removeAttribute("src"); delete frame.dataset.v; }
     frame.hidden = true; wait.hidden = false;
-    strip.innerHTML = `<span class="kind">${v.kind === "diagram" ? "Diagram" : "Prototype"}</span><span class="ver">first version on its way</span>`;
+    strip.innerHTML = `<span class="kind">${v.kind === "diagram" ? "Diagrama" : "Protótipo"}</span><span class="ver">primeira versão a caminho</span>`;
     return;
   }
   wait.hidden = true; frame.hidden = false;
   const src = withToken(`/visual?v=${encodeURIComponent(v.version)}`);
   if (frame.dataset.v !== String(v.version)) { frame.dataset.v = String(v.version); frame.setAttribute("src", src); } // only a version bump reloads the iframe; a background redraw keeps the current one
   const busy = isVisualizing(); const gate = sendState(false); const lk = locked();
-  const regenTitle = gate.disabled ? (gate.why || "the agent is busy") : drawStuck() ? DRAW_STUCK_NOTE : "";
-  strip.innerHTML = `<span class="kind">${v.kind === "diagram" ? "Diagram" : "Prototype"}</span>
+  const regenTitle = gate.disabled ? (gate.why || "o agente está ocupado") : drawStuck() ? DRAW_STUCK_NOTE : "";
+  strip.innerHTML = `<span class="kind">${v.kind === "diagram" ? "Diagrama" : "Protótipo"}</span>
     <span class="ver"><b>v${esc(v.version)}</b>${v.note ? " · " + esc(v.note) : ""}${v.at ? " · " + timeOf(v.at) : ""}</span>
-    ${v.stale ? `<span id="visual-stale" role="status">Out of date · regenerate to include the latest decisions</span>` : ""}
-    <span class="right">${busy ? `<span class="spin"></span> regenerating…` : lk ? "" : `<a href="#" id="regen"${regenTitle ? ` title="${esc(regenTitle)}"` : ""}>Regenerate</a>`}</span>`;
+    ${v.stale ? `<span id="visual-stale" role="status">Desatualizado · gere de novo para incluir as decisões mais recentes</span>` : ""}
+    <span class="right">${busy ? `<span class="spin"></span> gerando de novo…` : lk ? "" : `<a href="#" id="regen"${regenTitle ? ` title="${esc(regenTitle)}"` : ""}>Gerar de novo</a>`}</span>`;
   const r = $("regen"); if (r) r.onclick = (e) => { e.preventDefault(); visualize(); };
 }
 function renderStatus() {
   const dot = $("agent-dot"), txt = $("agent-status");
-  txt.parentElement.title = unheard() ? "Sends are saved. The agent picks them up when it listens again (on resume, it replays them in order)." : "";
-  if (gone) { dot.className = "dot gone"; txt.textContent = "server gone"; return; }
+  txt.parentElement.title = unheard() ? "Os envios ficam gravados. O agente os pega quando voltar a ouvir (na retomada, ele os reproduz em ordem)." : "";
+  if (gone) { dot.className = "dot gone"; txt.textContent = "servidor fora do ar"; return; }
   if (!S) return;
   const a = S.agent || {};
-  if (S.finished) { dot.className = "dot"; txt.textContent = "finished"; document.querySelector("header").classList.remove("working"); return; }
+  if (S.finished) { dot.className = "dot"; txt.textContent = "encerrada"; document.querySelector("header").classList.remove("working"); return; }
   const working = a.status === "working";
   document.querySelector("header").classList.toggle("working", working);
-  if (working) { dot.className = "dot working"; txt.innerHTML = `<span class="spin"></span> Agent working · ${fmtMs(Date.now() - Date.parse(a.since || 0))}`; }
-  else if (unheard()) { dot.className = "dot unheard"; txt.textContent = "No agent is listening · sends will queue until it resumes"; }
-  else { dot.className = "dot"; txt.textContent = `Agent waiting for you${a.since ? " · since " + timeOf(a.since) : ""}${a.handled ? " · handled #" + a.handled : ""}`; }
+  if (working) { dot.className = "dot working"; txt.innerHTML = `<span class="spin"></span> Agente trabalhando · ${fmtMs(Date.now() - Date.parse(a.since || 0))}`; }
+  else if (unheard()) { dot.className = "dot unheard"; txt.textContent = "Nenhum agente está ouvindo · os envios ficam na fila até a retomada"; }
+  else { dot.className = "dot"; txt.textContent = `Agente esperando você${a.since ? " · desde " + timeOf(a.since) : ""}${a.handled ? " · tratado #" + a.handled : ""}`; }
 }
 function renderNav() {
   const nav = $("nav"); nav.innerHTML = "";
   if (!S) return;
   if (S.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = S.note; nav.appendChild(n); }
   const all = rounds();
-  if (!all.length) { nav.insertAdjacentHTML("beforeend", `<div class="empty">Waiting for the first round…</div>`); return; }
+  if (!all.length) { nav.insertAdjacentHTML("beforeend", `<div class="empty">Esperando a primeira rodada…</div>`); return; }
   const cur = curRound();
   for (const [r, list] of all) {
     const h = document.createElement("div"); h.className = "round" + (r === cur ? " current" : "");
-    h.innerHTML = `<span>Round ${r}${r === cur ? " · current" : ""}</span><span>${list.length}</span>`; nav.appendChild(h);
+    h.innerHTML = `<span>Rodada ${r}${r === cur ? " · atual" : ""}</span><span>${list.length}</span>`; nav.appendChild(h);
     for (const q of list) {
       const s = local.staged[q.id];
       const el = document.createElement("div");
@@ -682,9 +683,9 @@ function renderNav() {
       const lv = levelOf(q);
       if (lv) el.title = LEVEL_NAMES[lv] + (q.levelReason ? " · " + q.levelReason : "");
       const word = lv === "careful" || lv === "yours" ? `<span class="sword lvc-${lv}${q.status === "answered" ? " done" : ""}">${LEVEL_NAMES[lv]}</span>` : "";
-      const mark = s ? `<span class="mark staged">staged</span>`
-        : pendingActions(q.id).some((a) => a.type !== "explore") ? `<span class="mark pending"><span class="spin"></span>sent</span>`
-        : `<span class="mark ${esc(q.status)}">${q.status === "answered" ? CHECK + esc(keyLabel(q.answer) || "text") : esc(q.status)}</span>`;
+      const mark = s ? `<span class="mark staged">preparado</span>`
+        : pendingActions(q.id).some((a) => a.type !== "explore") ? `<span class="mark pending"><span class="spin"></span>enviado</span>`
+        : `<span class="mark ${esc(q.status)}">${q.status === "answered" ? CHECK + esc(keyLabel(q.answer) || "texto") : esc(({open:"aberta",answered:"respondida",deferred:"adiada",reopened:"reaberta"}[q.status] || q.status))}</span>`;
       el.innerHTML = `<span class="id">${esc(q.id).toUpperCase()}</span><span class="t">${esc(q.title)}</span>${mark}${word}`;
       el.onclick = () => { selected = q.id; render(); };
       nav.appendChild(el);
@@ -694,14 +695,14 @@ function renderNav() {
 }
 function renderMain() {
   const main = $("main"); const q = byId(selected);
-  if (!q) { main.innerHTML = `<p class="empty">${S && qs().length ? "Pick a question on the left." : "No questions yet."}</p>`; return; }
+  if (!q) { main.innerHTML = `<p class="empty">${S && qs().length ? "Escolha uma pergunta à esquerda." : "Ainda não há perguntas."}</p>`; return; }
   const s = local.staged[q.id] || {}; const lk = locked(); const d = local.drafts[q.id] || {};
   const rec = q.rec || {};
-  const crumb = [`${esc(q.id).toUpperCase()} · round ${esc(q.round)}`];
-  crumb.push(q.deps && q.deps.length ? `<span>after ${q.deps.map((x) => `<a href="#" data-go="${esc(x)}">${esc(x).toUpperCase()}</a>`).join(", ")}</span>` : `<span>root</span>`);
-  if (q.updated) crumb.push(`<span class="upd">recommendation updated</span>`);
-  if (q.status === "deferred") crumb.push(`<span>deferred</span>`);
-  if (q.status === "reopened") crumb.push(`<span>reopened</span>`);
+  const crumb = [`${esc(q.id).toUpperCase()} · rodada ${esc(q.round)}`];
+  crumb.push(q.deps && q.deps.length ? `<span>depois de ${q.deps.map((x) => `<a href="#" data-go="${esc(x)}">${esc(x).toUpperCase()}</a>`).join(", ")}</span>` : `<span>raiz</span>`);
+  if (q.updated) crumb.push(`<span class="upd">recomendação atualizada</span>`);
+  if (q.status === "deferred") crumb.push(`<span>adiada</span>`);
+  if (q.status === "reopened") crumb.push(`<span>reaberta</span>`);
   // Your call: the agent only has a lean, and the axes do not separate the options, so no chips.
   const lv = levelOf(q), yours = lv === "yours";
   const pill = lv ? `<div class="imp ${lv}"><b>${LEVEL_NAMES[lv]}</b>${q.levelReason ? `<span class="why-l">${esc(q.levelReason)}</span>` : ""}</div>` : "";
@@ -711,38 +712,38 @@ function renderMain() {
     // A multi question shows one set at a time: the staged set, else the one in flight, else the recorded one.
     const shadow = isMulti(q) && (s.answer || pendAnswer);
     const isRec = recKeys(q).includes(o.k), chosen = !shadow && keysOf(q.answer).includes(o.k), staged = keysOf(s.answer).includes(o.k), pending = !staged && !(isMulti(q) && s.answer) && keysOf(pendAnswer).includes(o.k);
-    return `<li class="opt${isRec ? (yours ? " lean" : " rec") : ""}${chosen ? " chosen" : ""}${staged ? " staged" : ""}${pending ? " pending" : ""}" data-opt="${esc(o.k)}"><span class="k">${esc(o.k)}</span><span>${isRec ? `<div class="tag">${yours ? "My lean" : "Recommended"}</div>` : ""}${md(o.text)}${yours ? "" : chipRow(o)}</span>${pending ? `<span class="check pending"><span class="spin"></span></span>` : `<span class="check">${CHECK}</span>`}</li>`;
+    return `<li class="opt${isRec ? (yours ? " lean" : " rec") : ""}${chosen ? " chosen" : ""}${staged ? " staged" : ""}${pending ? " pending" : ""}" data-opt="${esc(o.k)}"><span class="k">${esc(o.k)}</span><span>${isRec ? `<div class="tag">${yours ? "Minha inclinação" : "Recomendado"}</div>` : ""}${md(o.text)}${yours ? "" : chipRow(o)}</span>${pending ? `<span class="check pending"><span class="spin"></span></span>` : `<span class="check">${CHECK}</span>`}</li>`;
   }).join("") + (q.status === "answered" && q.answer && q.answer.kind === "text" && q.answer.text
-    ? `<li class="opt chosen text-answer"><span class="k"></span><span><div class="tag">Your answer</div>${md(q.answer.text)}</span><span class="check">${CHECK}</span></li>` : "")
+    ? `<li class="opt chosen text-answer"><span class="k"></span><span><div class="tag">Sua resposta</div>${md(q.answer.text)}</span><span class="check">${CHECK}</span></li>` : "")
     + (pendAnswer && pendAnswer.kind === "text" && pendAnswer.text
-    ? `<li class="opt pending text-answer"><span class="k"></span><span><div class="tag">Your answer · sending</div>${md(pendAnswer.text)}</span><span class="check pending"><span class="spin"></span></span></li>` : "");
-  const why = recKeys(q).length && yours ? `<p class="why lean"><b>Leaning ${esc(keyLabel(rec))}.</b> ${md(rec.why)}</p><p class="note-taste">This one is yours: the axes do not separate these options, so there are no ratings.</p>`
-    : recKeys(q).length ? `<p class="why"><b>Why ${esc(keyLabel(rec))}.</b> ${md(rec.why)}</p>`
-    : rec.text ? `<p class="why"><b>Suggested.</b> ${md(rec.text)}${rec.why ? " — " + md(rec.why) : ""}</p>` : rec.why ? `<p class="why">${md(rec.why)}</p>` : "";
+    ? `<li class="opt pending text-answer"><span class="k"></span><span><div class="tag">Sua resposta · enviando</div>${md(pendAnswer.text)}</span><span class="check pending"><span class="spin"></span></span></li>` : "");
+  const why = recKeys(q).length && yours ? `<p class="why lean"><b>Inclinação ${esc(keyLabel(rec))}.</b> ${md(rec.why)}</p><p class="note-taste">Esta é sua: os eixos não separam estas opções, então não há notas.</p>`
+    : recKeys(q).length ? `<p class="why"><b>Por que ${esc(keyLabel(rec))}.</b> ${md(rec.why)}</p>`
+    : rec.text ? `<p class="why"><b>Sugestão.</b> ${md(rec.text)}${rec.why ? " — " + md(rec.why) : ""}</p>` : rec.why ? `<p class="why">${md(rec.why)}</p>` : "";
   let stagedLine = "";
-  if (s.defer) stagedLine = "Staged: defer this question";
-  else if (s.reopen) stagedLine = "Staged: reopen this question";
-  else if (s.answer) stagedLine = s.answer.kind === "accept" ? `Staged: accept ${esc(keyLabel(s.answer))}` : keysOf(s.answer).length > 1 ? `Staged: options ${esc(keyLabel(s.answer))}` : keysOf(s.answer).length ? `Staged: option ${esc(keyLabel(s.answer))}` : `Staged text: “${esc(s.answer.text)}”`;
-  if (stagedLine) stagedLine = `<div class="staged-line">${stagedLine}<a href="#" id="clear-staged">clear</a></div>`;
-  const pendBits = pend.filter((a) => a.type === "defer" || a.type === "reopen").map((a) => a.type);
-  if (pendBits.length) stagedLine += `<div class="pending-line"><span class="spin"></span>Sent: ${pendBits.join(", ")} this question · waiting for the agent</div>`;
+  if (s.defer) stagedLine = "Preparado: adiar esta pergunta";
+  else if (s.reopen) stagedLine = "Preparado: reabrir esta pergunta";
+  else if (s.answer) stagedLine = s.answer.kind === "accept" ? `Preparado: aceitar ${esc(keyLabel(s.answer))}` : keysOf(s.answer).length > 1 ? `Preparado: opções ${esc(keyLabel(s.answer))}` : keysOf(s.answer).length ? `Preparado: opção ${esc(keyLabel(s.answer))}` : `Texto preparado: “${esc(s.answer.text)}”`;
+  if (stagedLine) stagedLine = `<div class="staged-line">${stagedLine}<a href="#" id="clear-staged">limpar</a></div>`;
+  const pendBits = pend.filter((a) => a.type === "defer" || a.type === "reopen").map((a) => a.type === "defer" ? "adiar" : "reabrir");
+  if (pendBits.length) stagedLine += `<div class="pending-line"><span class="spin"></span>Enviado: ${pendBits.join(", ")} nesta pergunta · esperando o agente</div>`;
   const controls = lk ? "" : `
       <div class="answer-row">
-        <textarea id="free" placeholder="${q.status === "answered" ? "Change your answer, or add nuance…" : (q.options || []).length ? "Free-text answer, if none of the options fit…" : "Your answer…"}">${esc(d.free || "")}</textarea>
-        <button id="stage-text" type="button" title="Stage text (⌘↩)">Stage text</button>
+        <textarea id="free" placeholder="${q.status === "answered" ? "Mude sua resposta, ou acrescente um detalhe…" : (q.options || []).length ? "Resposta em texto, se nenhuma opção servir…" : "Sua resposta…"}">${esc(d.free || "")}</textarea>
+        <button id="stage-text" type="button" title="Preparar texto (⌘↩)">Preparar texto</button>
       </div>
-      <div class="links">${isMulti(q) && recKeys(q).length > 1 ? `<a href="#" id="accept-rec">Accept the recommended ${esc(keyLabel(rec))}</a>` : ""}${isOpen(q) ? `<a href="#" id="defer">Defer this question</a>` : `<a href="#" id="reopen">Reopen this question</a>`}</div>`;
+      <div class="links">${isMulti(q) && recKeys(q).length > 1 ? `<a href="#" id="accept-rec">Aceitar o recomendado ${esc(keyLabel(rec))}</a>` : ""}${isOpen(q) ? `<a href="#" id="defer">Adiar esta pergunta</a>` : `<a href="#" id="reopen">Reabrir esta pergunta</a>`}</div>`;
   const exploring = isExploring(q.id);
   const gate = sendState(false);
   const exploreBtn = (q.options || []).length && !lk
-    ? `<button id="explore" type="button"${exploring || gate.disabled ? " disabled" : ""}${gate.disabled && gate.why ? ` title="${esc(gate.why)}"` : ""}>${exploring ? `<span class="spin"></span> Exploring…` : q.explore ? "Explore again" : "Explore deeper"}</button>` : "";
+    ? `<button id="explore" type="button"${exploring || gate.disabled ? " disabled" : ""}${gate.disabled && gate.why ? ` title="${esc(gate.why)}"` : ""}>${exploring ? `<span class="spin"></span> Explorando…` : q.explore ? "Explorar de novo" : "Explorar mais"}</button>` : "";
   const picked = (q.status === "answered" && q.answer) || !!s.answer || !!pendAnswer;
   main.innerHTML = `<article class="card${lk ? " locked" : ""}${picked ? " picked" : ""}">
       <div class="crumb">${crumb.join("")}</div>
       ${pill}
       <div class="title-row"><h2>${esc(q.title)}</h2>${exploreBtn}</div>
       <p class="body">${md(q.body)}</p>
-      ${opts && isMulti(q) ? `<p class="multi-hint">Pick one or more</p>` : ""}
+      ${opts && isMulti(q) ? `<p class="multi-hint">Escolha uma ou mais</p>` : ""}
       ${opts ? `<ul class="opts">${opts}</ul>` : ""}
       ${why}${stagedLine}${controls}
     </article>`;
@@ -764,22 +765,22 @@ function renderAside() {
   if (!q) { aside.innerHTML = ""; return; }
   const s = local.staged[q.id] || {}; const lk = locked(); const d = local.drafts[q.id] || {};
   const thread = Array.isArray(q.thread) ? q.thread : [];
-  const msgs = thread.map((m) => `<div class="msg ${m.who === "agent" ? "agent" : "user"}"><div class="who">${esc(m.who)}${m.at ? " · " + timeOf(m.at) : ""}</div><div class="text">${md(m.text)}</div></div>`).join("")
-    + pendingActions(q.id).filter((a) => a.type === "thread").map((a) => `<div class="msg user pending"><div class="who"><span class="spin"></span>you · sending</div><div class="text">${md(a.text)}</div></div>`).join("")
-    + (s.thread || []).map((t, i) => `<div class="msg user staged"><div class="who">you · staged</div><div class="text">${md(t)}</div>${lk ? "" : `<a href="#" class="rm" data-rm="${i}" title="Remove">×</a>`}</div>`).join("");
+  const msgs = thread.map((m) => `<div class="msg ${m.who === "agent" ? "agent" : "user"}"><div class="who">${m.who === "agent" ? "agente" : "você"}${m.at ? " · " + timeOf(m.at) : ""}</div><div class="text">${md(m.text)}</div></div>`).join("")
+    + pendingActions(q.id).filter((a) => a.type === "thread").map((a) => `<div class="msg user pending"><div class="who"><span class="spin"></span>você · enviando</div><div class="text">${md(a.text)}</div></div>`).join("")
+    + (s.thread || []).map((t, i) => `<div class="msg user staged"><div class="who">você · preparado</div><div class="text">${md(t)}</div>${lk ? "" : `<a href="#" class="rm" data-rm="${i}" title="Remover">×</a>`}</div>`).join("");
   const rec = q.rec || {};
   let explore = "";
   if (q.explore && Array.isArray(q.explore.rows) && q.explore.rows.length) {
     const li = (xs) => `<ul>${(Array.isArray(xs) ? xs : []).map((x) => `<li>${md(x)}</li>`).join("")}</ul>`;
-    explore = `<div class="explore-head">Pros and cons${q.explore.at ? " · " + timeOf(q.explore.at) : ""}</div>
-      <table class="procon"><thead><tr><th></th><th>Pros</th><th>Cons</th></tr></thead><tbody>${q.explore.rows.map((r) =>
+    explore = `<div class="explore-head">Prós e contras${q.explore.at ? " · " + timeOf(q.explore.at) : ""}</div>
+      <table class="procon"><thead><tr><th></th><th>Prós</th><th>Contras</th></tr></thead><tbody>${q.explore.rows.map((r) =>
         `<tr><td class="k${recKeys(q).includes(r.option) ? " rec" : ""}">${esc(r.option)}</td><td class="pro">${li(r.pros)}</td><td class="con">${li(r.cons)}</td></tr>`).join("")}</tbody></table>`;
   }
-  if (isExploring(q.id)) explore += `<div class="explore-wait"><span class="spin"></span> Exploring: the agent is writing a pros and cons table for this question.</div>`;
+  if (isExploring(q.id)) explore += `<div class="explore-wait"><span class="spin"></span> Explorando: o agente está escrevendo a tabela de prós e contras desta pergunta.</div>`;
   aside.innerHTML = `
-    <div class="head"><h3>Discussion</h3><div class="sub">${esc(q.id).toUpperCase()} · ${esc(q.title)}<span class="count">${thread.length} message${thread.length === 1 ? "" : "s"}</span></div></div>
-    <div class="msgs">${explore}${msgs || (explore ? "" : `<div class="empty-thread">Nothing yet. Ask anything about this question; the agent answers here on the next send.</div>`)}</div>
-    ${lk ? "" : `<div class="compose"><textarea id="thread-in" placeholder="Dig deeper on ${esc(q.id).toUpperCase()}…">${esc(d.thread || "")}</textarea><button id="stage-thread" type="button" title="Stage message (⌘↩)">Add to discussion</button></div>`}`;
+    <div class="head"><h3>Discussão</h3><div class="sub">${esc(q.id).toUpperCase()} · ${esc(q.title)}<span class="count">${thread.length} mensage${thread.length === 1 ? "m" : "ns"}</span></div></div>
+    <div class="msgs">${explore}${msgs || (explore ? "" : `<div class="empty-thread">Nada ainda. Pergunte o que quiser sobre esta questão; o agente responde aqui no próximo envio.</div>`)}</div>
+    ${lk ? "" : `<div class="compose"><textarea id="thread-in" placeholder="Aprofunde ${esc(q.id).toUpperCase()}…">${esc(d.thread || "")}</textarea><button id="stage-thread" type="button" title="Preparar mensagem (⌘↩)">Incluir na discussão</button></div>`}`;
   aside.querySelectorAll("[data-rm]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); removeThread(q.id, Number(a.dataset.rm)); }));
   if (lk) return;
   $("stage-thread").onclick = () => { const t = $("thread-in").value.trim(); if (t) stageThread(q.id, t); };
@@ -788,13 +789,13 @@ function renderAside() {
 function renderFeedback(aside) {
   const v = visual(); const lk = locked(); const d = local.drafts.__visual || {};
   const thread = Array.isArray(v.thread) ? v.thread : [];
-  const msgs = thread.map((m) => `<div class="msg ${m.who === "agent" ? "agent" : "user"}"><div class="who">${esc(m.who)}${m.at ? " · " + timeOf(m.at) : ""}</div><div class="text">${md(m.text)}</div></div>`).join("")
-    + pendingOfType("visual-feedback").map((a) => `<div class="msg user pending"><div class="who"><span class="spin"></span>you · sending</div><div class="text">${md(a.text)}</div></div>`).join("")
-    + local.vfeedback.map((t, i) => `<div class="msg user staged"><div class="who">you · staged</div><div class="text">${md(t)}</div>${lk ? "" : `<a href="#" class="rm" data-rmf="${i}" title="Remove">×</a>`}</div>`).join("");
+  const msgs = thread.map((m) => `<div class="msg ${m.who === "agent" ? "agent" : "user"}"><div class="who">${m.who === "agent" ? "agente" : "você"}${m.at ? " · " + timeOf(m.at) : ""}</div><div class="text">${md(m.text)}</div></div>`).join("")
+    + pendingOfType("visual-feedback").map((a) => `<div class="msg user pending"><div class="who"><span class="spin"></span>você · enviando</div><div class="text">${md(a.text)}</div></div>`).join("")
+    + local.vfeedback.map((t, i) => `<div class="msg user staged"><div class="who">você · preparado</div><div class="text">${md(t)}</div>${lk ? "" : `<a href="#" class="rm" data-rmf="${i}" title="Remover">×</a>`}</div>`).join("");
   aside.innerHTML = `
-    <div class="head"><h3>Visual feedback</h3><div class="sub">${v.kind === "diagram" ? "Diagram" : "Prototype"} · v${esc(v.version)}<span class="count">${thread.length} message${thread.length === 1 ? "" : "s"}</span></div></div>
-    <div class="msgs">${msgs || `<div class="empty-thread">Nothing yet. Say what is wrong or missing in the visual; the agent redraws it on the next send. If a note contradicts an answered question, that question is reopened for you.</div>`}</div>
-    ${lk ? "" : `<div class="compose"><textarea id="feedback-in" placeholder="Feedback on the visual…">${esc(d.thread || "")}</textarea><button id="stage-feedback" type="button" title="Stage feedback (⌘↩)">Add feedback</button></div>`}`;
+    <div class="head"><h3>Comentário do visual</h3><div class="sub">${v.kind === "diagram" ? "Diagrama" : "Protótipo"} · v${esc(v.version)}<span class="count">${thread.length} mensage${thread.length === 1 ? "m" : "ns"}</span></div></div>
+    <div class="msgs">${msgs || `<div class="empty-thread">Nada ainda. Diga o que está errado ou faltando no visual; o agente redesenha no próximo envio. Se o comentário contradisser uma pergunta já respondida, essa pergunta é reaberta.</div>`}</div>
+    ${lk ? "" : `<div class="compose"><textarea id="feedback-in" placeholder="Comentário sobre o visual…">${esc(d.thread || "")}</textarea><button id="stage-feedback" type="button" title="Preparar comentário (⌘↩)">Incluir comentário</button></div>`}`;
   aside.querySelectorAll("[data-rmf]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); removeFeedback(Number(a.dataset.rmf)); }));
   if (lk) return;
   $("stage-feedback").onclick = () => { const t = $("feedback-in").value.trim(); if (t) stageFeedback(t); };
@@ -804,27 +805,27 @@ function renderFooter() {
   const n = stagedCount(); const list = $("staged-list");
   const parts = Object.entries(local.staged).map(([id, s]) => {
     const bits = [];
-    if (s.reopen) bits.push("reopen"); if (s.defer) bits.push("defer");
-    if (s.answer) bits.push(keysOf(s.answer).length ? "→ " + keyLabel(s.answer) : "→ text");
+    if (s.reopen) bits.push("reabrir"); if (s.defer) bits.push("adiar");
+    if (s.answer) bits.push(keysOf(s.answer).length ? "→ " + keyLabel(s.answer) : "→ texto");
     if (s.thread && s.thread.length) bits.push(`+${s.thread.length} msg`);
     return `${esc(id).toUpperCase()} ${bits.join(" ")}`;
   });
   if (local.vfeedback.length) parts.push(`visual +${local.vfeedback.length} msg`);
-  for (const { id } of typedNotes()) parts.push(`${id === "__visual" ? "visual" : esc(id).toUpperCase()} +1 msg typed`);
+  for (const { id } of typedNotes()) parts.push(`${id === "__visual" ? "visual" : esc(id).toUpperCase()} +1 msg digitada`);
   const lp = lastPending();
-  const sent = !lp ? "" : unheard() ? `<span class="sent">Sent #${lp.seq} · queued until an agent listens</span>`
-    : `<span class="sent"><span class="spin"></span>Sent #${lp.seq} · waiting for the agent</span>`;
+  const sent = !lp ? "" : unheard() ? `<span class="sent">Enviado #${lp.seq} · na fila até um agente ouvir</span>`
+    : `<span class="sent"><span class="spin"></span>Enviado #${lp.seq} · esperando o agente</span>`;
   const loose = typedAnswers().map((id) => esc(id).toUpperCase());
-  const note = loose.length ? ` <span class="warn" id="unstaged-note">${loose.length > 1 ? "Typed answers on " + loose.join(", ") + " are" : "Typed answer on " + loose[0] + " is"} not staged and will not be sent; press Stage text to include ${loose.length > 1 ? "them" : "it"}.</span>` : "";
-  list.innerHTML = locked() ? "This grill is finished." : (n ? `<b>${n} staged</b> · ${parts.join(" · ")}${sent ? " · " + sent : ""}` : sent || "Nothing staged. Pick an option or write in the discussion.") + note;
+  const note = loose.length ? ` <span class="warn" id="unstaged-note">${loose.length > 1 ? "As respostas digitadas em " + loose.join(", ") + " estão" : "A resposta digitada em " + loose[0] + " está"} sem preparar e não será enviada; aperte Preparar texto para incluí-la.</span>` : "";
+  list.innerHTML = locked() ? "Esta entrevista está encerrada." : (n ? `<b>${n} preparado${n === 1 ? "" : "s"}</b> · ${parts.join(" · ")}${sent ? " · " + sent : ""}` : sent || "Nada preparado. Escolha uma opção ou escreva na discussão.") + note;
   const fa = $("finish-area");
   if (locked()) fa.innerHTML = "";
-  else if (isFinishing()) fa.innerHTML = `<button id="finish" type="button" disabled><span class="spin"></span>Finishing…</button>`;
-  else if (confirmFinish) fa.innerHTML = `<span class="confirm">Finish this grill? Everything staged goes with it; the agent writes the design doc and stops. <button id="finish-yes" class="ready" type="button">Finish grill</button><button id="finish-no" type="button">Cancel</button></span>`;
+  else if (isFinishing()) fa.innerHTML = `<button id="finish" type="button" disabled><span class="spin"></span>Encerrando…</button>`;
+  else if (confirmFinish) fa.innerHTML = `<span class="confirm">Encerrar esta entrevista? Tudo o que estiver preparado vai junto; o agente escreve o documento de desenho e para. <button id="finish-yes" class="ready" type="button">Encerrar entrevista</button><button id="finish-no" type="button">Cancelar</button></span>`;
   else {
     const a = (S && S.agent) || {}; const gate = sendState(false);
     const ready = allSettled() && a.status !== "working" && !lp && !gone;
-    fa.innerHTML = `<button id="finish" type="button" class="${ready ? "ready" : ""}"${gate.disabled ? " disabled" : ""}${ready ? ` title="Every question is settled. Finish writes the design doc."` : gate.disabled && gate.why ? ` title="${esc(gate.why)}"` : ""}>Finish grill</button>`;
+    fa.innerHTML = `<button id="finish" type="button" class="${ready ? "ready" : ""}"${gate.disabled ? " disabled" : ""}${ready ? ` title="Todas as perguntas estão fechadas. Encerrar escreve o documento de desenho."` : gate.disabled && gate.why ? ` title="${esc(gate.why)}"` : ""}>Encerrar entrevista</button>`;
   }
   const f = $("finish"); if (f && !f.disabled) f.onclick = () => { confirmFinish = true; render(); };
   const fy = $("finish-yes"); if (fy) fy.onclick = finishNow;
@@ -833,7 +834,7 @@ function renderFooter() {
 }
 function renderSend() {
   const { disabled, why } = sendState(); const n = stagedCount(); const b = $("send");
-  b.disabled = disabled; b.textContent = n ? `Send ${n} to Agent` : "Send to Agent";
+  b.disabled = disabled; b.textContent = n ? `Enviar ${n} ao agente` : "Enviar ao agente";
   $("send-why").textContent = why;
 }
 
@@ -850,7 +851,7 @@ const applyTheme = () => {
   document.documentElement.dataset.theme = theme;
   const b = $("theme-toggle");
   b.dataset.mode = theme;
-  b.title = b.ariaLabel = `Theme: ${theme} — click to change`;
+  b.title = b.ariaLabel = `Tema: ${({system:"sistema",light:"claro",dark:"escuro"}[theme] || theme)} — clique para mudar`;
 };
 $("theme-toggle").onclick = () => {
   theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
