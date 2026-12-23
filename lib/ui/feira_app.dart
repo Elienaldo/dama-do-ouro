@@ -14,10 +14,11 @@ import 'icones_prototipo.dart';
 import 'venda_tela.dart';
 
 const abas = ['Venda', 'Lucro', 'Movimentação', 'Compra', 'Custo'];
+const abasCurtas = ['Venda', 'Lucro', 'Movim.', 'Compra', 'Custo'];
 const titulos = [
   'Nova venda',
   'Lucro por período',
-  'Saída por categoria',
+  'Movimentação',
   'Compra do lote',
   'Novo custo',
 ];
@@ -85,6 +86,9 @@ class FeiraShellState extends State<FeiraShell> {
   }
 
   void corrigir(Lancamento lancamento) {
+    if (lancamento.tipo == 'venda' && lancamento.cancelada) {
+      return;
+    }
     setState(() {
       _edicao = lancamento;
       if (lancamento.tipo == 'compra') {
@@ -95,6 +99,67 @@ class FeiraShellState extends State<FeiraShell> {
         _pagina = 0;
       }
     });
+  }
+
+  Future<void> pedirCancelar(Lancamento lancamento) async {
+    if (lancamento.tipo != 'venda' || lancamento.cancelada) {
+      return;
+    }
+    final motivo = TextEditingController();
+    String? aviso;
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogo) {
+            return AlertDialog(
+              title: const Text('Cancelar venda'),
+              content: SizedBox(
+                width: 320,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('Motivo e observação'),
+                    TextField(
+                      key: const Key('motivo-cancelamento'),
+                      controller: motivo,
+                      maxLines: 3,
+                    ),
+                    if (aviso != null) Text(aviso!),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Voltar'),
+                ),
+                TextButton(
+                  key: const Key('confirmar-cancelamento'),
+                  onPressed: () {
+                    final recusa = LedgerRules.recusaCancelamento(
+                      venda: lancamento,
+                      motivo: motivo.text,
+                    );
+                    if (recusa != null) {
+                      setDialogo(() => aviso = recusa);
+                      return;
+                    }
+                    Navigator.pop(context, true);
+                  },
+                  child: const Text('Confirmar cancelamento'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    final texto = motivo.text.trim();
+    if (confirmar == true) {
+      await deps.store.salvar(lancamento.comoVenda.cancelar(texto).lancamento);
+    }
   }
 
   Future<void> pedirApagar(Lancamento lancamento) async {
@@ -194,6 +259,7 @@ class FeiraShellState extends State<FeiraShell> {
           deps: deps,
           aoCorrigir: corrigir,
           aoApagar: pedirApagar,
+          aoCancelar: pedirCancelar,
         );
       case 2:
         return SaidaTela(deps: deps);
@@ -241,6 +307,10 @@ class FeiraShellState extends State<FeiraShell> {
                         aoCorrigir: () {
                           Navigator.pop(context);
                           corrigir(lancamento);
+                        },
+                        aoCancelar: () async {
+                          Navigator.pop(context);
+                          await pedirCancelar(lancamento);
                         },
                         aoApagar: () async {
                           Navigator.pop(context);
@@ -387,7 +457,7 @@ class _Barra extends StatelessWidget {
             ),
             SizedBox(width: inferior ? 0 : 8, height: inferior ? 3 : 0),
             Text(
-              abas[i],
+              inferior ? abasCurtas[i] : abas[i],
               style: TextStyle(
                 fontSize: inferior ? 12 : 16,
                 fontWeight: ativo ? FontWeight.w700 : FontWeight.w400,
@@ -404,27 +474,47 @@ class _LinhaLancamento extends StatelessWidget {
   const _LinhaLancamento({
     required this.lancamento,
     required this.aoCorrigir,
+    required this.aoCancelar,
     required this.aoApagar,
   });
 
   final Lancamento lancamento;
   final VoidCallback aoCorrigir;
+  final VoidCallback aoCancelar;
   final VoidCallback aoApagar;
 
   @override
   Widget build(BuildContext context) {
+    final cancelada = lancamento.tipo == 'venda' && lancamento.cancelada;
     final detalhe = switch (lancamento.tipo) {
       'venda' =>
-        '${lancamento.data.iso} · ${reais(lancamento.liquidoCentavos ?? 0)}',
+        '${lancamento.data.iso} · ${reais(lancamento.liquidoCentavos ?? 0)}${cancelada ? ' · cancelada · ${lancamento.motivoCancelamento}' : ''}',
       'compra' => '${lancamento.data.iso} · compra',
       _ => '${lancamento.data.iso} · ${reais(lancamento.valorCentavos ?? 0)}',
     };
-    return Row(
-      children: [
-        Expanded(child: Text(detalhe)),
-        TextButton(onPressed: aoCorrigir, child: const Text('Corrigir')),
-        TextButton(onPressed: aoApagar, child: const Text('Apagar')),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            detalhe,
+            style: TextStyle(
+              color: cancelada ? muted : tinta,
+              decoration: cancelada ? TextDecoration.lineThrough : null,
+            ),
+          ),
+          Wrap(
+            children: [
+              if (!cancelada)
+                TextButton(onPressed: aoCorrigir, child: const Text('Corrigir')),
+              if (!cancelada && lancamento.tipo == 'venda')
+                TextButton(onPressed: aoCancelar, child: const Text('Cancelar')),
+              TextButton(onPressed: aoApagar, child: const Text('Apagar')),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

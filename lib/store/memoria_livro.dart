@@ -15,14 +15,14 @@ class Mesa {
   final List<void Function()> ouvintes = [];
 
   void aplicar(Lancamento lancamento) {
-    docs[lancamento.id] = lancamento;
+    docs['${lancamento.tipo}|${lancamento.id}'] = lancamento;
     for (final ouvinte in [...ouvintes]) {
       ouvinte();
     }
   }
 
-  void apagar(String id) {
-    docs.remove(id);
+  void apagar(String tipo, String id) {
+    docs.remove('$tipo|$id');
     for (final ouvinte in [...ouvintes]) {
       ouvinte();
     }
@@ -41,8 +41,12 @@ class MemoriaLivro extends ChangeNotifier {
     this.versaoFromCache = true,
   }) : catalogo = catalogo ?? Catalogo.inicial {
     for (final lancamento in lancamentos ?? const <Lancamento>[]) {
-      _local[lancamento.id] = lancamento;
-      _sombra[lancamento.id] = lancamento;
+      _guardar(lancamento, local: true, sombra: true);
+    }
+    if (jaHouveDescarga) {
+      _descargaCompras = true;
+      _descargaVendas = true;
+      _descargaCustos = true;
     }
     mesa?.ouvintes.add(_aoMesa);
   }
@@ -52,13 +56,13 @@ class MemoriaLivro extends ChangeNotifier {
       return;
     }
     for (final entrada in mesa!.docs.entries) {
-      if (_recusados.contains(entrada.key) || _sujos.contains(entrada.key)) {
+      final lancamento = entrada.value;
+      if (_recusados.contains(lancamento.id) || _sujos.contains(lancamento.id)) {
         continue;
       }
-      _local[entrada.key] = entrada.value;
-      _sombra[entrada.key] = entrada.value;
+      _guardar(lancamento, local: true, sombra: true);
     }
-    jaHouveDescarga = true;
+    _marcarDescargaCompleta();
     notifyListeners();
   }
 
@@ -70,10 +74,17 @@ class MemoriaLivro extends ChangeNotifier {
   VersaoPublicada? versao;
   bool versaoFromCache;
 
-  final Map<String, Lancamento> _local = {};
-  final Map<String, Lancamento> _sombra = {};
+  final Map<String, Compra> _compras = {};
+  final Map<String, Venda> _vendas = {};
+  final Map<String, Custo> _custos = {};
+  final Map<String, Compra> _sombraCompras = {};
+  final Map<String, Venda> _sombraVendas = {};
+  final Map<String, Custo> _sombraCustos = {};
   final Set<String> _sujos = {};
   final Set<String> _recusados = {};
+  bool _descargaCompras = false;
+  bool _descargaVendas = false;
+  bool _descargaCustos = false;
 
   int sets = 0;
   int transacoes = 0;
@@ -84,12 +95,31 @@ class MemoriaLivro extends ChangeNotifier {
   final List<String> idsGravados = [];
 
   List<Lancamento> get lancamentos {
-    final mapa = <String, Lancamento>{..._local};
-    for (final entrada in _sombra.entries) {
-      mapa.putIfAbsent(entrada.key, () => entrada.value);
+    final mapa = <String, Lancamento>{};
+    void incluir(Lancamento lancamento) {
+      mapa[lancamento.id] = lancamento;
+    }
+
+    for (final compra in _sombraCompras.values) {
+      incluir(compra.lancamento);
+    }
+    for (final venda in _sombraVendas.values) {
+      incluir(venda.lancamento);
+    }
+    for (final custo in _sombraCustos.values) {
+      incluir(custo.lancamento);
+    }
+    for (final compra in _compras.values) {
+      incluir(compra.lancamento);
+    }
+    for (final venda in _vendas.values) {
+      incluir(venda.lancamento);
+    }
+    for (final custo in _custos.values) {
+      incluir(custo.lancamento);
     }
     for (final id in _recusados) {
-      final sombra = _sombra[id];
+      final sombra = _sombraDe(id);
       if (sombra != null) {
         mapa[id] = sombra;
       }
@@ -99,14 +129,32 @@ class MemoriaLivro extends ChangeNotifier {
     return lista;
   }
 
+  List<Compra> get compras => [
+    for (final lancamento in lancamentos)
+      if (lancamento.tipo == 'compra') lancamento.comoCompra,
+  ];
+
+  List<Venda> get vendas => [
+    for (final lancamento in lancamentos)
+      if (lancamento.tipo == 'venda') lancamento.comoVenda,
+  ];
+
+  List<Custo> get custos => [
+    for (final lancamento in lancamentos)
+      if (lancamento.tipo == 'custo') lancamento.comoCusto,
+  ];
+
   bool contemId(String id) => lancamentos.any((lancamento) => lancamento.id == id);
 
-  List<Lancamento> get sombra => _sombra.values.toList();
+  List<Lancamento> get sombra => [
+    for (final compra in _sombraCompras.values) compra.lancamento,
+    for (final venda in _sombraVendas.values) venda.lancamento,
+    for (final custo in _sombraCustos.values) custo.lancamento,
+  ];
 
   void reterSombra(Iterable<Lancamento> docs) {
     for (final lancamento in docs) {
-      _sombra[lancamento.id] = lancamento;
-      _local.putIfAbsent(lancamento.id, () => lancamento);
+      _guardar(lancamento, local: !_recusados.contains(lancamento.id), sombra: true);
     }
   }
 
@@ -118,7 +166,7 @@ class MemoriaLivro extends ChangeNotifier {
 
   void confirmarNoServidor(String id, [Lancamento? enviado]) {
     if (enviado != null) {
-      final atual = _sombra[id];
+      final atual = _sombraDe(id);
       if (atual == null || jsonEncode(atual.toMap()) != jsonEncode(enviado.toMap())) {
         return;
       }
@@ -126,33 +174,71 @@ class MemoriaLivro extends ChangeNotifier {
     _sujos.remove(id);
   }
 
-  void aplicarSnapshotRemoto(Map<String, Lancamento> remotos, {required bool vindoDoServidor}) {
+  void aplicarSnapshotColecao(
+    String colecao,
+    Map<String, Lancamento> remotos, {
+    required bool vindoDoServidor,
+  }) {
     if (vindoDoServidor) {
-      for (final id in [..._local.keys, ..._sombra.keys]) {
-        if (remotos.containsKey(id) || _sujos.contains(id) || _recusados.contains(id)) {
-          continue;
-        }
-        _local.remove(id);
-        _sombra.remove(id);
-      }
+      _apagarAusentes(colecao, remotos.keys.toSet());
     }
-    for (final entrada in remotos.entries) {
-      if (_recusados.contains(entrada.key) || _sujos.contains(entrada.key)) {
+    for (final lancamento in remotos.values) {
+      if (_recusados.contains(lancamento.id) || _sujos.contains(lancamento.id)) {
         continue;
       }
-      _local[entrada.key] = entrada.value;
-      _sombra[entrada.key] = entrada.value;
+      _guardar(lancamento, local: true, sombra: true);
     }
     if (vindoDoServidor) {
-      jaHouveDescarga = true;
+      switch (colecao) {
+        case 'compras':
+          _descargaCompras = true;
+        case 'vendas':
+          _descargaVendas = true;
+        case 'custos':
+          _descargaCustos = true;
+      }
+      _atualizarDescarga();
     }
     notifyListeners();
   }
 
+  void aplicarSnapshotRemoto(Map<String, Lancamento> remotos, {required bool vindoDoServidor}) {
+    aplicarSnapshotColecao(
+      'compras',
+      {
+        for (final entrada in remotos.entries)
+          if (entrada.value.tipo == 'compra') entrada.key: entrada.value,
+      },
+      vindoDoServidor: vindoDoServidor,
+    );
+    aplicarSnapshotColecao(
+      'vendas',
+      {
+        for (final entrada in remotos.entries)
+          if (entrada.value.tipo == 'venda') entrada.key: entrada.value,
+      },
+      vindoDoServidor: vindoDoServidor,
+    );
+    aplicarSnapshotColecao(
+      'custos',
+      {
+        for (final entrada in remotos.entries)
+          if (entrada.value.tipo == 'custo') entrada.key: entrada.value,
+      },
+      vindoDoServidor: vindoDoServidor,
+    );
+  }
+
   String codificarCopia() {
     return jsonEncode({
-      'docs': [
-        for (final lancamento in _sombra.values) {'id': lancamento.id, 'doc': lancamento.toMap()},
+      'compras': [
+        for (final compra in _sombraCompras.values) {'id': compra.id, 'doc': compra.toMap()},
+      ],
+      'vendas': [
+        for (final venda in _sombraVendas.values) {'id': venda.id, 'doc': venda.toMap()},
+      ],
+      'custos': [
+        for (final custo in _sombraCustos.values) {'id': custo.id, 'doc': custo.toMap()},
       ],
       'recusados': _recusados.toList(),
     });
@@ -163,6 +249,12 @@ class MemoriaLivro extends ChangeNotifier {
     if (raiz is! Map) {
       return;
     }
+    if (raiz.containsKey('docs') &&
+        !raiz.containsKey('compras') &&
+        !raiz.containsKey('vendas') &&
+        !raiz.containsKey('custos')) {
+      return;
+    }
     final recusados = raiz['recusados'];
     if (recusados is List) {
       for (final id in recusados) {
@@ -171,25 +263,9 @@ class MemoriaLivro extends ChangeNotifier {
         }
       }
     }
-    final docs = raiz['docs'];
-    if (docs is! List) {
-      return;
-    }
-    for (final item in docs) {
-      if (item is! Map) {
-        continue;
-      }
-      final id = item['id'];
-      final doc = item['doc'];
-      if (id is! String || doc is! Map) {
-        continue;
-      }
-      final lancamento = Lancamento.fromMap(id, _mapa(doc));
-      _sombra[id] = lancamento;
-      if (!_recusados.contains(id)) {
-        _local.putIfAbsent(id, () => lancamento);
-      }
-    }
+    _lerColecao(raiz['compras'], 'compras');
+    _lerColecao(raiz['vendas'], 'vendas');
+    _lerColecao(raiz['custos'], 'custos');
   }
 
   Future<void> salvar(Lancamento lancamento) async {
@@ -197,8 +273,7 @@ class MemoriaLivro extends ChangeNotifier {
       throw const FalhaLocal();
     }
     sets++;
-    _sombra[lancamento.id] = lancamento;
-    _local[lancamento.id] = lancamento;
+    _guardar(lancamento, local: true, sombra: true);
     _sujos.add(lancamento.id);
     _recusados.remove(lancamento.id);
     idsGravados.add(lancamento.id);
@@ -229,17 +304,21 @@ class MemoriaLivro extends ChangeNotifier {
       throw const FalhaLocal();
     }
     sets++;
-    _local.remove(id);
-    _sombra.remove(id);
+    final atual = _localDe(id) ?? _sombraDe(id);
+    _remover(id);
     _sujos.remove(id);
     _recusados.remove(id);
-    mesa?.apagar(id);
+    if (atual != null) {
+      mesa?.apagar(atual.tipo, id);
+    }
     notifyListeners();
   }
 
   void aplicarRecusa(String id) {
     _recusados.add(id);
-    _local.remove(id);
+    _compras.remove(id);
+    _vendas.remove(id);
+    _custos.remove(id);
     _sujos.remove(id);
     avisoRecusa = 'Esta venda não ficou no servidor.';
     notifyListeners();
@@ -253,25 +332,24 @@ class MemoriaLivro extends ChangeNotifier {
       if (_recusados.contains(id)) {
         continue;
       }
-      final lancamento = _sombra[id];
+      final lancamento = _sombraDe(id);
       if (lancamento == null) {
         continue;
       }
       mesa!.aplicar(lancamento);
       _sujos.remove(id);
     }
-    _local
-      ..clear()
-      ..addAll(mesa!.docs);
-    for (final id in _recusados) {
-      _local.remove(id);
-    }
+    _compras.clear();
+    _vendas.clear();
+    _custos.clear();
     for (final entrada in mesa!.docs.entries) {
-      if (!_recusados.contains(entrada.key)) {
-        _sombra[entrada.key] = entrada.value;
+      final lancamento = entrada.value;
+      if (_recusados.contains(lancamento.id)) {
+        continue;
       }
+      _guardar(lancamento, local: true, sombra: true);
     }
-    jaHouveDescarga = true;
+    _marcarDescargaCompleta();
     notifyListeners();
   }
 
@@ -296,13 +374,11 @@ class MemoriaLivro extends ChangeNotifier {
     VersaoPublicada? versao,
     bool versaoFromCache = false,
   }) {
-    _local
-      ..clear()
-      ..addEntries(lancamentos.map((lancamento) => MapEntry(lancamento.id, lancamento)));
+    _compras.clear();
+    _vendas.clear();
+    _custos.clear();
     for (final lancamento in lancamentos) {
-      if (!_recusados.contains(lancamento.id)) {
-        _sombra[lancamento.id] = lancamento;
-      }
+      _guardar(lancamento, local: true, sombra: !_recusados.contains(lancamento.id));
     }
     if (limparReparticao) {
       this.reparticao = null;
@@ -313,8 +389,122 @@ class MemoriaLivro extends ChangeNotifier {
       this.versao = versao;
       this.versaoFromCache = versaoFromCache;
     }
-    jaHouveDescarga = true;
+    _marcarDescargaCompleta();
     notifyListeners();
+  }
+
+  void _marcarDescargaCompleta() {
+    _descargaCompras = true;
+    _descargaVendas = true;
+    _descargaCustos = true;
+    jaHouveDescarga = true;
+  }
+
+  void _atualizarDescarga() {
+    jaHouveDescarga = _descargaCompras && _descargaVendas && _descargaCustos;
+  }
+
+  void _guardar(Lancamento lancamento, {required bool local, required bool sombra}) {
+    switch (lancamento.tipo) {
+      case 'compra':
+        if (sombra) {
+          _sombraCompras[lancamento.id] = lancamento.comoCompra;
+        }
+        if (local) {
+          _compras[lancamento.id] = lancamento.comoCompra;
+        }
+      case 'venda':
+        if (sombra) {
+          _sombraVendas[lancamento.id] = lancamento.comoVenda;
+        }
+        if (local) {
+          _vendas[lancamento.id] = lancamento.comoVenda;
+        }
+      case 'custo':
+        if (sombra) {
+          _sombraCustos[lancamento.id] = lancamento.comoCusto;
+        }
+        if (local) {
+          _custos[lancamento.id] = lancamento.comoCusto;
+        }
+    }
+  }
+
+  void _remover(String id) {
+    _compras.remove(id);
+    _vendas.remove(id);
+    _custos.remove(id);
+    _sombraCompras.remove(id);
+    _sombraVendas.remove(id);
+    _sombraCustos.remove(id);
+  }
+
+  void _apagarAusentes(String colecao, Set<String> idsRemotos) {
+    Iterable<String> locais;
+    switch (colecao) {
+      case 'compras':
+        locais = {..._compras.keys, ..._sombraCompras.keys};
+      case 'vendas':
+        locais = {..._vendas.keys, ..._sombraVendas.keys};
+      default:
+        locais = {..._custos.keys, ..._sombraCustos.keys};
+    }
+    for (final id in locais) {
+      if (idsRemotos.contains(id) || _sujos.contains(id) || _recusados.contains(id)) {
+        continue;
+      }
+      _remover(id);
+    }
+  }
+
+  Lancamento? _localDe(String id) {
+    final compra = _compras[id];
+    if (compra != null) {
+      return compra.lancamento;
+    }
+    final venda = _vendas[id];
+    if (venda != null) {
+      return venda.lancamento;
+    }
+    final custo = _custos[id];
+    if (custo != null) {
+      return custo.lancamento;
+    }
+    return null;
+  }
+
+  Lancamento? _sombraDe(String id) {
+    final compra = _sombraCompras[id];
+    if (compra != null) {
+      return compra.lancamento;
+    }
+    final venda = _sombraVendas[id];
+    if (venda != null) {
+      return venda.lancamento;
+    }
+    final custo = _sombraCustos[id];
+    if (custo != null) {
+      return custo.lancamento;
+    }
+    return null;
+  }
+
+  void _lerColecao(Object? docs, String colecao) {
+    if (docs is! List) {
+      return;
+    }
+    for (final item in docs) {
+      if (item is! Map) {
+        continue;
+      }
+      final id = item['id'];
+      final doc = item['doc'];
+      if (id is! String || doc is! Map) {
+        continue;
+      }
+      final lancamento = Lancamento.fromColecao(colecao, id, _mapa(doc));
+      _guardar(lancamento, local: !_recusados.contains(id), sombra: true);
+    }
   }
 
   Map<String, Object?> _mapa(Map<dynamic, dynamic> bruto) {

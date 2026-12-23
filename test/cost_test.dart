@@ -29,7 +29,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('salvar-custo')));
     await tester.tap(find.byKey(const Key('salvar-custo')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('tab-Período')));
+    await tester.tap(find.byKey(const Key('tab-Lucro')));
     await tester.pump();
     await tester.ensureVisible(find.text('2ª quinzena'));
     await tester.tap(find.text('2ª quinzena'));

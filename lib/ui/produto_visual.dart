@@ -57,7 +57,7 @@ class IdentidadeProduto extends StatelessWidget {
   }
 }
 
-class VarianteProduto extends StatelessWidget {
+class VarianteProduto extends StatefulWidget {
   const VarianteProduto({
     super.key,
     required this.acabamento,
@@ -67,21 +67,67 @@ class VarianteProduto extends StatelessWidget {
     required this.quantidadeKey,
     required this.aoMenos,
     required this.aoMais,
+    required this.aoDigitar,
     this.maisLigado = true,
     this.detalhe,
     this.aviso,
+    this.rotulo,
   });
 
   final String acabamento;
   final int quantidade;
   final Key menosKey, maisKey, quantidadeKey;
   final VoidCallback aoMenos, aoMais;
+  final ValueChanged<int> aoDigitar;
   final bool maisLigado;
-  final String? detalhe, aviso;
+  final String? detalhe, aviso, rotulo;
+
+  @override
+  State<VarianteProduto> createState() => _VarianteProdutoState();
+}
+
+class _VarianteProdutoState extends State<VarianteProduto> {
+  late final TextEditingController _quantidade;
+
+  @override
+  void initState() {
+    super.initState();
+    _quantidade = TextEditingController(text: '${widget.quantidade}');
+  }
+
+  @override
+  void didUpdateWidget(covariant VarianteProduto oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final texto = '${widget.quantidade}';
+    if (_quantidade.text != texto) {
+      _quantidade.value = TextEditingValue(
+        text: texto,
+        selection: TextSelection.collapsed(offset: texto.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _quantidade.dispose();
+    super.dispose();
+  }
+
+  void _aoDigitar(String texto) {
+    if (texto.trim().isEmpty) {
+      widget.aoDigitar(0);
+      return;
+    }
+    final valor = int.tryParse(texto.trim());
+    if (valor == null) {
+      return;
+    }
+    widget.aoDigitar(valor < 0 ? 0 : valor);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final prata = acabamento == acabamentoPrateado;
+    final prata = widget.acabamento == acabamentoPrateado;
     return Container(
       padding: const EdgeInsets.fromLTRB(7, 5, 7, 5),
       decoration: BoxDecoration(
@@ -116,7 +162,7 @@ class VarianteProduto extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  rotuloAcabamento[acabamento]!,
+                  widget.rotulo ?? rotuloAcabamento[widget.acabamento]!,
                   style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF5C5357),
@@ -124,33 +170,42 @@ class VarianteProduto extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (detalhe != null && !detalhe!.contains('Estoque'))
+              if (widget.detalhe != null && !widget.detalhe!.contains('Estoque'))
                 Flexible(
                   child: Text(
-                    detalhe!,
+                    widget.detalhe!,
                     style: const TextStyle(fontSize: 12, color: muted),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
             ],
           ),
-          if (detalhe != null && detalhe!.contains('Estoque'))
-            Text(detalhe!, style: const TextStyle(fontSize: 12, color: muted)),
-          if (aviso != null)
+          if (widget.detalhe != null && widget.detalhe!.contains('Estoque'))
+            Text(widget.detalhe!, style: const TextStyle(fontSize: 12, color: muted)),
+          if (widget.aviso != null)
             Text(
-              aviso!,
+              widget.aviso!,
               style: const TextStyle(fontSize: 12, color: Color(0xFF934E22)),
             ),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _botao(menosKey, '−', quantidade > 0, aoMenos),
-              Text(
-                '$quantidade',
-                key: quantidadeKey,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              _botao(widget.menosKey, '−', widget.quantidade > 0, widget.aoMenos),
+              Expanded(
+                child: TextField(
+                  key: widget.quantidadeKey,
+                  controller: _quantidade,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: tinta),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                    focusedBorder: focoBorda,
+                  ),
+                  onChanged: _aoDigitar,
+                ),
               ),
-              _botao(maisKey, '+', maisLigado, aoMais),
+              _botao(widget.maisKey, '+', widget.maisLigado, widget.aoMais),
             ],
           ),
         ],

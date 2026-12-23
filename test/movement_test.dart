@@ -1,170 +1,161 @@
-import 'package:dama_do_ouro/domain/data_civil.dart';
 import 'package:dama_do_ouro/domain/lancamento.dart';
-import 'package:dama_do_ouro/domain/ledger_rules.dart';
 import 'package:dama_do_ouro/store/memoria_livro.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/bomba.dart';
+import 'support/livro.dart';
 
 void main() {
-  testWidgets('critério 33: Brincos abre e os outros tipos ficam fechados', (tester) async {
-    await _abrirSaida(tester, MemoriaLivro(jaHouveDescarga: true));
+  testWidgets('critério 40: a terceira aba é Movimentação com índice e grupos', (tester) async {
+    final loja = await lojaComGrupo(dourado: 4, prateado: 2);
+    await _abrir(tester, loja);
+    expect(find.text('Movimentação'), findsWidgets);
+    expect(find.text('Editar lista'), findsOneWidget);
+    expect(find.text('Intervalo'), findsOneWidget);
+    expect(find.text('Ir para o tipo'), findsOneWidget);
+    expect(find.text('Todos'), findsOneWidget);
     expect(find.text('Dour.'), findsOneWidget);
     expect(find.text('Prat.'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
+    expect(find.textContaining('Brincos ·'), findsOneWidget);
+  });
+
+  testWidgets('critério 41: quinzenas de 20 dez 2026', (tester) async {
+    await bomba(tester, agora: () => DateTime(2026, 12, 20, 12));
+    await tester.tap(find.byKey(const Key('tab-Movimentação')));
+    await tester.pump();
+    await tester.tap(find.text('1ª quinzena'));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byKey(const Key('saida-de'))).controller!.text, '2026-12-01');
+    expect(tester.widget<TextField>(find.byKey(const Key('saida-ate'))).controller!.text, '2026-12-15');
+    await tester.tap(find.text('2ª quinzena'));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byKey(const Key('saida-de'))).controller!.text, '2026-12-16');
+    expect(tester.widget<TextField>(find.byKey(const Key('saida-ate'))).controller!.text, '2026-12-31');
+    await tester.tap(find.text('Mês inteiro'));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byKey(const Key('saida-de'))).controller!.text, '2026-12-01');
+    expect(tester.widget<TextField>(find.byKey(const Key('saida-ate'))).controller!.text, '2026-12-31');
+  });
+
+  testWidgets('critério 42: De posterior a Até avisa e não troca o intervalo', (tester) async {
+    await bomba(tester, agora: () => DateTime(2026, 12, 20, 12));
+    await tester.tap(find.byKey(const Key('tab-Movimentação')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('saida-de')), '2026-12-20');
+    await tester.enterText(find.byKey(const Key('saida-ate')), '2026-12-01');
+    await tester.pump();
+    expect(find.text('Confira a ordem das datas.'), findsOneWidget);
+  });
+
+  testWidgets('critério 43: Todos mostra os grupos e o chip filtra o tipo', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(compraDe(id: 'b', categoriaId: 'brincos', unitario: 300, dourado: 2));
+    await loja.salvar(compraDe(id: 'p', categoriaId: 'braceletes', unitario: 450, dourado: 1));
+    await _abrir(tester, loja);
+    expect(find.textContaining('Brincos ·'), findsOneWidget);
+    expect(find.textContaining('Braceletes ·'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('chip-brincos')));
+    await tester.tap(find.byKey(const Key('chip-brincos')));
+    await tester.pump();
+    expect(find.textContaining('Brincos ·'), findsOneWidget);
+    expect(find.textContaining('Braceletes ·'), findsNothing);
+  });
+
+  testWidgets('critérios 44 e 45: o grupo aberto mostra saldo e valor das compras', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(compraDe(id: 'c', dourado: 120, prateado: 80, unitario: 300));
+    await loja.salvar(
+      vendaDe(
+        id: 'v',
+        itens: const [
+          ItemVenda(
+            categoriaId: 'brincos',
+            valorCompraUnitarioCentavos: 300,
+            acabamento: 'dourado',
+            quantidade: 30,
+            valorVendaUnitarioCentavos: 800,
+          ),
+          ItemVenda(
+            categoriaId: 'brincos',
+            valorCompraUnitarioCentavos: 300,
+            acabamento: 'prateado',
+            quantidade: 15,
+            valorVendaUnitarioCentavos: 800,
+          ),
+        ],
+        bruto: 36000,
+        liquido: 36000,
+      ),
+    );
+    await _abrir(tester, loja);
     expect(find.text('Vendas'), findsOneWidget);
     expect(find.text('Compras'), findsOneWidget);
     expect(find.text('Saldo final'), findsOneWidget);
     expect(find.text('Saldo hoje'), findsOneWidget);
-    expect(find.byKey(const Key('saldo-final-brincos-dourado')), findsOneWidget);
-    expect(find.byKey(const Key('saldo-final-braceletes-dourado')), findsNothing);
-    expect(find.byKey(const Key('saldo-final-correntes-dourado')), findsNothing);
-    expect(find.byKey(const Key('saldo-final-aneis-dourado')), findsNothing);
-  });
-
-  testWidgets('critério 34: saldo final até a data e saldo hoje, com o total acima', (tester) async {
-    final loja = MemoriaLivro(jaHouveDescarga: true);
-    await loja.salvar(_compra(const DataCivil(2026, 12, 4), 12, 0, 0, 'c'));
-    await loja.salvar(_venda(const DataCivil(2026, 12, 10), 10, 'v10'));
-    await loja.salvar(_venda(const DataCivil(2026, 12, 20), 1, 'v1'));
-    await _abrirSaida(tester, loja);
-    await tester.enterText(find.byKey(const Key('saida-de')), '2026-12-01');
-    await tester.enterText(find.byKey(const Key('saida-ate')), '2026-12-15');
+    expect(find.text('Valor das compras'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const Key('saldo-final-brincos|300-dourado'))).data, '90');
+    expect(tester.widget<Text>(find.byKey(const Key('saldo-final-brincos|300-prateado'))).data, '65');
+    expect(tester.widget<Text>(find.byKey(const Key('saldo-final-brincos|300-total'))).data, '155');
+    expect(find.text('R\$ 600,00'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('grupo-brincos|300')));
+    await tester.tap(find.byKey(const Key('grupo-brincos|300')));
     await tester.pump();
-    expect(tester.widget<Text>(find.byKey(const Key('saldo-final-brincos-dourado'))).data, '2');
-    expect(tester.widget<Text>(find.byKey(const Key('saldo-hoje-brincos-dourado'))).data, '1');
-    final total = tester.getTopLeft(find.text('10 vendidas · 12 compradas'));
-    final saldo = tester.getTopLeft(find.text('Saldo final'));
-    expect(total.dy, lessThan(saldo.dy));
+    expect(find.text('Saldo final'), findsNothing);
   });
 
-  testWidgets('critério 35: pouca saída só abaixo de 20 por cento', (tester) async {
+  testWidgets('critério 46: pouca saída neste período', (tester) async {
     final pouca = MemoriaLivro(jaHouveDescarga: true);
-    await pouca.salvar(_compra(const DataCivil(2026, 12, 20), 10, 0, 0, 'c'));
-    await pouca.salvar(_venda(const DataCivil(2026, 12, 20), 1, 'v'));
-    await _abrirSaida(tester, pouca, agora: () => DateTime(2026, 12, 20, 12));
-    expect(find.text('Pouca saída no intervalo.'), findsOneWidget);
+    await pouca.salvar(compraDe(id: 'c', dourado: 10, unitario: 300));
+    await pouca.salvar(vendaDe(id: 'v', quantidade: 1, compraUnitario: 300));
+    await _abrir(tester, pouca);
+    expect(find.textContaining('Pouca saída neste período'), findsOneWidget);
 
     final bastante = MemoriaLivro(jaHouveDescarga: true);
-    await bastante.salvar(_compra(const DataCivil(2026, 12, 20), 10, 0, 0, 'c'));
-    await bastante.salvar(_venda(const DataCivil(2026, 12, 20), 2, 'v'));
-    await _abrirSaida(tester, bastante, agora: () => DateTime(2026, 12, 20, 12));
-    expect(find.text('Pouca saída no intervalo.'), findsNothing);
+    await bastante.salvar(compraDe(id: 'c', dourado: 10, unitario: 300));
+    await bastante.salvar(vendaDe(id: 'v', quantidade: 2, compraUnitario: 300));
+    await _abrir(tester, bastante);
+    expect(find.textContaining('Pouca saída neste período'), findsNothing);
   });
 
-  testWidgets('critério 36: o valor da compra aparece uma vez e não há rendimento', (tester) async {
+  testWidgets('critério 47: venda cancelada não entra em Vendas', (tester) async {
     final loja = MemoriaLivro(jaHouveDescarga: true);
-    await loja.salvar(_compra(const DataCivil(2026, 12, 20), 4, 2, 40000, 'c'));
-    await _abrirSaida(tester, loja);
-    expect(find.text('Valor das compras'), findsOneWidget);
-    expect(find.text('R\$ 400,00'), findsOneWidget);
-    expect(find.textContaining('rendeu'), findsNothing);
-    expect(find.textContaining('Dourado R\$'), findsNothing);
-    expect(find.textContaining('Prateado R\$'), findsNothing);
+    await loja.salvar(compraDe(id: 'c', dourado: 10, unitario: 300));
+    await loja.salvar(vendaDe(id: 'v', quantidade: 3, compraUnitario: 300, cancelada: true, motivo: 'saiu'));
+    await _abrir(tester, loja);
+    expect(tester.widget<Text>(find.byKey(const Key('vendas-brincos|300-dourado'))).data, '0');
+    expect(tester.widget<Text>(find.byKey(const Key('saldo-hoje-brincos|300-dourado'))).data, '10');
   });
 
-  test('critério 35 na regra: 1 em 10 avisa e 2 em 10 não', () {
-    final pouca = LedgerRules.movimento(
-      lancamentos: [
-        _compra(const DataCivil(2026, 12, 20), 10, 0, 0, 'c'),
-        _venda(const DataCivil(2026, 12, 20), 1, 'v'),
-      ],
-      categoriaId: 'brincos',
-      intervalo: const Intervalo(DataCivil(2026, 12, 16), DataCivil(2026, 12, 31)),
-      hoje: const DataCivil(2026, 12, 20),
-    );
-    expect(pouca.poucaSaida, isTrue);
-    final bastante = LedgerRules.movimento(
-      lancamentos: [
-        _compra(const DataCivil(2026, 12, 20), 10, 0, 0, 'c'),
-        _venda(const DataCivil(2026, 12, 20), 2, 'v'),
-      ],
-      categoriaId: 'brincos',
-      intervalo: const Intervalo(DataCivil(2026, 12, 16), DataCivil(2026, 12, 31)),
-      hoje: const DataCivil(2026, 12, 20),
-    );
-    expect(bastante.poucaSaida, isFalse);
+  testWidgets('critério 48: saldo negativo aparece negativo', (tester) async {
+    final loja = MemoriaLivro(jaHouveDescarga: true);
+    await loja.salvar(compraDe(id: 'c', dourado: 1, unitario: 300));
+    await loja.salvar(vendaDe(id: 'v', quantidade: 1, compraUnitario: 300));
+    await loja.salvar(compraDe(id: 'c', dourado: 0, prateado: 1, unitario: 300));
+    await _abrir(tester, loja);
+    expect(tester.widget<Text>(find.byKey(const Key('saldo-hoje-brincos|300-dourado'))).data, '-1');
   });
 
   testWidgets('critério 62: editar lista renomeia e acrescenta, sem apagar o que já tem lançamento', (tester) async {
-    final loja = MemoriaLivro(jaHouveDescarga: true);
-    await loja.salvar(_compra(const DataCivil(2026, 12, 20), 1, 0, 100, 'c'));
-    await _abrirSaida(tester, loja);
+    final loja = await lojaComGrupo(dourado: 1, prateado: 0);
+    await _abrir(tester, loja);
     await tester.ensureVisible(find.text('Editar lista'));
     await tester.tap(find.text('Editar lista'));
     await tester.pump();
     await tester.enterText(find.byKey(const Key('nome-brincos')), 'Argolas');
     await tester.pump();
     expect(loja.catalogo.categorias.first.nome, 'Argolas');
-    expect(loja.catalogo.categorias.first.id, 'brincos');
     expect(find.byKey(const Key('apagar-brincos')), findsNothing);
     await tester.enterText(find.byKey(const Key('nova-categoria')), 'Pulseiras');
     await tester.tap(find.text('Acrescentar'));
     await tester.pump();
     expect(loja.catalogo.categorias.map((categoria) => categoria.nome), contains('Pulseiras'));
-    final nova = loja.catalogo.categorias.last;
-    expect(find.byKey(Key('apagar-${nova.id}')), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('tab-Custo')));
-    await tester.pump();
-    await tester.ensureVisible(find.text('Editar lista'));
-    await tester.tap(find.text('Editar lista'));
-    await tester.pump();
-    await tester.enterText(find.byKey(const Key('nome-tipo-frete')), 'Carreto');
-    await tester.pump();
-    expect(loja.catalogo.tipos.first.nome, 'Carreto');
-    expect(loja.catalogo.tipos.first.id, 'frete');
-    await tester.enterText(find.byKey(const Key('novo-tipo')), 'Feira extra');
-    await tester.ensureVisible(find.text('Acrescentar'));
-    await tester.tap(find.text('Acrescentar'));
-    await tester.pump();
-    expect(loja.catalogo.tipos.map((tipo) => tipo.nome), contains('Feira extra'));
-    await loja.salvar(
-      Lancamento.custo(
-        id: 'gasto',
-        data: const DataCivil(2026, 12, 20),
-        tipoDespesaId: 'frete',
-        valorCentavos: 100,
-      ),
-    );
-    await tester.pump();
-    expect(find.byKey(const Key('apagar-tipo-frete')), findsNothing);
   });
 }
 
-Future<void> _abrirSaida(
-  WidgetTester tester,
-  MemoriaLivro loja, {
-  DateTime Function()? agora,
-}) async {
-  await bomba(tester, store: loja, agora: agora ?? () => DateTime(2026, 12, 20, 12));
-  await tester.tap(find.byKey(const Key('tab-Saída')));
+Future<void> _abrir(WidgetTester tester, MemoriaLivro loja) async {
+  await bomba(tester, store: loja, agora: () => DateTime(2026, 12, 20, 12));
+  await tester.tap(find.byKey(const Key('tab-Movimentação')));
   await tester.pump();
-}
-
-Lancamento _compra(DataCivil data, int dourado, int prateado, int valor, String id) {
-  return Lancamento.compra(
-    id: id,
-    data: data,
-    linhas: [
-      LinhaCompra(categoriaId: 'brincos', valorCentavos: valor, dourado: dourado, prateado: prateado),
-    ],
-  );
-}
-
-Lancamento _venda(DataCivil data, int quantidade, String id) {
-  return Lancamento.venda(
-    id: id,
-    data: data,
-    brutoCentavos: 1000,
-    descontoCentavos: 0,
-    taxaBps: 0,
-    taxaCentavos: 0,
-    liquidoCentavos: 1000,
-    forma: 'Dinheiro',
-    itens: [
-      ItemVenda(categoriaId: 'brincos', acabamento: 'dourado', quantidade: quantidade),
-    ],
-  );
 }

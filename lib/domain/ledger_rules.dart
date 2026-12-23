@@ -54,14 +54,18 @@ class TotaisPeriodo {
     required this.vendasLiquidasCentavos,
     required this.despesasCentavos,
     required this.comprasCentavos,
-    required this.lucroCentavos,
+    required this.custoPecasCentavos,
+    required this.caixaCentavos,
+    required this.lucroRealCentavos,
     required this.semLancamento,
   });
 
   final int vendasLiquidasCentavos;
   final int despesasCentavos;
   final int comprasCentavos;
-  final int lucroCentavos;
+  final int custoPecasCentavos;
+  final int caixaCentavos;
+  final int lucroRealCentavos;
   final bool semLancamento;
 }
 
@@ -91,19 +95,19 @@ class MovimentoAcabamento {
   final int compras;
   final int saldoFinal;
   final int saldoHoje;
-
-  int get totalVendasOuCompras => vendas;
 }
 
-class MovimentoCategoria {
-  const MovimentoCategoria({
+class MovimentoGrupo {
+  const MovimentoGrupo({
     required this.categoriaId,
+    required this.valorCompraUnitarioCentavos,
     required this.dourado,
     required this.prateado,
     required this.valorComprasCentavos,
   });
 
   final String categoriaId;
+  final int valorCompraUnitarioCentavos;
   final MovimentoAcabamento dourado;
   final MovimentoAcabamento prateado;
   final int valorComprasCentavos;
@@ -112,6 +116,20 @@ class MovimentoCategoria {
   int get compras => dourado.compras + prateado.compras;
 
   bool get poucaSaida => compras > 0 && vendas * 5 < compras;
+
+  String get chave => '$categoriaId|$valorCompraUnitarioCentavos';
+}
+
+class GrupoDisponivel {
+  const GrupoDisponivel({
+    required this.categoriaId,
+    required this.valorCompraUnitarioCentavos,
+  });
+
+  final String categoriaId;
+  final int valorCompraUnitarioCentavos;
+
+  String get chave => '$categoriaId|$valorCompraUnitarioCentavos';
 }
 
 class LedgerRules {
@@ -121,7 +139,8 @@ class LedgerRules {
   static const fraseSoTemUm = 'Só tem 1 em estoque. Dá para vender até 1.';
   static const fraseConferirVenda = 'Confira as peças, o valor e os descontos.';
   static const fraseVendaSalva = 'Venda salva. Próxima venda aberta.';
-  static const fraseCompraIncompleta = 'Preencha peças e valor em cada categoria comprada.';
+  static const fraseCompraIncompleta =
+      'Preencha tipo, valor unitário e quantidades em cada lote.';
   static const fraseCompraSalva = 'Compra registrada.';
   static const fraseCustoInvalido = 'Informe o valor da despesa.';
   static const fraseCustoSalvo = 'Custo registrado.';
@@ -138,7 +157,10 @@ class LedgerRules {
   static const fraseSemInternet = 'Precisa de internet nesta primeira vez.';
   static const fraseCustoNaData = 'O valor integral entra na quinzena desta data.';
   static const fraseData = 'Data inválida.';
-  static const frasePoucaSaida = 'Pouca saída no intervalo.';
+  static const frasePoucaSaida = 'Pouca saída neste período.';
+  static const fraseMotivoCancelamento = 'Informe o motivo e a observação.';
+  static const fraseLucroReal =
+      'Investir, reservar e tirar usam o lucro real. Esse número não é o dinheiro que sobrou depois de pagar o lote.';
 
   static PassoQuantidade passo({
     required int estoque,
@@ -146,26 +168,27 @@ class LedgerRules {
     required int delta,
     required bool houveDescarga,
   }) {
+    final teto = estoque < 0 ? 0 : estoque;
     if (delta < 0) {
       final proxima = quantidade + delta < 0 ? 0 : quantidade + delta;
       return PassoQuantidade(
         quantidade: proxima,
-        maisLigado: _maisLigado(estoque, proxima, houveDescarga),
+        maisLigado: _maisLigado(teto, proxima, houveDescarga),
       );
     }
-    if (delta > 0 && quantidade >= estoque) {
-      if (!houveDescarga && estoque <= 0) {
+    if (delta > 0 && quantidade >= teto) {
+      if (!houveDescarga && teto <= 0) {
         return const PassoQuantidade(quantidade: 0, maisLigado: false);
       }
-      final aviso = estoque <= 0
+      final aviso = teto <= 0
           ? fraseEstoqueZerado
-          : (estoque == 1 ? fraseSoTemUm : null);
+          : (teto == 1 ? fraseSoTemUm : null);
       return PassoQuantidade(quantidade: quantidade, maisLigado: false, aviso: aviso);
     }
     final proxima = quantidade + delta;
     return PassoQuantidade(
       quantidade: proxima,
-      maisLigado: _maisLigado(estoque, proxima, houveDescarga),
+      maisLigado: _maisLigado(teto, proxima, houveDescarga),
     );
   }
 
@@ -206,20 +229,30 @@ class LedgerRules {
     );
   }
 
+  static int brutoDosItens(Iterable<ItemVenda> itens) {
+    return itens.fold(
+      0,
+      (soma, item) => soma + item.valorVendaUnitarioCentavos * item.quantidade,
+    );
+  }
+
+  static int margemPeca({
+    required int valorVendaUnitarioCentavos,
+    required int valorCompraUnitarioCentavos,
+  }) {
+    return valorVendaUnitarioCentavos - valorCompraUnitarioCentavos;
+  }
+
   static String? recusaCompra(List<LinhaCompra> linhas) {
-    var alguma = false;
+    if (linhas.isEmpty) {
+      return fraseCompraIncompleta;
+    }
     for (final linha in linhas) {
-      final temQuantidade = linha.quantidade > 0;
-      final temValor = linha.valorCentavos > 0;
-      if (temQuantidade || temValor) {
-        alguma = true;
-      }
-      if (temQuantidade != temValor) {
+      if (linha.categoriaId.isEmpty ||
+          linha.valorUnitarioCentavos <= 0 ||
+          linha.quantidade <= 0) {
         return fraseCompraIncompleta;
       }
-    }
-    if (!alguma) {
-      return fraseCompraIncompleta;
     }
     return null;
   }
@@ -231,11 +264,32 @@ class LedgerRules {
     return null;
   }
 
-  static int saldoAcabamento(
+  static List<Categoria> buscarTipos(Catalogo catalogo, String texto) {
+    final busca = texto.trim().toLowerCase();
+    if (busca.isEmpty) {
+      return catalogo.categorias;
+    }
+    return [
+      for (final categoria in catalogo.categorias)
+        if (categoria.nome.toLowerCase().contains(busca)) categoria,
+    ];
+  }
+
+  static bool oferecerCriarTipo(Catalogo catalogo, String texto) {
+    final busca = texto.trim();
+    if (busca.isEmpty) {
+      return false;
+    }
+    return buscarTipos(catalogo, busca).isEmpty;
+  }
+
+  static int saldoGrupo(
     Iterable<Lancamento> lancamentos,
     String categoriaId,
+    int valorCompraUnitarioCentavos,
     String acabamento, {
     DataCivil? ate,
+    String? ignorarVendaId,
   }) {
     var saldo = 0;
     for (final lancamento in lancamentos) {
@@ -243,47 +297,131 @@ class LedgerRules {
         continue;
       }
       if (lancamento.tipo == 'venda') {
+        if (lancamento.cancelada) {
+          continue;
+        }
+        if (ignorarVendaId != null && lancamento.id == ignorarVendaId) {
+          continue;
+        }
         for (final item in lancamento.itens) {
-          if (item.categoriaId == categoriaId && item.acabamento == acabamento) {
+          if (item.categoriaId == categoriaId &&
+              item.valorCompraUnitarioCentavos == valorCompraUnitarioCentavos &&
+              item.acabamento == acabamento) {
             saldo -= item.quantidade;
           }
         }
       } else if (lancamento.tipo == 'compra') {
         for (final linha in lancamento.linhas) {
-          if (linha.categoriaId != categoriaId) {
+          if (linha.categoriaId != categoriaId ||
+              linha.valorUnitarioCentavos != valorCompraUnitarioCentavos) {
             continue;
           }
-          saldo += acabamento == acabamentoDourado ? linha.dourado : linha.prateado;
+          saldo += acabamento == acabamentoDourado ? linha.qtdDourado : linha.qtdPrateado;
         }
       }
     }
     return saldo;
   }
 
-  static int restantesDepoisDaVenda(
-    Iterable<Lancamento> lancamentos,
-    String categoriaId,
-    Map<String, int> quantidades,
-  ) {
-    var total = 0;
-    for (final acabamento in acabamentos) {
-      final estoque = saldoAcabamento(lancamentos, categoriaId, acabamento);
-      final pedido = quantidades['$categoriaId|$acabamento'] ?? 0;
-      total += estoque - pedido;
+  static List<GrupoDisponivel> gruposDisponiveis(Iterable<Lancamento> lancamentos) {
+    final vistos = <String, GrupoDisponivel>{};
+    for (final lancamento in lancamentos) {
+      if (lancamento.tipo == 'compra') {
+        for (final linha in lancamento.linhas) {
+          final grupo = GrupoDisponivel(
+            categoriaId: linha.categoriaId,
+            valorCompraUnitarioCentavos: linha.valorUnitarioCentavos,
+          );
+          vistos.putIfAbsent(grupo.chave, () => grupo);
+        }
+      } else if (lancamento.tipo == 'venda') {
+        for (final item in lancamento.itens) {
+          final grupo = GrupoDisponivel(
+            categoriaId: item.categoriaId,
+            valorCompraUnitarioCentavos: item.valorCompraUnitarioCentavos,
+          );
+          vistos.putIfAbsent(grupo.chave, () => grupo);
+        }
+      }
     }
-    return total;
+    final lista = vistos.values.toList()
+      ..sort((a, b) {
+        final porTipo = a.categoriaId.compareTo(b.categoriaId);
+        if (porTipo != 0) {
+          return porTipo;
+        }
+        return b.valorCompraUnitarioCentavos.compareTo(a.valorCompraUnitarioCentavos);
+      });
+    return lista;
+  }
+
+  static List<GrupoEstoque> estoque(Iterable<Lancamento> lancamentos) {
+    return [
+      for (final grupo in gruposDisponiveis(lancamentos))
+        GrupoEstoque(
+          categoriaId: grupo.categoriaId,
+          valorCompraUnitarioCentavos: grupo.valorCompraUnitarioCentavos,
+          dourado: saldoGrupo(
+            lancamentos,
+            grupo.categoriaId,
+            grupo.valorCompraUnitarioCentavos,
+            acabamentoDourado,
+          ),
+          prateado: saldoGrupo(
+            lancamentos,
+            grupo.categoriaId,
+            grupo.valorCompraUnitarioCentavos,
+            acabamentoPrateado,
+          ),
+        ),
+    ];
+  }
+
+  static String? recusaSaldoVenda({
+    required Iterable<Lancamento> lancamentos,
+    required List<ItemVenda> itens,
+    String? ignorarVendaId,
+  }) {
+    final pedido = <String, int>{};
+    for (final item in itens) {
+      if (item.quantidade <= 0) {
+        continue;
+      }
+      final chave =
+          '${item.categoriaId}|${item.valorCompraUnitarioCentavos}|${item.acabamento}';
+      pedido[chave] = (pedido[chave] ?? 0) + item.quantidade;
+    }
+    for (final entrada in pedido.entries) {
+      final partes = entrada.key.split('|');
+      final saldo = saldoGrupo(
+        lancamentos,
+        partes[0],
+        int.parse(partes[1]),
+        partes[2],
+        ignorarVendaId: ignorarVendaId,
+      );
+      final teto = saldo < 0 ? 0 : saldo;
+      if (entrada.value > teto) {
+        return fraseConferirVenda;
+      }
+    }
+    return null;
   }
 
   static ResumoDia resumoDoDia(Iterable<Lancamento> lancamentos, DataCivil dia) {
-    final vendas = [
+    final doDia = [
       for (final lancamento in lancamentos)
         if (lancamento.tipo == 'venda' && lancamento.data == dia) lancamento,
     ];
+    final ativas = [
+      for (final venda in doDia)
+        if (!venda.cancelada) venda,
+    ];
     return ResumoDia(
-      vendas: vendas.length,
-      pecas: vendas.fold(0, (soma, venda) => soma + venda.pecas),
-      liquidasCentavos: vendas.fold(0, (soma, venda) => soma + (venda.liquidoCentavos ?? 0)),
-      lancamentos: vendas,
+      vendas: ativas.length,
+      pecas: ativas.fold(0, (soma, venda) => soma + venda.pecas),
+      liquidasCentavos: ativas.fold(0, (soma, venda) => soma + (venda.liquidoCentavos ?? 0)),
+      lancamentos: doDia,
     );
   }
 
@@ -299,21 +437,30 @@ class LedgerRules {
     var vendas = 0;
     var despesas = 0;
     var compras = 0;
+    var custoPecas = 0;
     for (final lancamento in dentro) {
       switch (lancamento.tipo) {
         case 'venda':
+          if (lancamento.cancelada) {
+            break;
+          }
           vendas += lancamento.liquidoCentavos ?? 0;
+          for (final item in lancamento.itens) {
+            custoPecas += item.valorCompraUnitarioCentavos * item.quantidade;
+          }
         case 'custo':
           despesas += lancamento.valorCentavos ?? 0;
         case 'compra':
-          compras += lancamento.linhas.fold(0, (soma, linha) => soma + linha.valorCentavos);
+          compras += lancamento.linhas.fold(0, (soma, linha) => soma + linha.valorTotalCentavos);
       }
     }
     return TotaisPeriodo(
       vendasLiquidasCentavos: vendas,
       despesasCentavos: despesas,
       comprasCentavos: compras,
-      lucroCentavos: vendas - despesas - compras,
+      custoPecasCentavos: custoPecas,
+      caixaCentavos: vendas - despesas - compras,
+      lucroRealCentavos: vendas - custoPecas - despesas,
       semLancamento: dentro.isEmpty,
     );
   }
@@ -351,9 +498,23 @@ class LedgerRules {
     return null;
   }
 
-  static MovimentoCategoria movimento({
+  static String? recusaCancelamento({
+    required Lancamento venda,
+    required String motivo,
+  }) {
+    if (venda.tipo != 'venda' || venda.cancelada) {
+      return fraseMotivoCancelamento;
+    }
+    if (motivo.trim().isEmpty) {
+      return fraseMotivoCancelamento;
+    }
+    return null;
+  }
+
+  static MovimentoGrupo movimento({
     required Iterable<Lancamento> lancamentos,
     required String categoriaId,
+    required int valorCompraUnitarioCentavos,
     required Intervalo intervalo,
     required DataCivil hoje,
   }) {
@@ -365,25 +526,43 @@ class LedgerRules {
           continue;
         }
         if (lancamento.tipo == 'venda') {
+          if (lancamento.cancelada) {
+            continue;
+          }
           for (final item in lancamento.itens) {
-            if (item.categoriaId == categoriaId && item.acabamento == acabamento) {
+            if (item.categoriaId == categoriaId &&
+                item.valorCompraUnitarioCentavos == valorCompraUnitarioCentavos &&
+                item.acabamento == acabamento) {
               vendas += item.quantidade;
             }
           }
         } else if (lancamento.tipo == 'compra') {
           for (final linha in lancamento.linhas) {
-            if (linha.categoriaId != categoriaId) {
+            if (linha.categoriaId != categoriaId ||
+                linha.valorUnitarioCentavos != valorCompraUnitarioCentavos) {
               continue;
             }
-            compras += acabamento == acabamentoDourado ? linha.dourado : linha.prateado;
+            compras += acabamento == acabamentoDourado ? linha.qtdDourado : linha.qtdPrateado;
           }
         }
       }
       return MovimentoAcabamento(
         vendas: vendas,
         compras: compras,
-        saldoFinal: saldoAcabamento(lancamentos, categoriaId, acabamento, ate: intervalo.ate),
-        saldoHoje: saldoAcabamento(lancamentos, categoriaId, acabamento, ate: hoje),
+        saldoFinal: saldoGrupo(
+          lancamentos,
+          categoriaId,
+          valorCompraUnitarioCentavos,
+          acabamento,
+          ate: intervalo.ate,
+        ),
+        saldoHoje: saldoGrupo(
+          lancamentos,
+          categoriaId,
+          valorCompraUnitarioCentavos,
+          acabamento,
+          ate: hoje,
+        ),
       );
     }
 
@@ -393,13 +572,15 @@ class LedgerRules {
         continue;
       }
       for (final linha in lancamento.linhas) {
-        if (linha.categoriaId == categoriaId) {
-          valor += linha.valorCentavos;
+        if (linha.categoriaId == categoriaId &&
+            linha.valorUnitarioCentavos == valorCompraUnitarioCentavos) {
+          valor += linha.valorTotalCentavos;
         }
       }
     }
-    return MovimentoCategoria(
+    return MovimentoGrupo(
       categoriaId: categoriaId,
+      valorCompraUnitarioCentavos: valorCompraUnitarioCentavos,
       dourado: doAcabamento(acabamentoDourado),
       prateado: doAcabamento(acabamentoPrateado),
       valorComprasCentavos: valor,
